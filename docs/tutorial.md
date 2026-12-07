@@ -1,9 +1,178 @@
 # GridSnap tutorial — outline (draft)
 
-> **Status: skeleton, no prose yet.** This file fixes the *shape* of the tutorial: parts, chapters,
-> what each chapter promises, which screenshots it needs, and how the reader proves it worked.
-> Writing order and open owner decisions are at the bottom. Everything is in English per `AGENTS.md`;
-> translations are a separate decision.
+> **Status: the quick start below is the first written slice; the rest is still the original outline.**
+> This file fixes the *shape* of the book: parts, chapters, what each promises, screenshots and
+> proofs. The outline, owner decisions and writing order below are retained as history. Everything
+> is in English per `AGENTS.md`; translations are a separate decision.
+
+## Quick start — first run on Cinnamon X11 (P4)
+
+**What this is.** A reversible trial of the checkout in this directory, not an installation and not
+a release announcement. Run the commands from the repository root. The shipped target is Cinnamon on
+X11; the Wayland and Hyprland columns in [platforms.md](platforms.md) are not promises.
+
+**Baseline and candidate.** *Baseline* is the installed source baseline recorded in
+[ROADMAP.md](ROADMAP.md); *candidate* is the tested patch series listed there, separate from the installed checkout. Candidate steps are marked **[candidate]**.
+
+| Baseline (installed source) | Candidate (this checkout, not installed) |
+|---|---|
+| editor, apply, hotkeys, picker, `undo`, desktop-grid toggle, profiles, workspace profiles | Workspace startup recipes, Retry placement, one-gesture `Ctrl+Z`, saved-source warning, Monitor's own set |
+
+Workspace startup is candidate and manual: it never starts a recipe at login, and Start/Restore do
+not keep watching. The optional baseline daemon is separate; leave it uninstalled for the first
+trial unless you want `[rules]` auto-placement.
+
+### 0. Verify the session (baseline)
+
+```bash
+printf 'desktop=%s session=%s\n' "$XDG_CURRENT_DESKTOP" "$XDG_SESSION_TYPE"
+python3 zone-tiler.py list
+```
+
+Expect a Cinnamon desktop name and `session=x11`. If the session is not `x11`, stop and log into
+Cinnamon (X11): this quick start does not cover the Wayland path. `list` prints the work area and
+each zone in pixels; if it cannot connect, the X11 tiler is unavailable. With no
+`~/.config/gridsnap/zones.conf`, the checkout's [zones.conf](../zones.conf) is the layout; a live
+file shadows it. Contracts: [zone-tiler](specs/zone-tiler.md), [platforms](platforms.md).
+
+### 1. One zone, one key (baseline)
+
+```bash
+python3 zone-tiler.py apply main --dry-run    # print the frame, move nothing
+# click a normal window to make it active
+python3 zone-tiler.py apply main --verify     # place it and re-read the frame
+python3 setup-hotkeys.py --list               # inspect the plan (candidate only; see note below)
+python3 setup-hotkeys.py                      # install them in Cinnamon
+```
+
+On the older baseline, skip `--list`: it may reset existing GridSnap bindings.
+The candidate makes this flag read-only.
+
+The shipped layout has `main`, `top-right`, `top-far`, `bottom`; `main` is bound to
+`Super+Alt+1`. After the install, focus any normal window and press `Super+Alt+1`.
+
+Checkpoint: `--verify` ends with `matches the zone`; `--list` prints
+`<Super><Alt>1 -> main`. If the live config differs, `python3 zone-tiler.py list` is the truth.
+After editing zone names by hand, re-run `setup-hotkeys.py`. Contract:
+[hotkeys](specs/hotkeys.md), [zone-tiler](specs/zone-tiler.md).
+
+### 2. Two workspaces, one saved recipe each [candidate]
+
+Use Cinnamon's workspace switcher to add a second workspace first; the dialog has one tab per live
+workspace.
+
+1. `python3 zone-editor.py`
+2. **Desktop → Workspace startup…**
+3. On the workspace 1 tab, choose the monitor and a zone, then an installed application. Accept a
+   declared `StartupWMClass`, use **Use an open window…**, or type the exact X11 class and confirm
+   with **Apply window class** or Enter. A title filter is optional.
+4. **Save**, then repeat on the workspace 2 tab with another application and **Save**.
+5. On workspace 1, **Start**. Switch to workspace 2 after the run finishes and press **Start** there.
+   **Restore** additionally moves already-open matching windows on that workspace; **Start** leaves
+   them where they are.
+6. Optional hotkey: add the section below to the live `zones.conf`, check the plan, then install it.
+   There is no default key.
+
+```ini
+[workspace-start]
+key = <Super><Alt>b
+```
+
+```bash
+python3 setup-hotkeys.py --list
+python3 setup-hotkeys.py
+```
+
+**Checkpoint.** Tabs show assignment counts and mark the active workspace. After **Save** the label
+says `All changes saved`; a run reports `Placed` or `Already open; left in place` per assignment, and
+failures carry their own reason. The recipe is saved beside the layout as
+`zones.workspace-start.json`, not in `zones.conf`.
+
+**Limits.** One run only, active workspace only, no automatic tracking. Login startup is off unless explicitly configured. A
+single-instance app that reuses another workspace's window is reported, not moved. Unavailable
+monitors/zones and ambiguous matches are reported per assignment. Contracts:
+[workspace startup handoff](HANDOFF-2026-12-07-workspace-start.md),
+[zone-editor](specs/zone-editor.md).
+
+### 3. Saved is not the draft
+
+| Surface | Draft | Saved form | Read by |
+|---|---|---|---|
+| Editor canvas | changes until Save/`Ctrl+S` | `~/.config/gridsnap/zones.conf` (or `--conf`) | tiler, picker, desktop grid, daemon |
+| Workspace recipe | edits in the dialog | `<conf>.workspace-start.json` | Start/Restore and the optional key |
+| Profile | loaded layout on the canvas | `templates/<name>.conf` | `profile use`, editor Profiles |
+| Placement history | — | `$XDG_STATE_HOME/gridsnap/history.json` | `undo` |
+
+Saving the editor writes `zones.conf`; loading a profile only replaces the canvas until Save.
+**Monitor's own set** in Profiles is the way back from a loaded draft **[candidate]**. In Workspace
+startup, **Start** and **Restore** stay disabled while the label says `Unsaved changes`, with the
+hint `Save the recipe before starting or restoring.` The desktop grid reads the saved layout once,
+and the editor warns when it is showing a saved layout over a dirty draft **[candidate]**.
+
+`Ctrl+Z` in the editor undoes one completed move or resize in the draft only; it never edits the
+file **[candidate]**. Close the workspace dialog without Save to abandon recipe edits; once saved,
+there is no recipe undo. Contracts: [zone-editor](specs/zone-editor.md),
+[profiles](specs/profiles.md).
+
+### 4. Placement and retry
+
+Baseline check first:
+
+```bash
+python3 zone-tiler.py apply main --dry-run   # is the frame what you expect?
+python3 zone-tiler.py apply main --verify    # does the real frame match?
+```
+
+`does not match!` usually means the application enforces its own size (terminals), the zone is
+below the 5% minimum, or no normal window is active. A key that does nothing: run
+`python3 setup-hotkeys.py --list`, re-run the installer after a config edit, and check that Cinnamon
+owns the combination. Stop the daemon before `undo` or `arrange`, which are not coordinated with
+it — see [README §11](../README.md#11-if-a-window-does-not-land-where-it-should).
+
+For workspace startup **[candidate]**, the result line names the reason. **Retry placement** appears
+only for retryable rows and only while the recipe is saved, unchanged and on the active workspace.
+
+| Result | Meaning | Next action |
+|---|---|---|
+| `Monitor or zone unavailable` | saved target is gone | reconnect the monitor or fix the saved layout, then **Retry** |
+| `Application unavailable` | desktop entry is missing | choose an installed app; not retryable |
+| `Window match is ambiguous` | several windows match, or one is shared | close duplicates or add a title filter; not retryable |
+| `Could not place the window` | target refused the frame | **Retry** |
+| `No matching window appeared` | launch timed out or no local window | open the window, then **Retry**; Retry never launches |
+| `Active workspace changed` | you switched during the run | return to that workspace and **Start** again |
+| `The saved assignment changed; run the updated recipe first` | recipe no longer matches the result | **Start** with the saved recipe again |
+
+Retry checks one saved assignment, one unambiguous already-open window on the active workspace, and
+does not start the application. Source: [zone_workspace_start.py](../zone_workspace_start.py),
+[handoff](HANDOFF-2026-12-07-workspace-start.md).
+
+### 5. Undo, toggle, roll back
+
+```bash
+python3 zone-tiler.py undo        # previous frames from history
+python3 zone-tiler.py undo --all  # the whole 20-operation history
+```
+
+Undo skips closed windows and reused XIDs. The daemon does not coordinate `arrange`/`undo`; stop it
+first with `python3 gridsnap-ctl quit`.
+
+- **Toggle the saved grid:** press `Super+g` after `setup-hotkeys.py`, or run
+  `python3 zone-picker.py --toggle`; the editor's **Desktop → Show the saved desktop grid** is the
+  same toggle. It reads the saved layout, so save the canvas first. A compositor is required;
+  Cinnamon has one.
+- **Undo a draft gesture:** `Ctrl+Z` in the editor, one completed move or resize at a time
+  **[candidate]**.
+- **Roll back a draft:** Profiles → **Monitor's own set** reloads the saved set and drops unsaved
+  canvas edits **[candidate]**. Closing Workspace startup without Save discards recipe edits.
+- **Roll back placement:** `undo --all` restores every recorded frame, not only the last operation.
+
+Checkpoint: after one `apply`, `python3 zone-tiler.py undo` puts the window back; after
+`undo --all`, the earlier frames are restored. Contracts:
+[zone-picker](specs/zone-picker.md), [zone-tiler](specs/zone-tiler.md).
+
+---
+
+**Historical outline.** The chapter plan below is retained unchanged as the target for the full book.
 
 **Promise of the tutorial:** from “I just installed it” to “I script it and I know what breaks” in
 20 chapters. Every chapter ends with a command whose output says whether the step worked — no
