@@ -14,7 +14,8 @@ _Описано вместе с реализацией (волна 3); влад�
 Профиль — сохранённый набор раскладки: `[zones]`, `[rules]`, `[ignore]`, `[keys]`, без `[grid]` и `[daemon]`.
 Файл `templates/<имя>.conf`; активация профиля перекладывает его раскладку в **активный** `zones.conf`, не
 трогая настройки сетки и демона. Хранение — чистый слой `zone_config.py` (без GTK и X), CLI —
-`zone-tiler.py profile …`, выбор из галереи — в редакторе `zone-editor.py`. Демон профилей не знает.
+`zone-tiler.py profile …`, выбор из галереи — на вкладке **Gallery** редактора `zone-editor.py`.
+Демон профилей не знает.
 
 ## Расположение и имена
 
@@ -33,7 +34,7 @@ _Описано вместе с реализацией (волна 3); влад�
 |---|---|
 | `profile_text(name, conf)` | содержимое файла дословно (для `profile show`); нет файла — `FileNotFoundError` |
 | `read_profile(name, conf)` | `(зоны, строки [rules], строки [ignore])`; у зон восстановлены привязки клавиш из `[keys]`; все наборы отдаёт `read_profile_sets` (4-ка: зоны, rules, monitors, ignore) |
-| `profiles_overview(conf)` | строки меню **Profiles**: на профиль — зоны дефолтного набора (для миниатюры), число наборов мониторов, всего зон, число пар `[rules]`, привязки из `[workspaces]`/`[monitors]`, флаг `broken` для нечитаемого файла; порядок — как у `list_profiles` |
+| `profiles_overview(conf)` | rows of the **Profiles** tab: per profile, the zones of the default set (for the thumbnail), the number of monitor sets, the total number of zones, the number of `[rules]` pairs, the bindings from `[workspaces]`/`[monitors]`, and a `broken` flag for an unreadable file; order as in `list_profiles` |
 | `save_profile(name, zones, rules, conf, ignore=…)` | пишет `[zones]` в каноническом формате зоны (`z.fmt()`), `[rules]` и `[ignore]` только если они есть, `[keys]` только для зон с непустой привязкой; каталог создаётся; пустой набор зон — `ValueError` («сохранять нечего»); возвращает путь |
 | `remove_profile(name, conf)` | удаляет файл; нет файла — `FileNotFoundError` |
 | `apply_profile(name, conf)` | активирует: зоны, правила и исключения профиля + все прочие секции активного конфига как есть; возвращает зоны профиля |
@@ -79,21 +80,36 @@ _Описано вместе с реализацией (волна 3); влад�
 Молчаливое согласие здесь было ошибкой: `profile from-gallery work mine` создавал профиль «work», а
 `mine` уходило в никуда.
 
-## Редактор
+## Editor
 
-Меню «Профили»: список сохранённых профилей, «Загрузить» (профиль грузится в холст **черновиком** —
-на диск ничего не пишется, холст помечается изменённым, сохранение `Ctrl+S`), «Сохранить как» (имя,
-текущие зоны, правила и исключения), «Удалить». Рядом — кнопка «Из галереи…»: список готовых раскладок
-поставки (название, описание, сколько зон), выбор **копирует** раскладку в профиль; занятое имя
-редактор перед перезаписью спрашивает (в `install_gallery_layout` уходит `force=True` после диалога),
-сам каталог галереи не меняется.
+The header's **Layouts** `Gtk.MenuButton` opens a `Gtk.Popover`; its notebook has the tabs
+**Templates**, **Profiles** and **Gallery**, in that order. **Templates** keeps the three-column tiles
+with their drawn shapes. The **Profiles** tab holds:
+
+- the monitor's current saved set (**Monitor's own set**);
+- the configured profiles, each with its thumbnail and counts;
+- **Workspace profiles…** and **Monitor profiles…** for the workspace→profile and monitor→profile
+  bindings;
+- **Save the current layout as a profile…** and **Delete profile…**.
+
+Choosing a profile puts its zones, rules and exclusions on the canvas as a draft and closes the
+popover — nothing is written to disk, the canvas is marked dirty, and `Ctrl+S` saves it;
+**Monitor's own set** is the way back. The **Gallery** tab links to the existing **Layout gallery**
+dialog: shipped layouts with their title, description and zone count; a choice **copies** the layout
+into a profile, the editor asks before overwriting an occupied name, and only after that
+confirmation does `install_gallery_layout` receive `force=True`. The gallery directory itself is
+never changed. The workspace→profile and monitor→profile bindings are no longer duplicated under
+**…**. **Save** and the monitor selector stay in the header; **Theme**, every **Placement** row,
+**Apply hotkeys in Cinnamon** and **Clear all…** stay under **…**.
+
 ## Профиль на рабочем столе
 
 Профиль умеет быть сеткой конкретного рабочего стола Cinnamon: секция `[workspaces]` в `zones.conf`
 сопоставляет номер стола (с 1, как в интерфейсе) и имя профиля.
 
-- читает `zone_config.load_workspace_map(conf)` → `{номер: имя}`; пишет редактор через кнопку «Профили
-  столов…» (`save_workspace_map`; пустая карта убирает секцию, остальные секции файла не трогаются);
+- читает `zone_config.load_workspace_map(conf)` → `{номер: имя}`; пишет редактор через
+  **Workspace profiles…** на вкладке **Profiles** (`save_workspace_map`; пустая карта убирает
+  секцию, остальные секции файла не трогаются);
 - выбор сетки для стола — `zone-tiler.grid_for_workspace()`: профиль стола, иначе общий `zones.conf`;
   отсутствие файла профиля не ошибка, а откат на общий набор;
 - профиль по-прежнему хранит зоны **всех** мониторов (`[zones]` + `[zones:<выход>]`), поэтому «сетка на
@@ -106,9 +122,9 @@ _Описано вместе с реализацией (волна 3); влад�
 Секция `[monitors]` в `zones.conf` сопоставляет имя выхода и профиль: `HDMI-1 = work`,
 `HDMI-2 = cinema`. Порядок строк значим: профиль **первого** экрана решает спор при слиянии.
 
-- читает `zone_config.load_monitor_map(conf)` → `{выход: имя профиля}`; пишет редактор кнопкой
-  «Профили экранов…» (`save_monitor_map`, пустая карта убирает секцию). Ключи `ConfigParser` опускает
-  в нижний регистр, поэтому имена выходов сравниваются **без учёта регистра** — как наборы
+- читает `zone_config.load_monitor_map(conf)` → `{выход: имя профиля}`; пишет редактор через
+  **Monitor profiles…** на вкладке **Profiles** (`save_monitor_map`, пустая карта убирает секцию).
+  Ключи `ConfigParser` опускает в нижний регистр, поэтому имена выходов сравниваются **без учёта регистра** — как наборы
   `[zones:<выход>]`;
 - **экран важнее стола**: `zone_config.resolve_profile(monitor_map, workspace_map, output, workspace)`
   разбирает «экран → стол → активный конфиг», и этим разбором пользуются демон, раскладчик и пикер.
@@ -133,7 +149,7 @@ _Описано вместе с реализацией (волна 3); влад�
 
 Готовые раскладки лежат в поставке (`gallery/*.conf` в чекауте, `<префикс>/share/gridsnap/gallery` у
 установки), свой каталог задаёт `$GRIDSNAP_GALLERY`. Раскладка — обычный `.conf` профиля плюс секция
-`[gallery]` (`title`, `description`, необязательный `order` — порядок в меню, по умолчанию 100);
+`[gallery]` (`title`, `description`, необязательный `order` — порядок в диалоге, по умолчанию 100);
 секция живёт только в файле галереи и в профиль не переносится, иначе скопированная раскладка
 продолжала бы числиться в галерее.
 

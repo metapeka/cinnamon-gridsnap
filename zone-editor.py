@@ -561,7 +561,7 @@ class Editor(Gtk.Window):
         button.add(box)
         button.connect(
             "clicked",
-            lambda _w: self._from_popover(getattr(self, "tpl_pop", None), callback),
+            lambda _w: self._from_popover(getattr(self, "layouts_pop", None), callback),
         )
         return button
 
@@ -602,7 +602,7 @@ class Editor(Gtk.Window):
         button.add(box)
         button.connect(
             "clicked",
-            lambda _w: self._from_popover(getattr(self, "prof_pop", None), callback),
+            lambda _w: self._from_popover(getattr(self, "layouts_pop", None), callback),
         )
         return button
 
@@ -701,13 +701,7 @@ class Editor(Gtk.Window):
             self.extra_sections.pop(section, None)
 
     def build_header(self):
-        """One row: what the canvas shows, the two frequent menus, Save and everything else.
-
-        The old toolbar carried twelve controls in a row — seven icon buttons, one of them
-        destructive, plus five text menus; a person had to read all of them to find Save. The
-        common path stays on top (monitor, templates, profiles, a filled Save) and the rest moves
-        one level down into "…".
-        """
+        """Keep the current monitor, the layout chooser, and Save on one row."""
         bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
         bar.get_style_context().add_class("editor-header")
 
@@ -727,40 +721,8 @@ class Editor(Gtk.Window):
         self.mon_combo.set_tooltip_text(_("The monitor whose set is on the canvas"))
         self.mon_combo.connect("changed", self.on_monitor_changed)
         bar.pack_start(self.mon_combo, False, False, 0)
+        bar.pack_start(self.build_layouts_menu(), False, False, 0)
         bar.pack_start(Gtk.Box(), True, True, 0)
-
-        self.tpl_btn = Gtk.MenuButton()
-        self.tpl_btn.set_tooltip_text(_("Layout templates"))
-        self.tpl_btn.set_label(_("Templates"))
-        tpl_pop = Gtk.Popover()
-        self.tpl_pop = tpl_pop
-        # Two columns of tiles: a template is a picture, so its name is the caption, not the item.
-        tpl_grid = Gtk.Grid(row_spacing=2, column_spacing=2)
-        tpl_grid.set_border_width(6)
-        tpl_grid.set_column_homogeneous(True)
-        for index, (name, zones) in enumerate(templates().items()):
-            tpl_grid.attach(
-                self._tile(name, zones, lambda n=name, t=zones: self.apply_template(t, n)),
-                index % 2,
-                index // 2,
-                1,
-                1,
-            )
-        tpl_pop.add(tpl_grid)
-        tpl_grid.show_all()
-        self.tpl_btn.set_popover(tpl_pop)
-        bar.pack_start(self.tpl_btn, False, False, 0)
-
-        self.prof_btn = Gtk.MenuButton()
-        self.prof_btn.set_tooltip_text(_("Layout profiles (zones + rules + keys)"))
-        self.prof_btn.set_label(_("Profiles"))
-        self.prof_pop = Gtk.Popover()
-        self.prof_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
-        self.prof_box.set_border_width(6)
-        self.prof_pop.add(self.prof_box)
-        self.prof_btn.set_popover(self.prof_pop)
-        self.prof_btn.connect("clicked", lambda _b: self.rebuild_profiles_menu())
-        bar.pack_start(self.prof_btn, False, False, 0)
 
         self.save_btn = Gtk.Button(label=_("Save"))
         self.save_btn.set_tooltip_text(_("Save to zones.conf (Ctrl+S)"))
@@ -772,12 +734,75 @@ class Editor(Gtk.Window):
         bar.pack_start(self.build_more_menu(), False, False, 0)
         return bar
 
+    def build_layouts_menu(self):
+        """Give templates, saved profiles and the gallery one entry point."""
+        self.layouts_btn = Gtk.MenuButton()
+        self.layouts_btn.get_style_context().add_class("layouts-toggle")
+        self.layouts_btn.set_label(_("Layouts"))
+        self.layouts_btn.set_tooltip_text(_("Templates, profiles and gallery"))
+        self.layouts_pop = Gtk.Popover()
+        self.layouts_book = Gtk.Notebook()
+        self.layouts_book.get_style_context().add_class("layouts-book")
+        self.layouts_book.set_border_width(6)
+        self.layouts_pop.add(self.layouts_book)
+        self.layouts_btn.set_popover(self.layouts_pop)
+
+        # Keep the illustrations from the old template chooser, not just its labels.
+        tpl_grid = Gtk.Grid(row_spacing=4, column_spacing=4)
+        tpl_grid.set_border_width(6)
+        tpl_grid.set_column_homogeneous(True)
+        for index, (name, zones) in enumerate(templates().items()):
+            tpl_grid.attach(
+                self._tile(name, zones, lambda n=name, t=zones: self.apply_template(t, n)),
+                index % 3, index // 3, 1, 1,
+            )
+        self.layouts_book.append_page(tpl_grid, Gtk.Label(label=_("Templates")))
+
+        self.prof_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        self.prof_box.set_border_width(6)
+        profiles = Gtk.ScrolledWindow()
+        profiles.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        profiles.set_min_content_width(344)
+        profiles.set_min_content_height(160)
+        profiles.set_max_content_height(372)
+        profiles.add(self.prof_box)
+        self.layouts_book.append_page(profiles, Gtk.Label(label=_("Profiles")))
+        # A long profile list should not make Templates an oversized popover.
+        self.layouts_book.connect(
+            "switch-page",
+            lambda _book, _page, index: profiles.set_propagate_natural_height(index == 1),
+        )
+
+        gallery = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        gallery.set_border_width(10)
+        hint = Gtk.Label(
+            label=_("Browse ready-made layouts and add one to your profiles."),
+            xalign=0,
+        )
+        hint.set_line_wrap(True)
+        hint.set_max_width_chars(42)
+        hint.get_style_context().add_class("dim-label")
+        gallery.pack_start(hint, False, False, 0)
+        self.gallery_btn = Gtk.Button(label=_("Layout gallery"))
+        self.gallery_btn.set_halign(Gtk.Align.START)
+        self.gallery_btn.connect(
+            "clicked", lambda _button: self._from_popover(self.layouts_pop, self.gallery_dialog)
+        )
+        gallery.pack_start(self.gallery_btn, False, False, 0)
+        self.layouts_book.append_page(gallery, Gtk.Label(label=_("Gallery")))
+
+        # Reopen against current files; profiles can have been created or removed
+        # by the editor or another process since the last visit.
+        self.layouts_pop.connect("show", lambda _popover: self.rebuild_profiles_menu())
+        self.layouts_book.show_all()
+        return self.layouts_btn
+
     def build_more_menu(self):
         """Everything off the common path, grouped by what it does, the destructive item apart."""
         self.more_btn = Gtk.MenuButton()
         self.more_btn.set_label("⋯")
         self.more_btn.set_tooltip_text(
-            _("More: gallery, theme, placement, bindings, clear")
+            _("More: theme, placement, shortcuts, clear")
         )
         self.more_pop = Gtk.Popover()
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
@@ -803,7 +828,6 @@ class Editor(Gtk.Window):
             label.set_margin_start(8)
             box.pack_start(label, False, False, 0)
 
-        item(_("From the gallery…"), self.gallery_dialog)
         heading(_("Theme"))
         item(_("From the wallpaper…"), self.on_theme_from_wallpaper)
         item(_("Window controls…"), self.on_theme_controls)
@@ -813,9 +837,7 @@ class Editor(Gtk.Window):
         item(_("Place the window on another monitor…"), self.open_target_menu)
         item(_("Place the active window into the selected zone"), self.on_test)
         item(_("Show the zones on the desktop"), self.on_show_grid)
-        heading(_("Bindings"))
-        item(_("Workspace profiles…"), self.workspace_profiles_dialog)
-        item(_("Monitor profiles…"), self.monitor_profiles_dialog)
+        heading(_("Shortcuts"))
         item(_("Apply hotkeys in Cinnamon"), self.on_hotkeys)
         # The one irreversible row: its own gap and a warning icon, never under the pointer
         # that was aiming at the last harmless item.
@@ -1381,7 +1403,7 @@ class Editor(Gtk.Window):
             """A row that puts the popover away before the dialog it opens comes up."""
 
             def run():
-                self.prof_pop.popdown()
+                self.layouts_pop.popdown()
                 callback()
 
             self.prof_box.pack_start(self._menu_item(label, run), False, False, 0)

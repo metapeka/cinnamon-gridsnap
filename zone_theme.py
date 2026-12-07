@@ -340,6 +340,32 @@ class Theme:
                 "background-color: %s; background-image: none; color: %s;"
                 % (colors["bg_panel"], colors["fg"]),
             ),
+            # Notebook pages and tabs otherwise inherit the system's light stack
+            # and dark tab ink when the editor uses its own dark palette.
+            (
+                "notebook.layouts-book, notebook.layouts-book > stack,"
+                " notebook.layouts-book > header",
+                "background-color: %s; background-image: none; color: %s; border-color: %s;"
+                % (colors["bg_panel"], colors["fg"], colors["border"]),
+            ),
+            (
+                "notebook.layouts-book > header tab",
+                "background-image: none; background-color: transparent;"
+                " border-color: transparent; box-shadow: none; padding: 5px 10px;",
+            ),
+            (
+                "notebook.layouts-book > header tab label",
+                f"color: {colors['fg']};",
+            ),
+            (
+                "notebook.layouts-book > header tab:hover",
+                f"background-color: {colors['bg_hover']};",
+            ),
+            (
+                "notebook.layouts-book > header tab:checked",
+                "background-color: %s; box-shadow: inset 0 -2px %s;"
+                % (css_rgba(colors["accent"], 0.10), colors["accent"]),
+            ),
             ("list row", "padding: 6px 8px; border-radius: 6px;"),
             ("list row:hover", f"background-color: {colors['bg_hover']};"),
             (
@@ -364,6 +390,16 @@ class Theme:
                 "button.suggested-action, .suggested-action",
                 "background-color: %s; color: %s; border-color: %s;"
                 % (colors["accent"], on_accent, colors["accent"]),
+            ),
+            (
+                "button.layouts-toggle:checked",
+                "background-color: %s; color: %s; border-color: %s;"
+                % (colors["bg_hover"], colors["fg"], colors["accent"]),
+            ),
+            (
+                ".editor-header button.suggested-action:disabled",
+                "background-color: %s; color: %s; border-color: %s;"
+                % (colors["bg_card"], colors["fg_muted"], colors["border"]),
             ),
             (
                 "button.destructive-action, .destructive-action",

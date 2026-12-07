@@ -1706,16 +1706,8 @@ msgid "The monitor whose set is on the canvas"
 msgstr "Монитор, чей набор на холсте"
 
 #: zone-editor.py
-msgid "Layout templates"
-msgstr "Шаблоны раскладок"
-
-#: zone-editor.py
 msgid "Templates"
 msgstr "Шаблоны"
-
-#: zone-editor.py
-msgid "Layout profiles (zones + rules + keys)"
-msgstr "Профили раскладок (зоны + правила + клавиши)"
 
 #: zone-editor.py
 msgid "Profiles"
@@ -1728,14 +1720,6 @@ msgstr "Сохранить"
 #: zone-editor.py
 msgid "Save to zones.conf (Ctrl+S)"
 msgstr "Сохранить в zones.conf (Ctrl+S)"
-
-#: zone-editor.py
-msgid "More: gallery, theme, placement, bindings, clear"
-msgstr "Ещё: галерея, тема, размещение, привязки, очистка"
-
-#: zone-editor.py
-msgid "From the gallery…"
-msgstr "Из галереи…"
 
 #: zone-editor.py
 msgid "Theme"
@@ -1768,10 +1752,6 @@ msgstr "Вложить активное окно в выделенную зон�
 #: zone-editor.py
 msgid "Show the zones on the desktop"
 msgstr "Показать зоны на рабочем столе"
-
-#: zone-editor.py
-msgid "Bindings"
-msgstr "Привязки"
 
 #: zone-editor.py
 msgid "Workspace profiles…"
@@ -3450,3 +3430,27 @@ msgstr ""
 "Почта и чат слева, редактор в центре, терминал снизу, заметки справа. "
 "Правила кладут Firefox в редактор, Thunderbird и Telegram — к почте, "
 "терминалы — вниз."
+
+#: zone-editor.py
+msgid "Layouts"
+msgstr "Раскладки"
+
+#: zone-editor.py
+msgid "Templates, profiles and gallery"
+msgstr "Шаблоны, профили и галерея"
+
+#: zone-editor.py
+msgid "Browse ready-made layouts and add one to your profiles."
+msgstr "Выберите готовую раскладку и добавьте её в свои профили."
+
+#: zone-editor.py
+msgid "Gallery"
+msgstr "Галерея"
+
+#: zone-editor.py
+msgid "More: theme, placement, shortcuts, clear"
+msgstr "Ещё: оформление, размещение, сочетания, очистка"
+
+#: zone-editor.py
+msgid "Shortcuts"
+msgstr "Сочетания"

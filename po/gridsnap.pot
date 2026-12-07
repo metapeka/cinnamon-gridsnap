@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 03:37+0300\n"
+"POT-Creation-Date: 2026-12-07 16:29+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1423,22 +1423,6 @@ msgid "The monitor whose set is on the canvas"
 msgstr ""
 
 #: zone-editor.py
-msgid "Layout templates"
-msgstr ""
-
-#: zone-editor.py
-msgid "Templates"
-msgstr ""
-
-#: zone-editor.py
-msgid "Layout profiles (zones + rules + keys)"
-msgstr ""
-
-#: zone-editor.py
-msgid "Profiles"
-msgstr ""
-
-#: zone-editor.py
 msgid "Save"
 msgstr ""
 
@@ -1447,11 +1431,35 @@ msgid "Save to zones.conf (Ctrl+S)"
 msgstr ""
 
 #: zone-editor.py
-msgid "More: gallery, theme, placement, bindings, clear"
+msgid "Layouts"
 msgstr ""
 
 #: zone-editor.py
-msgid "From the gallery…"
+msgid "Templates, profiles and gallery"
+msgstr ""
+
+#: zone-editor.py
+msgid "Templates"
+msgstr ""
+
+#: zone-editor.py
+msgid "Profiles"
+msgstr ""
+
+#: zone-editor.py
+msgid "Browse ready-made layouts and add one to your profiles."
+msgstr ""
+
+#: zone-editor.py
+msgid "Layout gallery"
+msgstr ""
+
+#: zone-editor.py
+msgid "Gallery"
+msgstr ""
+
+#: zone-editor.py
+msgid "More: theme, placement, shortcuts, clear"
 msgstr ""
 
 #: zone-editor.py
@@ -1487,15 +1495,7 @@ msgid "Show the zones on the desktop"
 msgstr ""
 
 #: zone-editor.py
-msgid "Bindings"
-msgstr ""
-
-#: zone-editor.py
-msgid "Workspace profiles…"
-msgstr ""
-
-#: zone-editor.py
-msgid "Monitor profiles…"
+msgid "Shortcuts"
 msgstr ""
 
 #: zone-editor.py
@@ -1591,6 +1591,14 @@ msgid "{} — the file cannot be read"
 msgstr ""
 
 #: zone-editor.py
+msgid "Workspace profiles…"
+msgstr ""
+
+#: zone-editor.py
+msgid "Monitor profiles…"
+msgstr ""
+
+#: zone-editor.py
 msgid "Save the current layout as a profile…"
 msgstr ""
 
@@ -1604,10 +1612,6 @@ msgstr ""
 
 #: zone-editor.py
 msgid "the gallery has no layouts"
-msgstr ""
-
-#: zone-editor.py
-msgid "Layout gallery"
 msgstr ""
 
 #: zone-editor.py

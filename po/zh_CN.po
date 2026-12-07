@@ -1656,16 +1656,8 @@ msgid "The monitor whose set is on the canvas"
 msgstr "画布上显示其集合的显示器"
 
 #: zone-editor.py
-msgid "Layout templates"
-msgstr "布局模板"
-
-#: zone-editor.py
 msgid "Templates"
 msgstr "模板"
-
-#: zone-editor.py
-msgid "Layout profiles (zones + rules + keys)"
-msgstr "布局方案（区域 + 规则 + 按键）"
 
 #: zone-editor.py
 msgid "Profiles"
@@ -1678,14 +1670,6 @@ msgstr "保存"
 #: zone-editor.py
 msgid "Save to zones.conf (Ctrl+S)"
 msgstr "保存到 zones.conf（Ctrl+S）"
-
-#: zone-editor.py
-msgid "More: gallery, theme, placement, bindings, clear"
-msgstr "更多：布局库、主题、放置、绑定、清空"
-
-#: zone-editor.py
-msgid "From the gallery…"
-msgstr "从模板库…"
 
 #: zone-editor.py
 msgid "Theme"
@@ -1718,10 +1702,6 @@ msgstr "把活动窗口放进选中的区域"
 #: zone-editor.py
 msgid "Show the zones on the desktop"
 msgstr "在桌面上显示区域"
-
-#: zone-editor.py
-msgid "Bindings"
-msgstr "绑定"
 
 #: zone-editor.py
 msgid "Workspace profiles…"
@@ -3358,3 +3338,27 @@ msgid ""
 msgstr ""
 "左侧邮件和聊天，中间编辑器，下方终端，右侧笔记。规则把 Firefox 放进编辑器，"
 "Thunderbird 和 Telegram 放在邮件旁，终端放到底部。"
+
+#: zone-editor.py
+msgid "Layouts"
+msgstr "布局"
+
+#: zone-editor.py
+msgid "Templates, profiles and gallery"
+msgstr "模板、配置方案与图库"
+
+#: zone-editor.py
+msgid "Browse ready-made layouts and add one to your profiles."
+msgstr "浏览现成布局并将其添加到您的配置方案。"
+
+#: zone-editor.py
+msgid "Gallery"
+msgstr "图库"
+
+#: zone-editor.py
+msgid "More: theme, placement, shortcuts, clear"
+msgstr "更多：外观、窗口摆放、快捷键、清空"
+
+#: zone-editor.py
+msgid "Shortcuts"
+msgstr "快捷键"
