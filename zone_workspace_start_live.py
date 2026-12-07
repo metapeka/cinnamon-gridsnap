@@ -542,7 +542,9 @@ def _run_login(args):
         print(json.dumps(result, sort_keys=True))
     else:
         print(login_text(result))
-    return int(result["state"] == LOGIN_FAILED)
+    return int(result["state"] == LOGIN_FAILED or (
+        result["state"] == LOGIN_STARTED
+        and any(code not in ("existing", "placed") for code in result["statuses"])))
 
 
 def main(argv=None):

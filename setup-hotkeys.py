@@ -386,6 +386,13 @@ def main():
         for name, binding, _command in pairs:
             print(f"{binding:<24} -> {name}")
         warn_conflicts(pairs)
+        for binding, names in duplicate_bindings(pairs):
+            print(
+                _(
+                    "setup-hotkeys: warning: Duplicate binding {binding} for the shortcuts: {names}"
+                ).format(binding=binding, names=", ".join(names)),
+                file=sys.stderr,
+            )
         return
 
     # The mutation belongs to the apply path only: `--list` above must never reset
