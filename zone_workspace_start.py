@@ -138,6 +138,27 @@ def _local_uri(path, check_local):
     return uri
 
 
+def local_resource_missing(uri):
+    """Whether a validated local file URI names a path that is not present.
+
+    HTTP(S) resources are never probed. A dangling symlink counts as missing;
+    a path that exists but cannot be inspected stays usable.
+    """
+    if not isinstance(uri, str) or not uri.startswith("file:"):
+        return False
+    try:
+        path = unquote(urlsplit(uri).path, errors="strict")
+    except (UnicodeError, ValueError):
+        return False
+    try:
+        os.stat(path)
+    except (FileNotFoundError, NotADirectoryError):
+        return True
+    except (OSError, ValueError):
+        return False
+    return False
+
+
 def resource_uri(value, *, check_local=True):
     """Validate an optional resource and return its single URI, without expansion."""
     if not isinstance(value, str) or len(value) > MAX_RESOURCE:
@@ -561,6 +582,9 @@ def _plan(workspace, slots, targets, windows, available, supports_resource, grou
                 if statuses[index] is None:
                     statuses[index] = "invalid-resource"
                 uris[index] = None
+            else:
+                if statuses[index] is None and local_resource_missing(uris[index]):
+                    statuses[index] = "missing-resource"
 
     shared = _shared_indices(candidates)
     for index, windows_for_slot in candidates.items():
@@ -627,7 +651,7 @@ def preview(workspace, slots, targets, windows, available, *, supports_resource=
     targets maps (output, zone) to px rect; available(desktop_id) returns bool.
     Optional supports_resource(desktop_id, uri) checks the selected app's capability.
     Codes: ready, existing, no-target, no-app, ambiguous, invalid-resource,
-    unsupported-resource.
+    unsupported-resource, missing-resource.
     """
     slots = list(slots)
     if not slots:
@@ -691,7 +715,8 @@ def run(workspace, slots, targets, *, windows, available, launch, place,
     never use preexisting XIDs on other workspaces, never claim a window twice.
     Launch independent jobs before waiting. Refuse same-window ambiguity.
     Codes: placed, existing, no-target, no-app, ambiguous, launch-failed, timeout,
-    invalid-resource, unsupported-resource, place-failed, workspace-changed.
+    invalid-resource, unsupported-resource, missing-resource, place-failed,
+    workspace-changed.
     Only restore explicitly moves existing windows.
     """
     slots = list(slots)
@@ -949,6 +974,7 @@ _ATTENTION_CAUSES = {
     "no-app": 1,
     "invalid-resource": 1,
     "unsupported-resource": 1,
+    "missing-resource": 1,
     "launch-failed": 1,
     "ambiguous": 2,
     "timeout": 2,
@@ -964,7 +990,8 @@ def attention_groups(statuses):
     other order.
 
     Ignore placed/existing. Categorize no-target as layout; no-app,
-    invalid-resource, unsupported-resource and launch-failed as app; ambiguous,
+    invalid-resource, unsupported-resource, missing-resource and launch-failed
+    as app; ambiguous,
     timeout, place-failed and retry-no-window as window; workspace-changed and
     recipe-changed as workspace. All remaining statuses, missing or non-string
     values count as other. Accept any iterable and do not mutate inputs. Empty
@@ -986,7 +1013,8 @@ def attention_groups(statuses):
 def remediation_key(status):
     """Return a stable hint key for selected report statuses, or None.
 
-    no-target -> layout; invalid-resource/unsupported-resource -> resource;
+    no-target -> layout; invalid-resource/unsupported-resource/missing-resource
+    -> resource;
     ambiguous -> match; workspace-changed -> workspace;
     retry-no-window -> open.
     Empty, unknown, non-string and all other statuses yield None.
@@ -995,7 +1023,7 @@ def remediation_key(status):
         return None
     if status == "no-target":
         return "layout"
-    if status in ("invalid-resource", "unsupported-resource"):
+    if status in ("invalid-resource", "unsupported-resource", "missing-resource"):
         return "resource"
     if status == "ambiguous":
         return "match"

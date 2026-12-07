@@ -27,6 +27,7 @@ STATUS = {
     "no-app": _("Application unavailable"),
     "invalid-resource": _("Resource is not a safe local file, directory, or HTTP(S) URL"),
     "unsupported-resource": _("The selected application does not accept this kind of resource"),
+    "missing-resource": _("The saved file or folder is unavailable"),
     "ambiguous": _("Window match is ambiguous"),
     "placed": _("Placed"),
     "launch-failed": _("Could not open the application"),
@@ -447,7 +448,9 @@ class Backend:
                 if app is None:
                     return False
                 if uri and (not self._accepts_resource(app, uri)
-                            or (uri.startswith("file:") and recipes.resource_uri(uri) != uri)):
+                            or (uri.startswith("file:")
+                                and (recipes.resource_uri(uri) != uri
+                                     or recipes.local_resource_missing(uri)))):
                     return False
                 context = display.get_app_launch_context()
                 context.set_desktop(workspace)

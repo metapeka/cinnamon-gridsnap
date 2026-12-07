@@ -17,6 +17,7 @@ over the live desktop) and [action:<name>] (an action with a non-empty
 
     python3 setup-hotkeys.py            # install/update
     python3 setup-hotkeys.py --list     # show what will be installed
+    python3 setup-hotkeys.py --list --json  # the same plan as one JSON object
     python3 setup-hotkeys.py --remove   # remove all the zone-tiler shortcuts
 
 The default move bindings are the same `Win`+arrows that muffin
@@ -33,6 +34,7 @@ a relative path would give a silently dead key.
 
 import argparse
 import ast
+import json
 import os
 import shlex
 import subprocess
@@ -361,10 +363,21 @@ def main():
         "--remove", action="store_true", help=_("remove zone-tiler shortcuts")
     )
     ap.add_argument(
+        "--json",
+        action="store_true",
+        help=_("print the --list plan as one JSON object"),
+    )
+    ap.add_argument(
         "--conf",
         help=_("path to zones.conf (the same as zone-tiler.py uses by default)"),
     )
     args = ap.parse_args()
+
+    # Both checks happen before any side effect: no gsettings writes, no listing.
+    if args.json and not args.list:
+        ap.error(_("--json can only be used with --list"))
+    if args.json and args.remove:
+        ap.error(_("--json cannot be combined with --remove"))
 
     if args.remove:
         left = remove_owned()
@@ -382,6 +395,28 @@ def main():
     pairs = planned(args.conf)
 
     if args.list:
+        if args.json:
+            # Strictly read-only and quiet: one JSON object on stdout, nothing on stderr.
+            print(
+                json.dumps(
+                    {
+                        "schema_version": 1,
+                        "bindings": [
+                            {"action": name, "binding": binding}
+                            for name, binding, _command in pairs
+                        ],
+                        "duplicates": [
+                            {"binding": binding, "actions": names}
+                            for binding, names in duplicate_bindings(pairs)
+                        ],
+                        "native_move_conflicts": [
+                            {"direction": direction, "binding": binding}
+                            for direction, binding in conflicts_with_push_tile(pairs)
+                        ],
+                    }
+                )
+            )
+            return
         # Read-only: the plan comes from the saved file, and Cinnamon is not touched.
         for name, binding, _command in pairs:
             print(f"{binding:<24} -> {name}")

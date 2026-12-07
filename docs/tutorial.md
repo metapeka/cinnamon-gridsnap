@@ -18,9 +18,12 @@ X11; the Wayland and Hyprland columns in [platforms.md](platforms.md) are not pr
 |---|---|
 | editor, apply, hotkeys, picker, `undo`, desktop-grid toggle, profiles, workspace profiles | Workspace startup recipes, Retry placement, one-gesture `Ctrl+Z`, saved-source warning, Monitor's own set |
 
-Workspace startup is candidate and manual: it never starts a recipe at login, and Start/Restore do
-not keep watching. The optional baseline daemon is separate; leave it uninstalled for the first
-trial unless you want `[rules]` auto-placement.
+Workspace startup is candidate and manual: it starts nothing at login by default, and Start/Restore
+do not keep watching. Login startup is an explicit, manual opt-in configured per the
+[candidate handoff](HANDOFF-2026-12-07-roadmap-candidate.md); removing the startup entry and the
+`login-workspace` key turns it off again. The handoff's isolated X11 checks are not a verified real
+login. The optional baseline daemon is separate; leave it uninstalled for the first trial unless you
+want `[rules]` auto-placement.
 
 ### 0. Verify the session (baseline)
 
@@ -68,8 +71,9 @@ workspace.
    with **Apply window class** or Enter. A title filter is optional.
 4. **Save**, then repeat on the workspace 2 tab with another application and **Save**.
 5. On workspace 1, **Start**. Switch to workspace 2 after the run finishes and press **Start** there.
-   **Restore** additionally moves already-open matching windows on that workspace; **Start** leaves
-   them where they are.
+   **Start** opens what the saved recipe says and places only the windows it opened; **Restore** runs
+   the same recipe and additionally moves already-open matching windows on the active workspace.
+   Neither keeps watching: a later launch or window is left alone until you run again.
 6. Optional hotkey: add the section below to the live `zones.conf`, check the plan, then install it.
    There is no default key.
 
@@ -88,11 +92,37 @@ says `All changes saved`; a run reports `Placed` or `Already open; left in place
 failures carry their own reason. The recipe is saved beside the layout as
 `zones.workspace-start.json`, not in `zones.conf`.
 
-**Limits.** One run only, active workspace only, no automatic tracking. Login startup is off unless explicitly configured. A
-single-instance app that reuses another workspace's window is reported, not moved. Unavailable
-monitors/zones and ambiguous matches are reported per assignment. Contracts:
+**Limits.** One run only, active workspace only, no automatic tracking. Login startup is off unless
+explicitly configured via the [candidate handoff](HANDOFF-2026-12-07-roadmap-candidate.md); a real
+login is not verified. A single-instance app that reuses another workspace's window is reported, not
+moved. Unavailable monitors/zones and ambiguous matches are reported per assignment. Contracts:
 [workspace startup handoff](HANDOFF-2026-12-07-workspace-start.md),
 [zone-editor](specs/zone-editor.md).
+
+### Safe trial and rollback
+
+Treat the candidate as a trial, not an installation.
+
+- **Disposable copy.** Copy the saved layout and its `<config stem>.workspace-start.json` sidecar together
+  into a throwaway directory such as `/tmp/gridsnap-trial/` (for example,
+  `zones.conf` plus `zones.workspace-start.json`), then open the editor with
+  `--conf` pointing at that layout copy. Keep the pair together: the layout without its sidecar drops the recipes,
+  and the sidecar without its layout has no targets.
+- **Do not overwrite installed configuration.** Never save the trial canvas over
+  `~/.config/gridsnap/zones.conf`. Leaving the original untouched makes rollback a directory
+  deletion, not a repair.
+- **No startup item, no global bindings.** For a reversible trial, skip the optional Startup
+  Applications entry and skip `setup-hotkeys.py`; drive the trial from the dialog's **Start** and
+  **Restore** buttons. Shortcuts installed by `setup-hotkeys.py` are global to Cinnamon, so adding
+  one is a deliberate opt-in, not part of the trial.
+- **Sidecar version.** A recipe that uses the new resource entries requires this candidate. Do not
+  open and resave the sidecar in an older release.
+
+Rollback: close the trial editor and remove only the throwaway directory. The original layout and
+recipes are unchanged. Removing the trial does not move windows back; use disposable windows, or
+restore window positions yourself if you moved an existing window. If you separately opted in
+to login startup, follow the [candidate handoff](HANDOFF-2026-12-07-roadmap-candidate.md) to remove
+its startup entry and the `login-workspace` key.
 
 ### 3. Saved is not the draft
 
@@ -129,8 +159,10 @@ below the 5% minimum, or no normal window is active. A key that does nothing: ru
 owns the combination. Stop the daemon before `undo` or `arrange`, which are not coordinated with
 it — see [README §11](../README.md#11-if-a-window-does-not-land-where-it-should).
 
-For workspace startup **[candidate]**, the result line names the reason. **Retry placement** appears
-only for retryable rows and only while the recipe is saved, unchanged and on the active workspace.
+For workspace startup **[candidate]**, the last run reports every assignment in one of three
+categories: **Placed**, **Already open; left in place**, or a failure row whose reason is in the
+table. **Retry placement** appears only for retryable rows, only while the recipe is saved and
+unchanged and on the active workspace.
 
 | Result | Meaning | Next action |
 |---|---|---|
@@ -142,8 +174,12 @@ only for retryable rows and only while the recipe is saved, unchanged and on the
 | `Active workspace changed` | you switched during the run | return to that workspace and **Start** again |
 | `The saved assignment changed; run the updated recipe first` | recipe no longer matches the result | **Start** with the saved recipe again |
 
-Retry checks one saved assignment, one unambiguous already-open window on the active workspace, and
-does not start the application. Source: [zone_workspace_start.py](../zone_workspace_start.py),
+**Retry is placement-only.** It checks one saved assignment and one unambiguous already-open window
+on the active workspace; it never launches the application, never re-runs the rest of the recipe,
+and does not appear on a non-retryable row. Two limits remain after any retry: a terminal's position
+is pixel-verified, but its width and height may follow the resize increments the application
+advertises, so the frame can differ from the zone; and this quick start covers Cinnamon X11 only,
+not Wayland or Hyprland. Source: [zone_workspace_start.py](../zone_workspace_start.py),
 [handoff](HANDOFF-2026-12-07-workspace-start.md).
 
 ### 5. Undo, toggle, roll back

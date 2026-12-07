@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 21:08+0300\n"
+"POT-Creation-Date: 2026-12-07 21:19+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2908,7 +2908,19 @@ msgid "remove zone-tiler shortcuts"
 msgstr ""
 
 #: setup-hotkeys.py
+msgid "print the --list plan as one JSON object"
+msgstr ""
+
+#: setup-hotkeys.py
 msgid "path to zones.conf (the same as zone-tiler.py uses by default)"
+msgstr ""
+
+#: setup-hotkeys.py
+msgid "--json can only be used with --list"
+msgstr ""
+
+#: setup-hotkeys.py
+msgid "--json cannot be combined with --remove"
 msgstr ""
 
 #: setup-hotkeys.py
@@ -3029,6 +3041,10 @@ msgstr ""
 
 #: zone_workspace_start_live.py
 msgid "The selected application does not accept this kind of resource"
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "The saved file or folder is unavailable"
 msgstr ""
 
 #: zone_workspace_start_live.py

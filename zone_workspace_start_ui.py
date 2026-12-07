@@ -37,6 +37,7 @@ STATUS_COLOURS = {
     "no-app": (0.85, 0.55, 0.24, 0.90),
     "invalid-resource": (0.85, 0.55, 0.24, 0.90),
     "unsupported-resource": (0.85, 0.55, 0.24, 0.90),
+    "missing-resource": (0.85, 0.55, 0.24, 0.90),
     "ambiguous": (0.85, 0.55, 0.24, 0.90),
 }
 DEFAULT_COLOUR = (0.55, 0.55, 0.55, 0.10)

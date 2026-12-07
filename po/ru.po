@@ -4081,3 +4081,19 @@ msgstr "Выбери зону, которая ещё существует."
 #: zone_workspace_start_ui.py
 msgid "Reconnect the assigned monitor."
 msgstr "Подключи назначенный монитор."
+
+#: zone_workspace_start_ui.py
+msgid "--json can only be used with --list"
+msgstr "--json можно использовать только с --list"
+
+#: zone_workspace_start_ui.py
+msgid "--json cannot be combined with --remove"
+msgstr "--json нельзя использовать с --remove"
+
+#: zone_workspace_start_ui.py
+msgid "The saved file or folder is unavailable"
+msgstr "Сохранённый файл или папка недоступны"
+
+#: zone_workspace_start_ui.py
+msgid "print the --list plan as one JSON object"
+msgstr "вывести план --list одним объектом JSON"

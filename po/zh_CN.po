@@ -3989,3 +3989,19 @@ msgstr "请选择仍然存在的区域。"
 #: zone_workspace_start_ui.py
 msgid "Reconnect the assigned monitor."
 msgstr "请重新连接指定的显示器。"
+
+#: zone_workspace_start_ui.py
+msgid "--json can only be used with --list"
+msgstr "--json 只能与 --list 一起使用"
+
+#: zone_workspace_start_ui.py
+msgid "--json cannot be combined with --remove"
+msgstr "--json 不可与 --remove 一起使用"
+
+#: zone_workspace_start_ui.py
+msgid "The saved file or folder is unavailable"
+msgstr "保存的文件或文件夹不可用"
+
+#: zone_workspace_start_ui.py
+msgid "print the --list plan as one JSON object"
+msgstr "将 --list 计划输出为一个 JSON 对象"
