@@ -74,6 +74,8 @@ def _next_action_text(key):
         "match": _("Narrow the window title filter."),
         "workspace": _("Return to the saved workspace."),
         "open": _("Open the assigned app on this workspace."),
+        "missing-monitor": _("Reconnect the assigned monitor."),
+        "missing-zone": _("Choose a zone that still exists."),
     }.get(key)
 
 
@@ -1251,8 +1253,9 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         values = [results[i] if i < len(results) else "" for i in range(len(slots))]
         record = {"slots": slots, "values": values}
         self._last_run[page.workspace] = record
-        self._render_run(page, record, error)
+        # Refresh the page first so no-target hints diagnose the current snapshot.
         self.rebuild_page(page)
+        self._render_run(page, record, error)
         self._update_actions()
 
     # --------------------------------------------------------------- last run
@@ -1296,7 +1299,13 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             )
             label.set_hexpand(True)
             row.pack_start(label, True, True, 0)
-            hint_text = _next_action_text(workspace_start.remediation_key(code))
+            hint_key = workspace_start.remediation_key(code)
+            if code == "no-target" and not page.output_error:
+                diagnosis = workspace_start.target_diagnosis(slot, page.outputs)
+                state = diagnosis.get("state") if isinstance(diagnosis, dict) else None
+                if state in ("missing-monitor", "missing-zone"):
+                    hint_key = state
+            hint_text = _next_action_text(hint_key)
             if hint_text is not None:
                 hint_label = _label(hint_text, wrap=True)
                 hint_label.set_name("workspace-start-next-action")

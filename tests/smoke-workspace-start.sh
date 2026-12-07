@@ -23,4 +23,5 @@ done
 /usr/bin/python3 -B tests/workspace-start-fixture/diagnostics.py -v
 /usr/bin/python3 -B tests/workspace-start-fixture/attention.py -v
 /usr/bin/python3 -B tests/workspace-start-fixture/remediation.py -v
+/usr/bin/python3 -B tests/workspace-start-fixture/target-remediation.py -v
 PRIVATE_X11

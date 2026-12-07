@@ -3981,3 +3981,11 @@ msgstr "请在此工作区打开已分配的应用。"
 #: zone_workspace_start_ui.py
 msgid "Return to the saved workspace."
 msgstr "请返回已保存的工作区。"
+
+#: zone_workspace_start_ui.py
+msgid "Choose a zone that still exists."
+msgstr "请选择仍然存在的区域。"
+
+#: zone_workspace_start_ui.py
+msgid "Reconnect the assigned monitor."
+msgstr "请重新连接指定的显示器。"

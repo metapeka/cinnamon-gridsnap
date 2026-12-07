@@ -6,6 +6,7 @@ import re
 import stat
 import tempfile
 import time
+from collections.abc import Mapping
 from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import quote, unquote, urlsplit
@@ -473,6 +474,44 @@ def _target(targets, slot):
         return targets.get((slot.output, slot.zone))
     except (KeyError, TypeError):
         return None
+
+
+def target_diagnosis(slot, outputs):
+    """Explain a missing placement target in an observed layout snapshot.
+
+    ``outputs`` is the monitor -> {zone: rect} mapping returned by
+    Backend.outputs; the dialog page passes its current ``outputs`` state.
+    Return {"state", "output", "zone"} without mutating or expanding anything.
+    state is "missing-monitor" when a non-empty snapshot has no monitor naming
+    slot.output (case-insensitive), "missing-zone" when that monitor exists but
+    lacks slot.zone exactly, "present" when both are found, and "unavailable"
+    when the snapshot is not a non-empty mapping, has no string monitor name, or
+    the slot names are not strings. A present result only means the same
+    equality Backend._targets uses holds; it is not a usable-rect guarantee.
+    """
+    output = getattr(slot, "output", None)
+    zone = getattr(slot, "zone", None)
+    result = {"state": "unavailable", "output": output, "zone": zone}
+    if not isinstance(outputs, Mapping) or not outputs:
+        return result
+    if not isinstance(output, str) or not isinstance(zone, str):
+        return result
+    wanted = output.casefold()
+    matched = None
+    named = False
+    for name in outputs:
+        if isinstance(name, str):
+            named = True
+            if name.casefold() == wanted:
+                matched = name
+    if matched is None:
+        result["state"] = "missing-monitor" if named else "unavailable"
+        return result
+    zones = outputs[matched]
+    result["state"] = (
+        "present" if isinstance(zones, Mapping) and zone in zones else "missing-zone"
+    )
+    return result
 
 
 def _shared_indices(candidate_sets):

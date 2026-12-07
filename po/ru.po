@@ -4073,3 +4073,11 @@ msgstr "Открой назначенное приложение на этом �
 #: zone_workspace_start_ui.py
 msgid "Return to the saved workspace."
 msgstr "Вернись на сохранённый рабочий стол."
+
+#: zone_workspace_start_ui.py
+msgid "Choose a zone that still exists."
+msgstr "Выбери зону, которая ещё существует."
+
+#: zone_workspace_start_ui.py
+msgid "Reconnect the assigned monitor."
+msgstr "Подключи назначенный монитор."
