@@ -52,6 +52,22 @@ def _gio():
     return Gio
 
 
+def _resize_tolerance(xid):
+    """Allow the size quantization declared by this window, not a blanket fudge."""
+    try:
+        hints = subprocess.check_output(
+            ["xprop", "-id", hex(xid), "WM_NORMAL_HINTS"],
+            text=True, stderr=subprocess.DEVNULL, timeout=0.5,
+            env={**os.environ, "LC_ALL": "C"},
+        )
+        match = re.search(r"resize increment:\s*(\d+) by (\d+)\b", hints)
+        if match:
+            return tuple(max(4, min(32, int(step) - 1)) for step in match.groups())
+    except (OSError, ValueError, subprocess.SubprocessError):
+        pass
+    return (4, 4)
+
+
 def _snapshot():
     """Get normal managed windows; don't guess their workspace when metadata is missing."""
     def xprop(*args):
@@ -198,11 +214,12 @@ class Backend:
                 or wb.window_workspace(window.xid) != workspace
                 or self.current() != workspace):
             return False
+        tolerance = (4, 4, *_resize_tolerance(window.xid))
         zt.apply_zone(window.xid, rect, quiet=True)
         for _attempt in range(10):
             extents = wb.frame_extents(window.xid)
             actual = wb.read_frame(window.xid, extents)
-            if actual is not None and all(abs(a - b) <= 4 for a, b in zip(actual, rect)):
+            if actual is not None and all(abs(a - b) <= t for a, b, t in zip(actual, rect, tolerance)):
                 return True
             time.sleep(0.03)
         return False
