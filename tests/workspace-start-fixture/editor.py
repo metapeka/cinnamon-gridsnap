@@ -79,6 +79,27 @@ class Gate(unittest.TestCase):
         self.assertFalse(b.writes)
         self.assertTrue(d.save())
         self.assertEqual(b.writes,[d._recipes])
+    def test_resource_is_draft_until_save_and_clears_on_app_replacement(self):
+        backend, dialog, page = self.scene()
+        entry = lookup(page.root, "workspace-start-resource")
+        resource = "https://example.invalid/project"
+        entry.set_text(resource)
+        self.assertEqual(dialog._recipes[0][0].resource, resource)
+        self.assertFalse(dialog.run_btn.get_sensitive())
+        self.assertFalse(backend.writes)
+        self.assertTrue(dialog.save())
+        self.assertEqual(backend.writes[-1][0][0].resource, resource)
+        self.assertEqual(entry.get_text(), resource)
+
+        page.app_combo.set_active_id("terminal.desktop")
+        entry_class, _apply = self.controls(page)
+        self.assertFalse(entry.get_sensitive())
+        entry_class.set_text("Terminal")
+        entry_class.emit("activate")
+        self.assertEqual(dialog._recipes[0][0].resource, "")
+        self.assertEqual(entry.get_text(), "")
+        self.assertEqual(backend.writes[-1][0][0].resource, resource)
+
     def test_pending_replacement_does_not_start_the_old_recipe(self):
         b,d,p=self.scene()
         self.assertTrue(d.run_btn.get_sensitive())
