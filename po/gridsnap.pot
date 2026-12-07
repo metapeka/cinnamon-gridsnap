@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 16:29+0300\n"
+"POT-Creation-Date: 2026-12-07 16:41+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1531,7 +1531,15 @@ msgid "Name"
 msgstr ""
 
 #: zone-editor.py
-msgid "Keys"
+msgid "Shortcut"
+msgstr ""
+
+#: zone-editor.py
+msgid "Record shortcut…"
+msgstr ""
+
+#: zone-editor.py
+msgid "Remove shortcut"
 msgstr ""
 
 #: zone-editor.py
@@ -1583,6 +1591,42 @@ msgid "{} % × {} % · {} × {} px"
 msgstr ""
 
 #: zone-editor.py
+msgid "choose a zone"
+msgstr ""
+
+#: zone-editor.py
+msgid "Record shortcut"
+msgstr ""
+
+#: zone-editor.py
+msgid "Move the active window to the named zone"
+msgstr ""
+
+#: zone-editor.py
+msgid "Press the shortcut keys now. Ctrl, Alt or Super plus another key is required; Shift may be added."
+msgstr ""
+
+#: zone-editor.py
+msgid "Cancel"
+msgstr ""
+
+#: zone-editor.py
+msgid "Confirm"
+msgstr ""
+
+#: zone-editor.py
+msgid "Use Ctrl, Alt or Super plus another key."
+msgstr ""
+
+#: zone-editor.py
+msgid "This shortcut is already used by zone \"{}\"."
+msgstr ""
+
+#: zone-editor.py
+msgid "shortcut not applied"
+msgstr ""
+
+#: zone-editor.py
 msgid "template \"{}\": {} zones (don't forget to save)"
 msgstr ""
 
@@ -1612,10 +1656,6 @@ msgstr ""
 
 #: zone-editor.py
 msgid "the gallery has no layouts"
-msgstr ""
-
-#: zone-editor.py
-msgid "Cancel"
 msgstr ""
 
 #: zone-editor.py
@@ -1798,10 +1838,6 @@ msgstr ""
 #: zone-editor.py
 #, python-brace-format
 msgid "check \"{zone}\": {out}"
-msgstr ""
-
-#: zone-editor.py
-msgid "choose a zone"
 msgstr ""
 
 #: zone-editor.py

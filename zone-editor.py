@@ -136,6 +136,166 @@ def templates():
     }
 
 
+# ---------------------------------------------------------- shortcuts
+
+# The capture dialog accepts Ctrl, Alt or Super plus a real key; Shift may accompany.
+_SHORTCUT_REQUIRED = (
+    Gdk.ModifierType.CONTROL_MASK
+    | Gdk.ModifierType.MOD1_MASK
+    | Gdk.ModifierType.SUPER_MASK
+)
+_SHORTCUT_ALLOWED = Gdk.ModifierType.SHIFT_MASK | _SHORTCUT_REQUIRED
+# X11 reports the Windows/Super key as Mod4; the editor stores it as Super.
+_SHORTCUT_EVENT_MODS = _SHORTCUT_ALLOWED | Gdk.ModifierType.MOD4_MASK
+
+_MODIFIER_ALIASES = {
+    "ctrl": Gdk.ModifierType.CONTROL_MASK,
+    "control": Gdk.ModifierType.CONTROL_MASK,
+    "primary": Gdk.ModifierType.CONTROL_MASK,
+    "alt": Gdk.ModifierType.MOD1_MASK,
+    "mod1": Gdk.ModifierType.MOD1_MASK,
+    "option": Gdk.ModifierType.MOD1_MASK,
+    "shift": Gdk.ModifierType.SHIFT_MASK,
+    "super": Gdk.ModifierType.SUPER_MASK,
+    "mod4": Gdk.ModifierType.SUPER_MASK,
+    "win": Gdk.ModifierType.SUPER_MASK,
+}
+
+_MODIFIER_ORDER = (
+    ("Shift", Gdk.ModifierType.SHIFT_MASK),
+    ("Control", Gdk.ModifierType.CONTROL_MASK),
+    ("Alt", Gdk.ModifierType.MOD1_MASK),
+    ("Super", Gdk.ModifierType.SUPER_MASK),
+)
+
+_MODIFIER_KEYVALS = frozenset(
+    getattr(Gdk, name)
+    for name in (
+        "KEY_Shift_L", "KEY_Shift_R", "KEY_Control_L", "KEY_Control_R",
+        "KEY_Alt_L", "KEY_Alt_R", "KEY_Super_L", "KEY_Super_R",
+        "KEY_Meta_L", "KEY_Meta_R", "KEY_Hyper_L", "KEY_Hyper_R",
+        "KEY_Caps_Lock", "KEY_Shift_Lock", "KEY_Num_Lock",
+        "KEY_ISO_Level3_Shift", "KEY_ISO_Level5_Shift", "KEY_Mode_switch",
+        "KEY_Multi_key",
+    )
+    if hasattr(Gdk, name)
+)
+
+# GTK 3.24 exposes the label as accelerator_get_label; some typelibs call the
+# same API accelerator_label.
+_accelerator_label = getattr(Gtk, "accelerator_label", None) or Gtk.accelerator_get_label
+
+
+def _canonical_mods(mods):
+    """Only the modifiers a zone shortcut accepts; Mod4 means Super."""
+    value = int(mods) & int(_SHORTCUT_EVENT_MODS)
+    if value & int(Gdk.ModifierType.MOD4_MASK):
+        value = (value & ~int(Gdk.ModifierType.MOD4_MASK)) | int(Gdk.ModifierType.SUPER_MASK)
+    return Gdk.ModifierType(value)
+
+
+def _shortcut_from_key(key, mods):
+    """Canonical GTK name for a key press, or ``None`` if it is not a zone shortcut."""
+    if not key or key in _MODIFIER_KEYVALS:
+        return None
+    mods = _canonical_mods(mods)
+    if int(mods) & ~int(_SHORTCUT_ALLOWED):
+        return None
+    if not int(mods) & int(_SHORTCUT_REQUIRED):
+        return None
+    try:
+        return Gtk.accelerator_name(key, mods) or None
+    except Exception:
+        return None
+
+
+def _shortcut_tokens(text):
+    """The words of ``<Control><Alt>2`` and ``ctrl+alt+2`` alike."""
+    return [
+        (match.group(1) if match.group(1) is not None else match.group(2)).strip()
+        for match in re.finditer(r"<([^<>]+)>|([^<>+]+)", text)
+    ]
+
+
+def normalize_shortcut(binding):
+    """The canonical GTK spelling of a shortcut, or ``None`` if it is not usable.
+
+    Both GTK's ``<Control><Alt>2`` form and the free-form ``ctrl+alt+2`` form are
+    accepted: modifier order and case do not matter. A zone shortcut needs Ctrl,
+    Alt or Super plus a real key; Shift may be added.
+    """
+    if not isinstance(binding, str):
+        return None
+    text = binding.strip()
+    if not text:
+        return None
+    if text.startswith("<"):
+        valid = re.fullmatch(r"(?:<[^<>]+>)+[^<>+\s]+", text)
+    else:
+        valid = re.fullmatch(r"(?:[^<>+\s]+\s*\+\s*)+[^<>+\s]+", text)
+    if not valid:
+        return None
+    key_name = None
+    mods = Gdk.ModifierType(0)
+    for token in _shortcut_tokens(text):
+        bits = _MODIFIER_ALIASES.get(token.lower())
+        if bits is not None:
+            mods = mods | bits
+            continue
+        if key_name is not None or not token:
+            return None
+        key_name = token
+    if not key_name:
+        return None
+    spec = "".join(
+        f"<{name}>" for name, bits in _MODIFIER_ORDER if int(mods) & int(bits)
+    ) + key_name
+    try:
+        key, parsed_mods = Gtk.accelerator_parse(spec)
+    except Exception:
+        return None
+    if not key:
+        return None
+    return _shortcut_from_key(key, parsed_mods)
+
+
+def shortcut_text(binding):
+    """Readable accelerator text for the list and the inspector.
+
+    Valid GTK spellings and the free-form variant render through the accelerator
+    label; a legacy value that parses as neither is shown as written instead of
+    being lost.
+    """
+    if not isinstance(binding, str):
+        return ""
+    text = binding.strip()
+    if not text:
+        return ""
+    key = 0
+    mods = Gdk.ModifierType(0)
+    try:
+        key, mods = Gtk.accelerator_parse(text)
+    except Exception:
+        pass
+    if key:
+        try:
+            return _accelerator_label(key, mods)
+        except Exception:
+            pass
+    canonical = normalize_shortcut(text)
+    if canonical:
+        try:
+            key, mods = Gtk.accelerator_parse(canonical)
+        except Exception:
+            key = 0
+        if key:
+            try:
+                return _accelerator_label(key, mods)
+            except Exception:
+                pass
+    return text
+
+
 # ------------------------------------------------------- rule checking
 
 DANGLING_SHOWN = 3  # how many dangling rules to list in the status, the rest by count
@@ -298,7 +458,7 @@ class Canvas(Gtk.DrawingArea):
             layout2.set_width(int(inner * Pango.SCALE))
             layout2.set_ellipsize(Pango.EllipsizeMode.END)
             layout2.set_font_description(Pango.FontDescription(theme.font_desc(9)))
-            layout2.set_text(z.binding, -1)
+            layout2.set_text(shortcut_text(z.binding), -1)
             cr.set_source_rgba(*theme.rgb("fg_muted"), 1)
             cr.move_to(x + pad, y + pad + 16)
             PangoCairo.show_layout(cr, layout2)
@@ -470,6 +630,7 @@ class Editor(Gtk.Window):
         self.profile_source = None
         self.message = ""
         self._loading = False
+        self._capturing = False
         self.set_default_size(1120, 700)
         self.set_border_width(10)
         self.connect("key-press-event", self.on_key)
@@ -907,6 +1068,7 @@ class Editor(Gtk.Window):
         scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
         scroller.set_min_content_height(200)
         self.listbox = Gtk.ListBox()
+        self.listbox.get_style_context().add_class("zone-list")
         self.listbox.set_selection_mode(Gtk.SelectionMode.SINGLE)
         self.listbox.connect("row-selected", self.on_row_selected)
         scroller.add(self.listbox)
@@ -921,11 +1083,22 @@ class Editor(Gtk.Window):
         self.name_entry = Gtk.Entry()
         self.name_entry.connect("changed", self.on_name_changed)
         grid.attach(self.name_entry, 1, 0, 1, 1)
-        grid.attach(Gtk.Label(label=_("Keys"), xalign=0), 0, 1, 1, 1)
-        self.key_entry = Gtk.Entry()
-        self.key_entry.set_placeholder_text("<Super><Alt>5")
-        self.key_entry.connect("changed", self.on_key_changed)
-        grid.attach(self.key_entry, 1, 1, 1, 1)
+        grid.attach(Gtk.Label(label=_("Shortcut"), xalign=0), 0, 1, 1, 1)
+        shortcut_box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        self.record_shortcut_btn = Gtk.Button(label=_("Record shortcut…"))
+        self.record_shortcut_btn.get_style_context().add_class("zone-shortcut")
+        self.record_shortcut_btn.set_tooltip_text(_("Record shortcut…"))
+        self.record_shortcut_btn.connect("clicked", self.on_record_shortcut)
+        shortcut_box.pack_start(self.record_shortcut_btn, False, False, 0)
+        self.clear_shortcut_btn = Gtk.Button.new_from_icon_name(
+            "edit-clear-symbolic", Gtk.IconSize.BUTTON,
+        )
+        self.clear_shortcut_btn.get_style_context().add_class("flat")
+        self.clear_shortcut_btn.set_tooltip_text(_("Remove shortcut"))
+        self.clear_shortcut_btn.get_accessible().set_name(_("Remove shortcut"))
+        self.clear_shortcut_btn.connect("clicked", lambda _button: self.apply_shortcut(""))
+        shortcut_box.pack_start(self.clear_shortcut_btn, False, False, 0)
+        grid.attach(shortcut_box, 1, 1, 1, 1)
         self.geom_label = Gtk.Label(xalign=0)
         self.geom_label.get_style_context().add_class("dim-label")
         self.geom_label.set_line_wrap(True)
@@ -1189,8 +1362,9 @@ class Editor(Gtk.Window):
             col = self.theme.zone_rgb(i)
             swatch.connect("draw", self._draw_swatch, col)
             name = Gtk.Label(label=z.name, xalign=0)
-            key = Gtk.Label(label=z.binding or "", xalign=1)
-            key.get_style_context().add_class("dim-label")
+            key = Gtk.Label(label=shortcut_text(z.binding), xalign=1)
+            key.set_ellipsize(Pango.EllipsizeMode.END)
+            key.get_style_context().add_class("zone-shortcut")
             box.pack_start(swatch, False, False, 0)
             box.pack_start(name, True, True, 0)
             box.pack_end(key, False, False, 0)
@@ -1203,15 +1377,22 @@ class Editor(Gtk.Window):
                 self.listbox.select_row(row)
             z = self.zones[self.selected]
             self.name_entry.set_text(z.name)
-            self.key_entry.set_text(z.binding)
             self.name_entry.set_sensitive(True)
-            self.key_entry.set_sensitive(True)
+            shortcut = shortcut_text(z.binding)
+            self.record_shortcut_btn.set_label(shortcut or _("Record shortcut…"))
+            accessible = _("Record shortcut…")
+            if shortcut:
+                accessible += " " + shortcut
+            self.record_shortcut_btn.get_accessible().set_name(accessible)
+            self.record_shortcut_btn.set_sensitive(True)
+            self.clear_shortcut_btn.set_sensitive(bool(z.binding))
             self.update_geom_label()
         else:
             self.name_entry.set_text("")
-            self.key_entry.set_text("")
             self.name_entry.set_sensitive(False)
-            self.key_entry.set_sensitive(False)
+            self.record_shortcut_btn.set_label(_("Record shortcut…"))
+            self.record_shortcut_btn.set_sensitive(False)
+            self.clear_shortcut_btn.set_sensitive(False)
             self.geom_label.set_text("—")
         inspector = getattr(self, "inspector", None)
         if inspector is not None:
@@ -1264,19 +1445,166 @@ class Editor(Gtk.Window):
         self.refresh_panel()
         self.canvas.queue_draw()
 
-    def on_key_changed(self, entry):
-        if self._loading or self.selected is None:
-            return
-        z = self.zones[self.selected]
-        value = entry.get_text().strip()
-        z.binding = value
-        # `[keys]` is one per file: a zone's key is one key in every set that has this name.
-        for zones in self._all_drafts().values():
+    def _shortcut_drafts(self):
+        """Every draft, including the shared default set when no monitor shows it."""
+        drafts = list(self._all_drafts().values())
+        if not any(zones is self.default_zones for zones in drafts):
+            drafts.append(self.default_zones)
+        if not any(zones is self.zones for zones in drafts):
+            drafts.append(self.zones)
+        return drafts
+
+    def _shortcut_conflict(self, value, zone_name):
+        """The name of a different zone already using this shortcut, or ``None``."""
+        for zones in self._shortcut_drafts():
             for other in zones:
-                if other is not z and other.name == z.name:
-                    other.binding = value
+                if other.name == zone_name or not other.binding:
+                    continue
+                if normalize_shortcut(other.binding) == value:
+                    return other.name
+        return None
+
+    def _shortcut_copies(self, zone_name):
+        """All zone objects with this name: one name is one key in `[keys]`."""
+        copies = []
+        seen = set()
+        for zones in self._shortcut_drafts():
+            for zone in zones:
+                if zone.name == zone_name and id(zone) not in seen:
+                    seen.add(id(zone))
+                    copies.append(zone)
+        return copies
+
+    def apply_shortcut(self, binding):
+        """Set the selected zone's shortcut in the draft only.
+
+        ``False`` for an invalid binding or one another zone already uses. An
+        empty string is explicit clearing. Nothing is written to disk here.
+        """
+        if self.selected is None or not 0 <= self.selected < len(self.zones):
+            return False
+        zone = self.zones[self.selected]
+        if not isinstance(binding, str):
+            return False
+        value = ""
+        if binding.strip():
+            value = normalize_shortcut(binding)
+            if value is None:
+                return False
+            if self._shortcut_conflict(value, zone.name) is not None:
+                return False
+        copies = self._shortcut_copies(zone.name)
+        if not any(other is zone for other in copies):
+            copies.append(zone)
+        for other in copies:
+            other.binding = value
         self.set_dirty(True)
+        self.refresh_panel()
         self.canvas.queue_draw()
+        return True
+
+    def on_record_shortcut(self, *_unused):
+        """Open the modal shortcut capture dialog for the selected zone."""
+        if self.selected is None or not 0 <= self.selected < len(self.zones):
+            self.set_status(_("choose a zone"))
+            return
+        zone = self.zones[self.selected]
+        dialog = Gtk.Dialog(title=_("Record shortcut"), transient_for=self, modal=True)
+        dialog.set_resizable(False)
+        dialog.set_default_size(380, -1)
+        content = dialog.get_content_area()
+        content.set_spacing(8)
+        content.set_border_width(12)
+
+        description = Gtk.Label(label=_("Move the active window to the named zone"), xalign=0)
+        description.set_line_wrap(True)
+        content.pack_start(description, False, False, 0)
+        zone_label = Gtk.Label(label=zone.name, xalign=0)
+        zone_label.get_style_context().add_class("dim-label")
+        content.pack_start(zone_label, False, False, 0)
+        info = Gtk.Label(
+            label=_(
+                "Press the shortcut keys now. Ctrl, Alt or Super plus another key is required; Shift may be added."
+            ),
+            xalign=0,
+        )
+        info.set_line_wrap(True)
+        info.set_max_width_chars(42)
+        content.pack_start(info, False, False, 0)
+
+        row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        row.pack_start(Gtk.Label(label=_("Shortcut"), xalign=0), False, False, 0)
+        candidate = Gtk.Label(label="—", xalign=0)
+        candidate.get_style_context().add_class("zone-shortcut")
+        row.pack_start(candidate, True, True, 0)
+        content.pack_start(row, False, False, 0)
+
+        conflict = Gtk.Label(xalign=0)
+        conflict.get_style_context().add_class("shortcut-conflict")
+        conflict.set_line_wrap(True)
+        conflict.set_max_width_chars(42)
+        content.pack_start(conflict, False, False, 0)
+
+        dialog.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        confirm = dialog.add_button(_("Confirm"), Gtk.ResponseType.OK)
+        confirm.get_style_context().add_class("suggested-action")
+        confirm.get_style_context().add_class("shortcut-confirm")
+        confirm.set_can_default(True)
+        confirm.set_sensitive(False)
+        dialog.set_default_response(Gtk.ResponseType.OK)
+        chosen = {"value": ""}
+
+        def on_capture_key(_dialog, event):
+            if event.keyval == Gdk.KEY_Escape:
+                dialog.response(Gtk.ResponseType.CANCEL)
+                return True
+            if event.keyval in _MODIFIER_KEYVALS:
+                return True
+            mods = _canonical_mods(event.state)
+            if not int(mods) & int(_SHORTCUT_REQUIRED):
+                if event.keyval in (
+                    Gdk.KEY_Tab, Gdk.KEY_ISO_Left_Tab, Gdk.KEY_Return, Gdk.KEY_KP_Enter,
+                ):
+                    # Let GTK move focus and activate the selected/default button.
+                    return False
+                if event.keyval == Gdk.KEY_space and isinstance(dialog.get_focus(), Gtk.Button):
+                    return False
+            value = _shortcut_from_key(event.keyval, mods)
+            if value is None:
+                try:
+                    attempt = Gtk.accelerator_name(event.keyval, mods)
+                except Exception:
+                    attempt = ""
+                candidate.set_text(shortcut_text(attempt) if attempt else "—")
+                conflict.set_text(_("Use Ctrl, Alt or Super plus another key."))
+                confirm.set_sensitive(False)
+                chosen["value"] = ""
+                return True
+            candidate.set_text(shortcut_text(value))
+            chosen["value"] = value
+            name = self._shortcut_conflict(value, zone.name)
+            if name is not None:
+                conflict.set_text(
+                    _("This shortcut is already used by zone \"{}\".").format(name)
+                )
+                confirm.set_sensitive(False)
+            else:
+                conflict.set_text("")
+                confirm.set_sensitive(True)
+            return True
+
+        dialog.connect("key-press-event", on_capture_key)
+        self._capturing = True
+        try:
+            dialog.show_all()
+            answer = dialog.run()
+        finally:
+            self._capturing = False
+            dialog.destroy()
+        value = chosen["value"]
+        if answer == Gtk.ResponseType.OK and value:
+            if not self.apply_shortcut(value):
+                self.set_status(_("shortcut not applied"))
 
     def on_monitor_changed(self, combo):
         if self._loading:
@@ -1287,6 +1615,9 @@ class Editor(Gtk.Window):
         self.show_monitor(self.combo_entries[index][0])
 
     def on_key(self, _w, ev):
+        if getattr(self, "_capturing", False):
+            # The capture dialog owns the keyboard: Ctrl+S must not save.
+            return True
         if ev.state & Gdk.ModifierType.CONTROL_MASK and ev.keyval == Gdk.KEY_s:
             self.on_save()
             return True
@@ -1306,9 +1637,9 @@ class Editor(Gtk.Window):
         w = h = 1 / 3
         x = min(max(0.0, fx - w / 2), 1 - w)
         y = min(max(0.0, fy - h / 2), 1 - h)
-        used = {z.binding for z in self.zones}
+        used = {normalize_shortcut(z.binding) or z.binding for z in self.zones}
         n = 1
-        while f"<Super><Alt>{n}" in used and n < 10:
+        while normalize_shortcut(f"<Super><Alt>{n}") in used and n < 10:
             n += 1
         z = Zone(self._unique_name(), x, y, w, h, f"<Super><Alt>{n}" if n < 10 else "")
         self.zones.append(z)

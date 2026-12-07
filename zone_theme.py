@@ -499,6 +499,52 @@ class Theme:
             ),
             ("separator", f"background-color: {colors['border']}; min-height: 1px;"),
             (".dim-label", f"color: {colors['fg_muted']};"),
+            # The zone list is a quiet surface: the selection is an accent tint under the row,
+            # not the full accent slab the generic `row:selected` rule paints. `fg` keeps the
+            # row readable on the tint, and the accelerator label is pinned to `fg` in both
+            # states so a selected row never dims the shortcut it exists to show.
+            (
+                ".zone-list",
+                "background-color: %s; background-image: none; color: %s;"
+                % (colors["bg_panel"], colors["fg"]),
+            ),
+            (
+                ".zone-list row",
+                "padding: 6px 8px; border-radius: 6px; color: %s;" % colors["fg"],
+            ),
+            (
+                ".zone-list row:hover",
+                f"background-color: {colors['bg_hover']};",
+            ),
+            (
+                ".zone-list:selected, .zone-list row:selected, .zone-list :selected",
+                "background-color: %s; color: %s;"
+                " box-shadow: inset 0 0 0 1px %s;"
+                % (
+                    css_rgba(colors["accent"], 0.16),
+                    colors["fg"],
+                    css_rgba(colors["accent"], 0.50),
+                ),
+            ),
+            (
+                ".zone-shortcut",
+                "color: %s; opacity: 1;" % colors["fg"],
+            ),
+            (
+                ".shortcut-conflict",
+                f"color: {colors['danger']};",
+            ),
+            (
+                "button.shortcut-confirm:disabled",
+                "background-color: %s; color: %s; border-color: %s;"
+                % (colors["bg_card"], colors["fg_muted"], colors["border"]),
+            ),
+            (
+                ".zone-list .zone-shortcut,"
+                " .zone-list:selected .zone-shortcut,"
+                " .zone-list :selected .zone-shortcut",
+                "color: %s; opacity: 1;" % colors["fg"],
+            ),
         )
         return "\n".join(f"{selector} {{ {body} }}" for selector, body in rules) + "\n"
 

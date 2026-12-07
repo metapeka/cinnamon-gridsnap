@@ -1794,10 +1794,6 @@ msgid "Name"
 msgstr "Имя"
 
 #: zone-editor.py
-msgid "Keys"
-msgstr "Клавиши"
-
-#: zone-editor.py
 msgid ""
 "Select a zone in the list to edit it, or double-click the canvas to add one."
 msgstr ""
@@ -3454,3 +3450,43 @@ msgstr "Ещё: оформление, размещение, сочетания, 
 #: zone-editor.py
 msgid "Shortcuts"
 msgstr "Сочетания"
+
+#: zone-editor.py
+msgid "Confirm"
+msgstr "Подтвердить"
+
+#: zone-editor.py
+msgid "Move the active window to the named zone"
+msgstr "Переместить активное окно в зону"
+
+#: zone-editor.py
+msgid "Press the shortcut keys now. Ctrl, Alt or Super plus another key is required; Shift may be added."
+msgstr "Нажмите сочетание: Ctrl, Alt или Super с другой клавишей. Можно добавить Shift."
+
+#: zone-editor.py
+msgid "Record shortcut"
+msgstr "Запись сочетания"
+
+#: zone-editor.py
+msgid "Record shortcut…"
+msgstr "Записать сочетание…"
+
+#: zone-editor.py
+msgid "Remove shortcut"
+msgstr "Убрать сочетание"
+
+#: zone-editor.py
+msgid "Shortcut"
+msgstr "Сочетание"
+
+#: zone-editor.py
+msgid "This shortcut is already used by zone \"{}\"."
+msgstr "Сочетание уже занято зоной «{}»."
+
+#: zone-editor.py
+msgid "Use Ctrl, Alt or Super plus another key."
+msgstr "Нажмите Ctrl, Alt или Super вместе с другой клавишей."
+
+#: zone-editor.py
+msgid "shortcut not applied"
+msgstr "не удалось назначить сочетание"

@@ -1744,10 +1744,6 @@ msgid "Name"
 msgstr "名称"
 
 #: zone-editor.py
-msgid "Keys"
-msgstr "按键"
-
-#: zone-editor.py
 msgid ""
 "Select a zone in the list to edit it, or double-click the canvas to add one."
 msgstr "在列表中选择区域进行编辑，或双击画布新增一个。"
@@ -3362,3 +3358,43 @@ msgstr "更多：外观、窗口摆放、快捷键、清空"
 #: zone-editor.py
 msgid "Shortcuts"
 msgstr "快捷键"
+
+#: zone-editor.py
+msgid "Confirm"
+msgstr "确认"
+
+#: zone-editor.py
+msgid "Move the active window to the named zone"
+msgstr "将活动窗口移到指定区域"
+
+#: zone-editor.py
+msgid "Press the shortcut keys now. Ctrl, Alt or Super plus another key is required; Shift may be added."
+msgstr "现在按下快捷键。按住 Ctrl、Alt 或 Super 再按另一个键；也可以加按 Shift。"
+
+#: zone-editor.py
+msgid "Record shortcut"
+msgstr "录制快捷键"
+
+#: zone-editor.py
+msgid "Record shortcut…"
+msgstr "录制快捷键…"
+
+#: zone-editor.py
+msgid "Remove shortcut"
+msgstr "移除快捷键"
+
+#: zone-editor.py
+msgid "Shortcut"
+msgstr "快捷键"
+
+#: zone-editor.py
+msgid "This shortcut is already used by zone \"{}\"."
+msgstr "区域“{}”已使用此快捷键。"
+
+#: zone-editor.py
+msgid "Use Ctrl, Alt or Super plus another key."
+msgstr "请按住 Ctrl、Alt 或 Super，再按另一个键。"
+
+#: zone-editor.py
+msgid "shortcut not applied"
+msgstr "未应用快捷键"

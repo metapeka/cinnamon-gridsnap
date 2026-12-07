@@ -74,8 +74,13 @@ hotkey registration.
   name and its key. The canvas stays neutral — zones are `fg` at 0.04 with a `border` outline, the
   selected one is `accent` (0.10 fill, 1.8 px outline) — so the colour identifies a zone in the
   list and in the picker, not on every pixel of the grid.
-- **The inspector** under the list appears while a zone is selected: Name, Keys and one muted
-  geometry line — `49 % × 100 % · 935 × 1040 px`. With nothing selected it is replaced by a hint.
+- **The inspector** under the list appears while a zone is selected: Name, a readable Shortcut
+  and one muted geometry line. An explicit recording dialog shows which zone the shortcut would
+  move the active window into, and confirms the draft binding before recording it. Escape cancels.
+  Changing or removing a shortcut updates copies of the named zone in other monitor drafts; a
+  combination already taken by another named zone is rejected. This does not run the action or
+  install Cinnamon bindings. Saving the draft and installing bindings remain separate actions.
+  Without a selection the inspector is replaced by a hint.
 - **Workspace profiles…** in the Profiles tab opens a dialog: one row per Cinnamon workspace
   (`_NET_NUMBER_OF_DESKTOPS`, 4 without X), each a profile or "shared set"; only `[workspaces]` is
   written (`zone_config.save_workspace_map`) and re-read into the foreign sections so the next
