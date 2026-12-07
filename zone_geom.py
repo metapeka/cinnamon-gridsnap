@@ -420,3 +420,66 @@ def apply_save_plan(path, default_zones, plan, extra=None):
         else:
             monitors.pop(monitor, None)
     return zc.save_zone_sets(path, list(default_zones), monitors, extra)
+
+
+# ------------------------------------------------------------- undo history
+
+class DragHistory:
+    """Chronological, bounded history of zone drags for the live draft lists.
+
+    An entry keeps the draft list and the zone by identity, so undo of one draft
+    never touches or consumes another draft's history. All drafts share the one
+    `limit`: the oldest entry of the whole history is dropped first.
+    """
+
+    def __init__(self, limit=64):
+        self.limit = max(0, int(limit))
+        self._entries = []
+
+    @staticmethod
+    def _member(zones, zone):
+        """Whether ``zone`` is still an identical member of ``zones``."""
+        return any(item is zone for item in zones)
+
+    def record(self, zones, zone, before, after):
+        """Remember one drag of ``zone`` in the live draft ``zones``; true if stored.
+
+        Nothing is stored unless ``zone`` is an identical member of ``zones`` and the
+        frame really changed (`before` and `after` are `(x, y, w, h)` tuples).
+        """
+        before = tuple(before)
+        after = tuple(after)
+        if not self.limit or before == after or not self._member(zones, zone):
+            return False
+        self._entries.append((zones, zone, before, after))
+        excess = len(self._entries) - self.limit
+        if excess > 0:
+            del self._entries[:excess]
+        return True
+
+    def undo(self, zones):
+        """The last valid drag of the draft ``zones``: ``(zone, before)`` or ``None``.
+
+        Searches backwards over this draft's entries only, removing each entry it
+        considers. An entry whose zone was removed from the draft, or whose current
+        frame no longer equals its recorded `after`, is skipped. Nothing is changed
+        on the zones: the caller applies the returned frame.
+        """
+        for i in range(len(self._entries) - 1, -1, -1):
+            draft, zone, before, after = self._entries[i]
+            if draft is not zones:
+                continue
+            del self._entries[i]
+            if not self._member(zones, zone):
+                continue
+            if tuple(_xywh(zone)) != after:
+                continue
+            return zone, before
+        return None
+
+    def clear(self, zones=None):
+        """Forget one live draft's entries, or all of them when ``zones`` is None."""
+        if zones is None:
+            self._entries.clear()
+            return
+        self._entries[:] = [entry for entry in self._entries if entry[0] is not zones]

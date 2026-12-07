@@ -590,7 +590,9 @@ class Canvas(Gtk.DrawingArea):
         self.drag_feedback = None
         if idx < len(self.editor.zones):
             z = self.editor.zones[idx]
-            if (z.x, z.y, z.w, z.h) != (start.x, start.y, start.w, start.h):
+            before = (start.x, start.y, start.w, start.h)
+            after = (z.x, z.y, z.w, z.h)
+            if self.editor.drag_history.record(self.editor.zones, z, before, after):
                 self.editor.refresh_panel()
                 self.editor.set_dirty(True)
         self.queue_draw()
@@ -696,6 +698,7 @@ class Editor(Gtk.Window):
         self.monitor_index = 0
         self.current_monitor = None
         self.zones = []
+        self.drag_history = geom.DragHistory()
         self.extra_sections = load_extra_sections(conf_path)
         self.selected = None
         self.dirty = False
@@ -1383,8 +1386,25 @@ class Editor(Gtk.Window):
         self.canvas.queue_draw()
 
     def set_zones(self, zones):
-        """Replace the contents of the current set in place (the link to the draft stays alive)."""
+        """Replace the contents in place and forget gestures from that version."""
+        self.drag_history.clear(self.zones)
         self.zones[:] = list(zones)
+
+    def undo_drag(self):
+        """Undo one finished move or resize in the current draft, without saving."""
+        if self.canvas.drag is not None:
+            return False
+        change = self.drag_history.undo(self.zones)
+        if change is None:
+            return False
+        zone, before = change
+        zone.x, zone.y, zone.w, zone.h = before
+        self.selected = next(i for i, item in enumerate(self.zones) if item is zone)
+        self.refresh_panel()
+        self.set_dirty(True)
+        self.set_status(_("Undid the last zone drag"))
+        self.canvas.queue_draw()
+        return True
 
     def select_monitor_index(self, index):
         """Show the monitor by its number in the combo — the ``--monitor`` argument."""
@@ -1694,6 +1714,10 @@ class Editor(Gtk.Window):
         if getattr(self, "_capturing", False):
             # The capture dialog owns the keyboard: Ctrl+S must not save.
             return True
+        if ev.keyval == Gdk.KEY_z and _canonical_mods(ev.state) == Gdk.ModifierType.CONTROL_MASK:
+            if isinstance(self.get_focus(), (Gtk.Editable, Gtk.TextView)):
+                return False
+            return self.undo_drag()
         if ev.state & Gdk.ModifierType.CONTROL_MASK and ev.keyval == Gdk.KEY_s:
             self.on_save()
             return True

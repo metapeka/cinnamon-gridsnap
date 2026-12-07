@@ -3402,3 +3402,7 @@ msgstr "未应用快捷键"
 #: zone-editor.py
 msgid "{} × {} px"
 msgstr "{} × {} 像素"
+
+#: zone-editor.py
+msgid "Undid the last zone drag"
+msgstr "已撤销上次拖动区域"

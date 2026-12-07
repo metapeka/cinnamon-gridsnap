@@ -66,6 +66,9 @@ hotkey registration.
   During a drag, the editor highlights only the active edges' snap guides and shows the zone's
   width and height in physical pixels next to the pointer. These hints disappear on release or
   when the monitor changes. A plain click does not mark the layout dirty.
+- **Ctrl+Z** undoes one finished move or resize in the current monitor draft. A gesture is one
+  undo step, even if the pointer moved many times. Nothing is written to the config file until Save;
+  reopening the editor starts with fresh undo history. Text fields keep their own keyboard input.
 - The smallest zone is `MIN_SIZE = 0.05`; zones stay inside 0..1.
 - All pure geometry — scale, fractions ↔ pixels, snapping, drag/resize, bounds and hit testing —
   lives in `zone_geom.py` without GTK or X; `Canvas` only delegates to it.

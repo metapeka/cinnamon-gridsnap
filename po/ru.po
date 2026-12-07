@@ -3494,3 +3494,7 @@ msgstr "не удалось назначить сочетание"
 #: zone-editor.py
 msgid "{} × {} px"
 msgstr "{} × {} пикс."
+
+#: zone-editor.py
+msgid "Undid the last zone drag"
+msgstr "Последнее перетаскивание отменено"
