@@ -488,7 +488,12 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         self._pages = []
         for workspace in range(self._total):
             page = _WorkspacePage(self, workspace)
-            label = Gtk.Label(label=_("Workspace {}").format(workspace + 1))
+            count = len(self._recipes.get(workspace, []))
+            label = Gtk.Label(
+                label=_("Workspace {} · {}").format(workspace + 1, count)
+            )
+            label.set_name("workspace-start-tab-{}".format(workspace))
+            page.tab_label = label
             scroll = Gtk.ScrolledWindow()
             scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
             scroll.add(page.root)
@@ -507,6 +512,7 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         self.run_btn = Gtk.Button(label=_("Start"))
         self.run_btn.set_name("workspace-start-run")
         self.run_btn.set_tooltip_text(_("Open the applications missing from the saved recipe."))
+        self.run_btn.get_style_context().add_class("suggested-action")
         self.run_btn.connect("clicked", lambda _button: self.start(restore=False))
         bottom.pack_start(self.run_btn, False, False, 0)
         self.restore_btn = Gtk.Button(label=_("Restore"))
@@ -626,6 +632,30 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             return self.backend.current()
         except Exception:
             return None
+
+    def _update_tab_labels(self, current):
+        """Show each tab's number, assignment count and whether Cinnamon is there now."""
+        for page in self._pages:
+            label = page.tab_label
+            number = page.workspace + 1
+            count = len(self._recipes.get(page.workspace, []))
+            active = current is not None and current == page.workspace
+            if active:
+                text = _("Workspace {} · {} · active").format(number, count)
+                tooltip = _(
+                    "Workspace {}: assigned applications: {}. "
+                    "This is the active Cinnamon workspace."
+                ).format(number, count)
+            else:
+                text = _("Workspace {} · {}").format(number, count)
+                tooltip = _(
+                    "Workspace {}: assigned applications: {}. "
+                    "This is not the active Cinnamon workspace."
+                ).format(number, count)
+            if label.get_text() != text:
+                label.set_text(text)
+            if label.get_tooltip_text() != tooltip:
+                label.set_tooltip_text(tooltip)
 
     def rebuild_page(self, page, keep_selection=True):
         """Re-read the outputs and redraw one workspace tab."""
@@ -948,6 +978,7 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         if slot is not None and slot.app == app_id:
             page.draft_app = None
             self._update_editor(page)
+            self._update_actions()
             return
         startup_class = startup_class.strip()
         if startup_class and len(startup_class) <= MAX_FIELD:
@@ -964,6 +995,7 @@ class _WorkspaceStartDialog(Gtk.Dialog):
                 page.class_entry.set_text("")
             page.draft_app = app_id
             self._update_editor(page)
+            self._update_actions()
 
     def apply_manual_class(self, page):
         if page.selected is None or page.draft_app is None:
@@ -998,6 +1030,7 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         if page.draft_app is not None:
             page.draft_app = None
             self._update_editor(page)
+            self._update_actions()
             return
         slot = self._find_slot(page, page.selected)
         if slot is not None:
@@ -1136,6 +1169,8 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         page = self._current_page()
         if page is None:
             return
+        if page.draft_app is not None:
+            return
         if self._current_workspace() != page.workspace:
             page.set_result(_("Switch to this workspace before starting it."))
             return
@@ -1187,15 +1222,19 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             _("Unsaved changes") if dirty else _("All changes saved")
         )
         current = self._current_workspace()
+        self._update_tab_labels(current)
         active = page is not None and current is not None and current == page.workspace
         has_slots = bool(page is not None and self._recipes.get(page.workspace))
-        enabled = bool(active and not dirty and has_slots and not self._running)
+        pending = page is not None and page.draft_app is not None
+        enabled = bool(active and not dirty and has_slots and not self._running and not pending)
         self.run_btn.set_sensitive(enabled)
         self.restore_btn.set_sensitive(enabled)
         if self._running:
             hint = _("Workspace startup is running…")
         elif not active:
             hint = _("Start and Restore work on the active workspace only.")
+        elif pending:
+            hint = _("Apply the window class or cancel this selection first.")
         elif dirty:
             hint = _("Save the recipe before starting or restoring.")
         elif not has_slots:

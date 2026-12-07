@@ -4,7 +4,13 @@ Open **Desktop → Workspace startup…** in the zone editor. The tabs correspon
 current X11 workspace numbers. Select a monitor and a zone from the **saved** effective
 layout, choose an installed application, and set its exact X11 window class. When the
 desktop entry provides StartupWMClass, the editor can use it. An already open window
-can supply the class; a title filter is optional and entered separately. Save the recipe, not the grid.
+can supply the class; a title filter is optional and entered separately. If the launcher
+does not declare a class, type the exact X11 class and confirm it with **Apply window
+class** or Enter. A pending change can be abandoned without deleting the previous assignment.
+Save the recipe, not the grid.
+
+Each tab shows the number of assignments, including edits not yet saved. The active
+Cinnamon workspace is marked independently of the tab being previewed.
 
 **Start** is for the active tab. It leaves matching local windows where you last put them
 and opens missing apps. It never takes existing windows from other workspaces. **Restore**

@@ -3679,10 +3679,6 @@ msgid "Switch to this workspace before starting it."
 msgstr "请先切换到此工作区。"
 
 #: zone_workspace_start_live.py
-msgid "This application does not declare a window class; choose an open window to copy it."
-msgstr "应用未声明窗口类，请从已打开的窗口复制。"
-
-#: zone_workspace_start_live.py
 msgid "This monitor has no zones for this workspace."
 msgstr "此显示器没有该工作区的区域。"
 
@@ -3793,3 +3789,39 @@ msgstr "将此窗口的类复制到所选应用的分配中。"
 #: zone_workspace_start_live.py
 msgid "The window class is too long for the recipe."
 msgstr "窗口类过长，无法保存到方案。"
+
+#: zone_workspace_start_ui.py
+msgid "Apply window class"
+msgstr "应用窗口类"
+
+#: zone_workspace_start_ui.py
+msgid "Cancel application selection"
+msgstr "取消选择应用"
+
+#: zone_workspace_start_ui.py
+msgid "Enter a window class for this application or copy it from an open window."
+msgstr "请输入此应用的窗口类，或从已打开的窗口复制。"
+
+#: zone_workspace_start_ui.py
+msgid "Window class"
+msgstr "窗口类"
+
+#: zone_workspace_start_ui.py
+msgid "Workspace {} · {}"
+msgstr "工作区 {} · {}"
+
+#: zone_workspace_start_ui.py
+msgid "Workspace {} · {} · active"
+msgstr "工作区 {} · {} · 活动"
+
+#: zone_workspace_start_ui.py
+msgid "Workspace {}: assigned applications: {}. This is not the active Cinnamon workspace."
+msgstr "工作区 {}：已指定 {} 项应用。这不是 Cinnamon 中的活动工作区。"
+
+#: zone_workspace_start_ui.py
+msgid "Workspace {}: assigned applications: {}. This is the active Cinnamon workspace."
+msgstr "工作区 {}：已指定 {} 项应用。这是 Cinnamon 中的活动工作区。"
+
+#: zone_workspace_start_ui.py
+msgid "Apply the window class or cancel this selection first."
+msgstr "请先应用窗口类或取消本次选择。"

@@ -3771,10 +3771,6 @@ msgid "Switch to this workspace before starting it."
 msgstr "Сначала переключись на этот рабочий стол."
 
 #: zone_workspace_start_live.py
-msgid "This application does not declare a window class; choose an open window to copy it."
-msgstr "Приложение не указало класс окна. Скопируй его из открытого окна."
-
-#: zone_workspace_start_live.py
 msgid "This monitor has no zones for this workspace."
 msgstr "На этом мониторе нет зон для данного стола."
 
@@ -3885,3 +3881,39 @@ msgstr "Скопировать класс окна в назначение вы�
 #: zone_workspace_start_live.py
 msgid "The window class is too long for the recipe."
 msgstr "Класс окна слишком длинный для сценария."
+
+#: zone_workspace_start_ui.py
+msgid "Apply window class"
+msgstr "Применить класс окна"
+
+#: zone_workspace_start_ui.py
+msgid "Cancel application selection"
+msgstr "Отменить выбор приложения"
+
+#: zone_workspace_start_ui.py
+msgid "Enter a window class for this application or copy it from an open window."
+msgstr "Введи класс приложения или скопируй его из открытого окна."
+
+#: zone_workspace_start_ui.py
+msgid "Window class"
+msgstr "Класс окна"
+
+#: zone_workspace_start_ui.py
+msgid "Workspace {} · {}"
+msgstr "Стол {} · {}"
+
+#: zone_workspace_start_ui.py
+msgid "Workspace {} · {} · active"
+msgstr "Стол {} · {} · активен"
+
+#: zone_workspace_start_ui.py
+msgid "Workspace {}: assigned applications: {}. This is not the active Cinnamon workspace."
+msgstr "Стол {}: назначений {}. Сейчас он неактивен в Cinnamon."
+
+#: zone_workspace_start_ui.py
+msgid "Workspace {}: assigned applications: {}. This is the active Cinnamon workspace."
+msgstr "Стол {}: назначений {}. Сейчас он активен в Cinnamon."
+
+#: zone_workspace_start_ui.py
+msgid "Apply the window class or cancel this selection first."
+msgstr "Примени класс окна или сначала отмени выбор."

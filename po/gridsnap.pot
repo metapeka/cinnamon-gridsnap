@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 18:05+0300\n"
+"POT-Creation-Date: 2026-12-07 18:20+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1815,7 +1815,7 @@ msgstr ""
 msgid "A profile gives a workspace its zone grid; \"default set\" - a workspace without a profile."
 msgstr ""
 
-#: zone-editor.py zone_workspace_start_ui.py
+#: zone-editor.py
 msgid "Workspace {}"
 msgstr ""
 
@@ -3048,6 +3048,14 @@ msgid "Clear assignment"
 msgstr ""
 
 #: zone_workspace_start_ui.py
+msgid "Window class"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Apply window class"
+msgstr ""
+
+#: zone_workspace_start_ui.py
 msgid "Saved assignments"
 msgstr ""
 
@@ -3057,6 +3065,10 @@ msgstr ""
 
 #: zone_workspace_start_ui.py
 msgid "Assign installed applications to zones for each workspace. Start opens what is missing; Restore also moves matched open windows. Both only act on the active workspace."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Workspace {} · {}"
 msgstr ""
 
 #: zone_workspace_start_ui.py
@@ -3077,6 +3089,18 @@ msgstr ""
 
 #: zone_workspace_start_ui.py
 msgid "Close"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Workspace {} · {} · active"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Workspace {}: assigned applications: {}. This is the active Cinnamon workspace."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Workspace {}: assigned applications: {}. This is not the active Cinnamon workspace."
 msgstr ""
 
 #: zone_workspace_start_ui.py
@@ -3132,15 +3156,19 @@ msgid "Zone {}: no application assigned"
 msgstr ""
 
 #: zone_workspace_start_ui.py
+msgid "Cancel application selection"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Enter a window class for this application or copy it from an open window."
+msgstr ""
+
+#: zone_workspace_start_ui.py
 msgid "Only windows whose title contains this text may be reused."
 msgstr ""
 
 #: zone_workspace_start_ui.py
 msgid "Without a title filter any matching window of this class may be reused."
-msgstr ""
-
-#: zone_workspace_start_ui.py
-msgid "This application does not declare a window class; choose an open window to copy it."
 msgstr ""
 
 #: zone_workspace_start_ui.py
@@ -3209,6 +3237,10 @@ msgstr ""
 
 #: zone_workspace_start_ui.py
 msgid "Start and Restore work on the active workspace only."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Apply the window class or cancel this selection first."
 msgstr ""
 
 #: zone_workspace_start_ui.py
