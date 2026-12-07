@@ -942,3 +942,26 @@ def attention_groups(statuses):
     return tuple(
         (label, count) for label, count in zip(_ATTENTION_LABELS, counts) if count
     )
+
+
+def remediation_key(status):
+    """Return a stable hint key for selected report statuses, or None.
+
+    no-target -> layout; invalid-resource/unsupported-resource -> resource;
+    ambiguous -> match; workspace-changed -> workspace;
+    retry-no-window -> open.
+    Empty, unknown, non-string and all other statuses yield None.
+    """
+    if not isinstance(status, str):
+        return None
+    if status == "no-target":
+        return "layout"
+    if status in ("invalid-resource", "unsupported-resource"):
+        return "resource"
+    if status == "ambiguous":
+        return "match"
+    if status == "workspace-changed":
+        return "workspace"
+    if status == "retry-no-window":
+        return "open"
+    return None

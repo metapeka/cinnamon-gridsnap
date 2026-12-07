@@ -3961,3 +3961,23 @@ msgstr "窗口"
 #: zone_workspace_start_ui.py
 msgid "Workspace"
 msgstr "工作区"
+
+#: zone_workspace_start_ui.py
+msgid "Check the monitor and zone."
+msgstr "请检查显示器和区域。"
+
+#: zone_workspace_start_ui.py
+msgid "Check the path and application support."
+msgstr "请检查路径和应用支持。"
+
+#: zone_workspace_start_ui.py
+msgid "Narrow the window title filter."
+msgstr "请缩小窗口标题的匹配范围。"
+
+#: zone_workspace_start_ui.py
+msgid "Open the assigned app on this workspace."
+msgstr "请在此工作区打开已分配的应用。"
+
+#: zone_workspace_start_ui.py
+msgid "Return to the saved workspace."
+msgstr "请返回已保存的工作区。"

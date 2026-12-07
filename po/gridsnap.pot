@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 20:11+0300\n"
+"POT-Creation-Date: 2026-12-07 20:21+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3098,6 +3098,26 @@ msgstr ""
 
 #: zone_workspace_start_ui.py
 msgid "Not checked"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Check the monitor and zone."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Check the path and application support."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Narrow the window title filter."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Return to the saved workspace."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Open the assigned app on this workspace."
 msgstr ""
 
 #: zone_workspace_start_ui.py

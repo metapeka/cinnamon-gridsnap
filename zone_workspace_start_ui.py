@@ -66,6 +66,17 @@ def _status_text(code):
     return _STATUS.get(code, str(code))
 
 
+def _next_action_text(key):
+    """The human next step for a remediation key, or None."""
+    return {
+        "layout": _("Check the monitor and zone."),
+        "resource": _("Check the path and application support."),
+        "match": _("Narrow the window title filter."),
+        "workspace": _("Return to the saved workspace."),
+        "open": _("Open the assigned app on this workspace."),
+    }.get(key)
+
+
 def _attention_text(values):
     """The compact cause breakdown; empty when nothing needs attention."""
     labels = {
@@ -1285,6 +1296,12 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             )
             label.set_hexpand(True)
             row.pack_start(label, True, True, 0)
+            hint_text = _next_action_text(workspace_start.remediation_key(code))
+            if hint_text is not None:
+                hint_label = _label(hint_text, wrap=True)
+                hint_label.set_name("workspace-start-next-action")
+                row.pack_start(hint_label, True, True, 0)
+                hint_label.show_all()
             if code in workspace_start.RETRYABLE:
                 button = Gtk.Button(label=_("Retry placement"))
                 button.set_name("workspace-start-retry")
