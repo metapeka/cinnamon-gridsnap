@@ -21,4 +21,5 @@ done
 /usr/bin/python3 -B tests/workspace-start-fixture/scenario.py
 /usr/bin/python3 -B tests/workspace-start-fixture/editor.py -v
 /usr/bin/python3 -B tests/workspace-start-fixture/diagnostics.py -v
+/usr/bin/python3 -B tests/workspace-start-fixture/attention.py -v
 PRIVATE_X11

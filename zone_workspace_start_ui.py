@@ -66,6 +66,22 @@ def _status_text(code):
     return _STATUS.get(code, str(code))
 
 
+def _attention_text(values):
+    """The compact cause breakdown; empty when nothing needs attention."""
+    labels = {
+        "layout": _("Layout"),
+        "app": _("Applications"),
+        "window": _("Windows"),
+        "workspace": _("Workspace"),
+        "other": _("Other"),
+    }
+    return " · ".join(
+        "{}: {}".format(labels[cause], count)
+        for cause, count in workspace_start.attention_groups(values)
+        if count
+    )
+
+
 def _normalized(recipes):
     """The UI's copy of a recipe mapping: integer workspaces, no empty buckets."""
     if not isinstance(recipes, dict):
@@ -1251,6 +1267,12 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         if error:
             summary = "{} {}".format(summary, str(error))
         page.set_result(summary)
+        attention = _attention_text(values)
+        if attention:
+            attention_label = _label(attention, wrap=True)
+            attention_label.set_name("workspace-start-attention")
+            page.last_run.pack_start(attention_label, False, False, 0)
+            attention_label.show_all()
         affected = 0
         for index, slot in enumerate(slots):
             code = values[index] if index < len(values) else ""

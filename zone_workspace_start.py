@@ -901,3 +901,44 @@ def retry_existing(workspace, slot, slots, targets, *, windows, place, current):
     if not _place(place, candidates[0], slot, rect):
         return "place-failed"
     return "placed"
+
+
+_ATTENTION_LABELS = ("layout", "app", "window", "workspace", "other")
+
+_ATTENTION_CAUSES = {
+    "no-target": 0,
+    "no-app": 1,
+    "invalid-resource": 1,
+    "unsupported-resource": 1,
+    "launch-failed": 1,
+    "ambiguous": 2,
+    "timeout": 2,
+    "place-failed": 2,
+    "retry-no-window": 2,
+    "workspace-changed": 3,
+    "recipe-changed": 3,
+}
+
+
+def attention_groups(statuses):
+    """Return nonzero (cause, count) pairs in layout, app, window, workspace,
+    other order.
+
+    Ignore placed/existing. Categorize no-target as layout; no-app,
+    invalid-resource, unsupported-resource and launch-failed as app; ambiguous,
+    timeout, place-failed and retry-no-window as window; workspace-changed and
+    recipe-changed as workspace. All remaining statuses, missing or non-string
+    values count as other. Accept any iterable and do not mutate inputs. Empty
+    input returns ().
+    """
+    counts = [0, 0, 0, 0, 0]
+    for status in statuses:
+        if not isinstance(status, str):
+            counts[4] += 1
+        elif status in ("placed", "existing"):
+            continue
+        else:
+            counts[_ATTENTION_CAUSES.get(status, 4)] += 1
+    return tuple(
+        (label, count) for label, count in zip(_ATTENTION_LABELS, counts) if count
+    )

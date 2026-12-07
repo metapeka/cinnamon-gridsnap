@@ -3945,3 +3945,19 @@ msgstr "无法读取快捷键概览：{}"
 #: zone_workspace_start_ui.py
 msgid "setup-hotkeys: warning: Duplicate binding {binding} for the shortcuts: {names}"
 msgstr "setup-hotkeys：警告，快捷键 {binding} 重复用于以下操作：{names}"
+
+#: zone_workspace_start_ui.py
+msgid "Applications"
+msgstr "应用"
+
+#: zone_workspace_start_ui.py
+msgid "Other"
+msgstr "其他"
+
+#: zone_workspace_start_ui.py
+msgid "Windows"
+msgstr "窗口"
+
+#: zone_workspace_start_ui.py
+msgid "Workspace"
+msgstr "工作区"
