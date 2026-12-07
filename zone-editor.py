@@ -1293,7 +1293,7 @@ class Editor(Gtk.Window):
     def _fill_shortcuts_overview(self, buffer, entries, duplicates, conflicts):
         """The compact text of the overview: names and bindings only, never commands."""
         buffer.create_tag(
-            "heading", weight=int(Pango.Weight.BOLD), pixels_above=10
+            "heading", weight=int(Pango.Weight.BOLD), pixels_above_lines=10
         )
         buffer.create_tag("dim", style=int(Pango.Style.ITALIC))
 
