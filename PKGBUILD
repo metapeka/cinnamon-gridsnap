@@ -42,7 +42,7 @@ package() {
         zone-tiler.py zone-daemon.py zone-editor.py zone-picker.py \
         zone-hotcorners.py \
         zone_config.py zone_geom.py zone_menu.py zone_units.py zone_theme.py zone_picker_nav.py zone_reflow.py \
-        zone_ipc.py window_backend.py \
+        zone_ipc.py window_backend.py zone_workspace_start.py zone_workspace_start_live.py zone_workspace_start_ui.py \
         zone_actions.py zone_tabs.py zone-tabstrip.py zone_tabstrip_nav.py \
         zone_i18n.py setup-hotkeys.py make-icon.py \
         zones.conf \

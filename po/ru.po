@@ -3565,3 +3565,323 @@ msgstr "Сохранённая сетка: профиль рабочего пр�
 #: zone-editor.py
 msgid "unsaved changes"
 msgstr "Черновик не сохранён"
+
+#: zone_workspace_start_live.py
+msgid "A workspace must hold a list of recipes."
+msgstr "Ожидался список назначений рабочего стола."
+
+#: zone_workspace_start_live.py
+msgid "A workspace number is invalid: {}"
+msgstr "Неверный номер рабочего стола: {}"
+
+#: zone_workspace_start_live.py
+msgid "A workspace startup is already running."
+msgstr "Сценарий уже выполняется."
+
+#: zone_workspace_start_live.py
+msgid "Active workspace changed"
+msgstr "Активный рабочий стол сменился"
+
+#: zone_workspace_start_live.py
+msgid "All changes saved"
+msgstr "Все изменения сохранены"
+
+#: zone_workspace_start_live.py
+msgid "Already open; left in place"
+msgstr "Уже открыто; положение сохранено"
+
+#: zone_workspace_start_live.py
+msgid "Any window title"
+msgstr "Любой заголовок окна"
+
+#: zone_workspace_start_live.py
+msgid "Application unavailable"
+msgstr "Приложение недоступно"
+
+#: zone_workspace_start_live.py
+msgid "Applications could not be listed: {}"
+msgstr "Не удалось получить список приложений: {}"
+
+#: zone_workspace_start_live.py
+msgid "Assign at least one application first."
+msgstr "Сначала назначь хотя бы одно приложение."
+
+#: zone_workspace_start_live.py
+msgid "Assign installed applications to zones for each workspace. Start opens what is missing; Restore also moves matched open windows. Both only act on the active workspace."
+msgstr "Назначь приложения зонам каждого стола. «Запустить» откроет недостающие окна, а «Восстановить» ещё и вернёт подходящие окна в зоны. Обе команды действуют только на активном столе."
+
+#: zone_workspace_start_live.py
+msgid "Assignments whose monitor or zone is no longer available can be cleared here."
+msgstr "Здесь можно удалить назначения, чьи мониторы или зоны недоступны."
+
+#: zone_workspace_start_live.py
+msgid "Choose an application to assign this zone."
+msgstr "Выбери приложение для этой зоны."
+
+#: zone_workspace_start_live.py
+msgid "Clear"
+msgstr "Очистить"
+
+#: zone_workspace_start_live.py
+msgid "Clear assignment"
+msgstr "Убрать назначение"
+
+#: zone_workspace_start_live.py
+msgid "Click a zone to edit the application assigned to it."
+msgstr "Нажми зону, чтобы выбрать для неё приложение."
+
+#: zone_workspace_start_live.py
+msgid "Close"
+msgstr "Закрыть"
+
+#: zone_workspace_start_live.py
+msgid "Could not open the application"
+msgstr "Не удалось открыть приложение"
+
+#: zone_workspace_start_live.py
+msgid "Could not place the window"
+msgstr "Не удалось разместить окно"
+
+#: zone_workspace_start_live.py
+msgid "Could not save the workspace recipe: {}"
+msgstr "Не удалось сохранить сценарий: {}"
+
+#: zone_workspace_start_live.py
+msgid "Discard"
+msgstr "Не сохранять"
+
+#: zone_workspace_start_live.py
+msgid "Monitor or zone unavailable"
+msgstr "Монитор или зона недоступны"
+
+#: zone_workspace_start_live.py
+msgid "Monitors could not be read: {}"
+msgstr "Не удалось прочитать список мониторов: {}"
+
+#: zone_workspace_start_live.py
+msgid "Monitors must be a mapping."
+msgstr "Ожидался список мониторов с зонами."
+
+#: zone_workspace_start_live.py
+msgid "Move matched open windows into their saved zones on the active workspace."
+msgstr "Вернуть подходящие открытые окна в сохранённые зоны активного стола."
+
+#: zone_workspace_start_live.py
+msgid "No application"
+msgstr "Без приложения"
+
+#: zone_workspace_start_live.py
+msgid "No applications are assigned in this workspace."
+msgstr "На этом рабочем столе нет назначений."
+
+#: zone_workspace_start_live.py
+msgid "No apps are assigned to this workspace."
+msgstr "Для этого рабочего стола нет назначенных приложений."
+
+#: zone_workspace_start_live.py
+msgid "No matching window appeared"
+msgstr "Подходящее окно не появилось"
+
+#: zone_workspace_start_live.py
+msgid "No monitors are available for this workspace."
+msgstr "На этом рабочем столе нет доступных мониторов."
+
+#: zone_workspace_start_live.py
+msgid "No open windows with a window class on this workspace."
+msgstr "На этом столе нет открытых окон с определённым классом."
+
+#: zone_workspace_start_live.py
+msgid "No zone layout for this monitor."
+msgstr "На этом мониторе нет раскладки зон."
+
+#: zone_workspace_start_live.py
+msgid "Not checked"
+msgstr "Не проверено"
+
+#: zone_workspace_start_live.py
+msgid "Only windows whose title contains this text may be reused."
+msgstr "Подойдут только окна, в заголовке которых есть этот текст."
+
+#: zone_workspace_start_live.py
+msgid "Open the applications missing from the saved recipe."
+msgstr "Открыть приложения из сценария, которых нет на столе."
+
+#: zone_workspace_start_live.py
+msgid "Open windows could not be read: {}"
+msgstr "Не удалось прочитать список открытых окон: {}"
+
+#: zone_workspace_start_live.py
+msgid "Placed"
+msgstr "Размещено"
+
+#: zone_workspace_start_live.py
+msgid "Preview unavailable: {}"
+msgstr "Предпросмотр недоступен: {}"
+
+#: zone_workspace_start_live.py
+msgid "Ready to open"
+msgstr "Готово к запуску"
+
+#: zone_workspace_start_live.py
+msgid "Restore"
+msgstr "Восстановить"
+
+#: zone_workspace_start_live.py
+msgid "Restoring the saved recipe…"
+msgstr "Восстанавливаю раскладку…"
+
+#: zone_workspace_start_live.py
+msgid "Save the recipe before starting or restoring."
+msgstr "Сохрани сценарий перед запуском или восстановлением."
+
+#: zone_workspace_start_live.py
+msgid "Save the workspace recipe before closing?"
+msgstr "Сохранить сценарий перед закрытием?"
+
+#: zone_workspace_start_live.py
+msgid "Saved assignments"
+msgstr "Сохранённые назначения"
+
+#: zone_workspace_start_live.py
+msgid "Select a zone to edit its application."
+msgstr "Выбери зону, чтобы настроить её приложение."
+
+#: zone_workspace_start_live.py
+msgid "Start"
+msgstr "Запустить"
+
+#: zone_workspace_start_live.py
+msgid "Start and Restore work on the active workspace only."
+msgstr "Запуск и восстановление доступны только на активном столе."
+
+#: zone_workspace_start_live.py
+msgid "Start opens what is missing; Restore also moves matched open windows."
+msgstr "Запуск открывает недостающие приложения. Восстановление ещё и возвращает окна в зоны."
+
+#: zone_workspace_start_live.py
+msgid "Start the saved workspace recipe"
+msgstr "Запустить сохранённый сценарий рабочего стола"
+
+#: zone_workspace_start_live.py
+msgid "Starting the saved recipe…"
+msgstr "Запускаю сохранённый сценарий…"
+
+#: zone_workspace_start_live.py
+msgid "Switch to this workspace before starting it."
+msgstr "Сначала переключись на этот рабочий стол."
+
+#: zone_workspace_start_live.py
+msgid "This application does not declare a window class; choose an open window to copy it."
+msgstr "Приложение не указало класс окна. Скопируй его из открытого окна."
+
+#: zone_workspace_start_live.py
+msgid "This monitor has no zones for this workspace."
+msgstr "На этом мониторе нет зон для данного стола."
+
+#: zone_workspace_start_live.py
+msgid "Unavailable: {}"
+msgstr "Недоступно: {}"
+
+#: zone_workspace_start_live.py
+msgid "Unsaved changes"
+msgstr "Есть несохранённые изменения"
+
+#: zone_workspace_start_live.py
+msgid "Unsaved changes will be lost."
+msgstr "Несохранённые изменения потеряются."
+
+#: zone_workspace_start_live.py
+msgid "Untitled window"
+msgstr "Окно без заголовка"
+
+#: zone_workspace_start_live.py
+msgid "Use an open window"
+msgstr "Взять открытое окно"
+
+#: zone_workspace_start_live.py
+msgid "Use an open window…"
+msgstr "Взять открытое окно…"
+
+#: zone_workspace_start_live.py
+msgid "Use this window"
+msgstr "Взять это окно"
+
+#: zone_workspace_start_live.py
+msgid "Window _title contains:"
+msgstr "_Заголовок окна содержит:"
+
+#: zone_workspace_start_live.py
+msgid "Window match is ambiguous"
+msgstr "Неясно, какое окно выбрать"
+
+#: zone_workspace_start_live.py
+msgid "Window title contains: {}"
+msgstr "Заголовок окна содержит: {}"
+
+#: zone_workspace_start_live.py
+msgid "Without a title filter any matching window of this class may be reused."
+msgstr "Без фильтра по заголовку подойдёт любое окно нужного класса."
+
+#: zone_workspace_start_live.py
+msgid "Workspace recipes could not be read."
+msgstr "Не удалось прочитать сценарии рабочих столов."
+
+#: zone_workspace_start_live.py
+msgid "Workspace recipes must be a mapping."
+msgstr "Ожидался список сценариев по рабочим столам."
+
+#: zone_workspace_start_live.py
+msgid "Workspace startup"
+msgstr "Старт рабочего стола"
+
+#: zone_workspace_start_live.py
+msgid "Workspace startup could not run."
+msgstr "Не удалось запустить сценарий рабочего стола."
+
+#: zone_workspace_start_live.py
+msgid "Workspace startup could not run: {}"
+msgstr "Не удалось запустить сценарий: {}"
+
+#: zone_workspace_start_live.py
+msgid "Workspace startup is running…"
+msgstr "Сценарий выполняется…"
+
+#: zone_workspace_start_live.py
+msgid "Workspace startup needs an active X11 workspace."
+msgstr "Для старта нужен активный рабочий стол X11."
+
+#: zone_workspace_start_live.py
+msgid "Workspace startup…"
+msgstr "Старт рабочего стола…"
+
+#: zone_workspace_start_live.py
+msgid "Zone {}: no application assigned"
+msgstr "Зона {}: приложение не назначено"
+
+#: zone_workspace_start_live.py
+msgid "Zone {}: {}"
+msgstr "Зона {}: {}"
+
+#: zone_workspace_start_live.py
+msgid "_Application:"
+msgstr "_Приложение:"
+
+#: zone_workspace_start_live.py
+msgid "_Monitor:"
+msgstr "_Монитор:"
+
+#: zone_workspace_start_live.py
+msgid "_Zone:"
+msgstr "_Зона:"
+
+#: zone_workspace_start_live.py
+msgid "{} — not installed"
+msgstr "{} · не установлено"
+
+#: zone_workspace_start_live.py
+msgid "Copy this window's class into the assignment for the chosen application."
+msgstr "Скопировать класс окна в назначение выбранного приложения."
+
+#: zone_workspace_start_live.py
+msgid "The window class is too long for the recipe."
+msgstr "Класс окна слишком длинный для сценария."

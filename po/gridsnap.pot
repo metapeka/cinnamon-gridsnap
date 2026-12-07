@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 17:34+0300\n"
+"POT-Creation-Date: 2026-12-07 18:05+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1426,7 +1426,7 @@ msgstr ""
 msgid "The monitor whose set is on the canvas"
 msgstr ""
 
-#: zone-editor.py
+#: zone-editor.py zone_workspace_start_ui.py
 msgid "Save"
 msgstr ""
 
@@ -1472,6 +1472,14 @@ msgstr ""
 
 #: zone-editor.py
 msgid "Edit the draft on the desktop"
+msgstr ""
+
+#: zone-editor.py
+msgid "Workspace startup…"
+msgstr ""
+
+#: zone-editor.py
+msgid "Workspace startup needs an active X11 workspace."
 msgstr ""
 
 #: zone-editor.py
@@ -1663,7 +1671,7 @@ msgstr ""
 msgid "Press the shortcut keys now. Ctrl, Alt or Super plus another key is required; Shift may be added."
 msgstr ""
 
-#: zone-editor.py
+#: zone-editor.py zone_workspace_start_ui.py
 msgid "Cancel"
 msgstr ""
 
@@ -1807,7 +1815,7 @@ msgstr ""
 msgid "A profile gives a workspace its zone grid; \"default set\" - a workspace without a profile."
 msgstr ""
 
-#: zone-editor.py
+#: zone-editor.py zone_workspace_start_ui.py
 msgid "Workspace {}"
 msgstr ""
 
@@ -2913,6 +2921,318 @@ msgstr ""
 
 #: zone_theme.py
 msgid "the wallpaper has no readable colours"
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "Ready to open"
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "Already open; left in place"
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "Monitor or zone unavailable"
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "Application unavailable"
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "Window match is ambiguous"
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "Placed"
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "Could not open the application"
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "No matching window appeared"
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "Could not place the window"
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "Active workspace changed"
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "A workspace startup is already running."
+msgstr ""
+
+#: zone_workspace_start_live.py zone_workspace_start_ui.py
+msgid "Switch to this workspace before starting it."
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "No apps are assigned to this workspace."
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "Workspace startup could not run."
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "Start the saved workspace recipe"
+msgstr ""
+
+#: zone_workspace_start_live.py zone_workspace_start_ui.py
+msgid "Workspace startup"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Not checked"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Workspace recipes must be a mapping."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "A workspace number is invalid: {}"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "A workspace must hold a list of recipes."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "{} — not installed"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Click a zone to edit the application assigned to it."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "No zone layout for this monitor."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "No application"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "_Monitor:"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "_Zone:"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "_Application:"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Any window title"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Window _title contains:"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Use an open window…"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Clear assignment"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Saved assignments"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Assignments whose monitor or zone is no longer available can be cleared here."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Assign installed applications to zones for each workspace. Start opens what is missing; Restore also moves matched open windows. Both only act on the active workspace."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Start"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Open the applications missing from the saved recipe."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Restore"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Move matched open windows into their saved zones on the active workspace."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Close"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Monitors must be a mapping."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Monitors could not be read: {}"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Preview unavailable: {}"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "No monitors are available for this workspace."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "This monitor has no zones for this workspace."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Applications could not be listed: {}"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "No applications are assigned in this workspace."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Window title contains: {}"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Unavailable: {}"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Clear"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Select a zone to edit its application."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Zone {}: {}"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Zone {}: no application assigned"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Only windows whose title contains this text may be reused."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Without a title filter any matching window of this class may be reused."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "This application does not declare a window class; choose an open window to copy it."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Choose an application to assign this zone."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Open windows could not be read: {}"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "No open windows with a window class on this workspace."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "The window class is too long for the recipe."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Use an open window"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Use this window"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Copy this window's class into the assignment for the chosen application."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Untitled window"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Could not save the workspace recipe: {}"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Assign at least one application first."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Restoring the saved recipe…"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Starting the saved recipe…"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Workspace startup could not run: {}"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Unsaved changes"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "All changes saved"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Workspace startup is running…"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Start and Restore work on the active workspace only."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Save the recipe before starting or restoring."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Start opens what is missing; Restore also moves matched open windows."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Save the workspace recipe before closing?"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Unsaved changes will be lost."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Discard"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Workspace recipes could not be read."
 msgstr ""
 
 #: gridsnap-ctl

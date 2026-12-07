@@ -3473,3 +3473,323 @@ msgstr "已保存的网格：工作区方案“{}”"
 #: zone-editor.py
 msgid "unsaved changes"
 msgstr "草稿未保存"
+
+#: zone_workspace_start_live.py
+msgid "A workspace must hold a list of recipes."
+msgstr "工作区必须包含方案列表。"
+
+#: zone_workspace_start_live.py
+msgid "A workspace number is invalid: {}"
+msgstr "工作区编号无效：{}"
+
+#: zone_workspace_start_live.py
+msgid "A workspace startup is already running."
+msgstr "工作区启动任务正在运行。"
+
+#: zone_workspace_start_live.py
+msgid "Active workspace changed"
+msgstr "活动工作区已更改"
+
+#: zone_workspace_start_live.py
+msgid "All changes saved"
+msgstr "所有更改已保存"
+
+#: zone_workspace_start_live.py
+msgid "Already open; left in place"
+msgstr "已打开，位置不变"
+
+#: zone_workspace_start_live.py
+msgid "Any window title"
+msgstr "任意窗口标题"
+
+#: zone_workspace_start_live.py
+msgid "Application unavailable"
+msgstr "应用不可用"
+
+#: zone_workspace_start_live.py
+msgid "Applications could not be listed: {}"
+msgstr "无法列出应用：{}"
+
+#: zone_workspace_start_live.py
+msgid "Assign at least one application first."
+msgstr "请先指定至少一个应用。"
+
+#: zone_workspace_start_live.py
+msgid "Assign installed applications to zones for each workspace. Start opens what is missing; Restore also moves matched open windows. Both only act on the active workspace."
+msgstr "为每个工作区的区域指定应用。“启动”打开缺少的应用，“恢复”还会移动匹配的窗口。两项操作都只对活动工作区生效。"
+
+#: zone_workspace_start_live.py
+msgid "Assignments whose monitor or zone is no longer available can be cleared here."
+msgstr "可在此清除显示器或区域不再可用的分配。"
+
+#: zone_workspace_start_live.py
+msgid "Choose an application to assign this zone."
+msgstr "为此区域选择应用。"
+
+#: zone_workspace_start_live.py
+msgid "Clear"
+msgstr "清除"
+
+#: zone_workspace_start_live.py
+msgid "Clear assignment"
+msgstr "清除分配"
+
+#: zone_workspace_start_live.py
+msgid "Click a zone to edit the application assigned to it."
+msgstr "点击区域以编辑为其指定的应用。"
+
+#: zone_workspace_start_live.py
+msgid "Close"
+msgstr "关闭"
+
+#: zone_workspace_start_live.py
+msgid "Could not open the application"
+msgstr "无法打开应用"
+
+#: zone_workspace_start_live.py
+msgid "Could not place the window"
+msgstr "无法放置窗口"
+
+#: zone_workspace_start_live.py
+msgid "Could not save the workspace recipe: {}"
+msgstr "无法保存工作区方案：{}"
+
+#: zone_workspace_start_live.py
+msgid "Discard"
+msgstr "放弃"
+
+#: zone_workspace_start_live.py
+msgid "Monitor or zone unavailable"
+msgstr "显示器或区域不可用"
+
+#: zone_workspace_start_live.py
+msgid "Monitors could not be read: {}"
+msgstr "无法读取显示器：{}"
+
+#: zone_workspace_start_live.py
+msgid "Monitors must be a mapping."
+msgstr "显示器必须为映射。"
+
+#: zone_workspace_start_live.py
+msgid "Move matched open windows into their saved zones on the active workspace."
+msgstr "将匹配的已打开窗口移到活动工作区的已保存区域。"
+
+#: zone_workspace_start_live.py
+msgid "No application"
+msgstr "无应用"
+
+#: zone_workspace_start_live.py
+msgid "No applications are assigned in this workspace."
+msgstr "此工作区尚未指定应用。"
+
+#: zone_workspace_start_live.py
+msgid "No apps are assigned to this workspace."
+msgstr "此工作区尚未指定应用。"
+
+#: zone_workspace_start_live.py
+msgid "No matching window appeared"
+msgstr "没有出现匹配的窗口"
+
+#: zone_workspace_start_live.py
+msgid "No monitors are available for this workspace."
+msgstr "此工作区没有可用的显示器。"
+
+#: zone_workspace_start_live.py
+msgid "No open windows with a window class on this workspace."
+msgstr "此工作区没有具备窗口类的已打开窗口。"
+
+#: zone_workspace_start_live.py
+msgid "No zone layout for this monitor."
+msgstr "此显示器没有区域布局。"
+
+#: zone_workspace_start_live.py
+msgid "Not checked"
+msgstr "未检查"
+
+#: zone_workspace_start_live.py
+msgid "Only windows whose title contains this text may be reused."
+msgstr "仅复用标题包含此文本的窗口。"
+
+#: zone_workspace_start_live.py
+msgid "Open the applications missing from the saved recipe."
+msgstr "打开方案中尚未运行的应用。"
+
+#: zone_workspace_start_live.py
+msgid "Open windows could not be read: {}"
+msgstr "无法读取已打开的窗口：{}"
+
+#: zone_workspace_start_live.py
+msgid "Placed"
+msgstr "已放置"
+
+#: zone_workspace_start_live.py
+msgid "Preview unavailable: {}"
+msgstr "预览不可用：{}"
+
+#: zone_workspace_start_live.py
+msgid "Ready to open"
+msgstr "准备打开"
+
+#: zone_workspace_start_live.py
+msgid "Restore"
+msgstr "恢复"
+
+#: zone_workspace_start_live.py
+msgid "Restoring the saved recipe…"
+msgstr "正在恢复已保存的方案…"
+
+#: zone_workspace_start_live.py
+msgid "Save the recipe before starting or restoring."
+msgstr "请先保存方案再启动或恢复。"
+
+#: zone_workspace_start_live.py
+msgid "Save the workspace recipe before closing?"
+msgstr "关闭前保存工作区方案？"
+
+#: zone_workspace_start_live.py
+msgid "Saved assignments"
+msgstr "已保存的分配"
+
+#: zone_workspace_start_live.py
+msgid "Select a zone to edit its application."
+msgstr "选择区域以编辑其应用。"
+
+#: zone_workspace_start_live.py
+msgid "Start"
+msgstr "启动"
+
+#: zone_workspace_start_live.py
+msgid "Start and Restore work on the active workspace only."
+msgstr "启动和恢复仅在活动工作区可用。"
+
+#: zone_workspace_start_live.py
+msgid "Start opens what is missing; Restore also moves matched open windows."
+msgstr "启动会打开缺少的应用，恢复还会移动匹配的窗口。"
+
+#: zone_workspace_start_live.py
+msgid "Start the saved workspace recipe"
+msgstr "运行已保存的工作区方案"
+
+#: zone_workspace_start_live.py
+msgid "Starting the saved recipe…"
+msgstr "正在运行已保存的方案…"
+
+#: zone_workspace_start_live.py
+msgid "Switch to this workspace before starting it."
+msgstr "请先切换到此工作区。"
+
+#: zone_workspace_start_live.py
+msgid "This application does not declare a window class; choose an open window to copy it."
+msgstr "应用未声明窗口类，请从已打开的窗口复制。"
+
+#: zone_workspace_start_live.py
+msgid "This monitor has no zones for this workspace."
+msgstr "此显示器没有该工作区的区域。"
+
+#: zone_workspace_start_live.py
+msgid "Unavailable: {}"
+msgstr "不可用：{}"
+
+#: zone_workspace_start_live.py
+msgid "Unsaved changes"
+msgstr "有未保存的更改"
+
+#: zone_workspace_start_live.py
+msgid "Unsaved changes will be lost."
+msgstr "未保存的更改将丢失。"
+
+#: zone_workspace_start_live.py
+msgid "Untitled window"
+msgstr "无标题窗口"
+
+#: zone_workspace_start_live.py
+msgid "Use an open window"
+msgstr "使用已打开的窗口"
+
+#: zone_workspace_start_live.py
+msgid "Use an open window…"
+msgstr "使用已打开的窗口…"
+
+#: zone_workspace_start_live.py
+msgid "Use this window"
+msgstr "使用此窗口"
+
+#: zone_workspace_start_live.py
+msgid "Window _title contains:"
+msgstr "窗口标题包含(_T)："
+
+#: zone_workspace_start_live.py
+msgid "Window match is ambiguous"
+msgstr "无法唯一匹配窗口"
+
+#: zone_workspace_start_live.py
+msgid "Window title contains: {}"
+msgstr "窗口标题包含：{}"
+
+#: zone_workspace_start_live.py
+msgid "Without a title filter any matching window of this class may be reused."
+msgstr "不使用标题筛选时，可复用此类的任意匹配窗口。"
+
+#: zone_workspace_start_live.py
+msgid "Workspace recipes could not be read."
+msgstr "无法读取工作区方案。"
+
+#: zone_workspace_start_live.py
+msgid "Workspace recipes must be a mapping."
+msgstr "工作区方案必须为映射。"
+
+#: zone_workspace_start_live.py
+msgid "Workspace startup"
+msgstr "工作区启动"
+
+#: zone_workspace_start_live.py
+msgid "Workspace startup could not run."
+msgstr "无法运行工作区启动方案。"
+
+#: zone_workspace_start_live.py
+msgid "Workspace startup could not run: {}"
+msgstr "无法运行工作区启动方案：{}"
+
+#: zone_workspace_start_live.py
+msgid "Workspace startup is running…"
+msgstr "工作区方案正在运行…"
+
+#: zone_workspace_start_live.py
+msgid "Workspace startup needs an active X11 workspace."
+msgstr "需要一个活动的 X11 工作区。"
+
+#: zone_workspace_start_live.py
+msgid "Workspace startup…"
+msgstr "工作区启动…"
+
+#: zone_workspace_start_live.py
+msgid "Zone {}: no application assigned"
+msgstr "区域 {}：未指定应用"
+
+#: zone_workspace_start_live.py
+msgid "Zone {}: {}"
+msgstr "区域 {}：{}"
+
+#: zone_workspace_start_live.py
+msgid "_Application:"
+msgstr "应用(_A)："
+
+#: zone_workspace_start_live.py
+msgid "_Monitor:"
+msgstr "显示器(_M)："
+
+#: zone_workspace_start_live.py
+msgid "_Zone:"
+msgstr "区域(_Z)："
+
+#: zone_workspace_start_live.py
+msgid "{} — not installed"
+msgstr "{} · 未安装"
+
+#: zone_workspace_start_live.py
+msgid "Copy this window's class into the assignment for the chosen application."
+msgstr "将此窗口的类复制到所选应用的分配中。"
+
+#: zone_workspace_start_live.py
+msgid "The window class is too long for the recipe."
+msgstr "窗口类过长，无法保存到方案。"

@@ -44,6 +44,8 @@ SOURCES = (
     "zone-tiler.py",
     "zone-daemon.py",
     "zone_config.py",
+    "zone_workspace_start_live.py",
+    "zone_workspace_start_ui.py",
     "zone_actions.py",
     "zone_geom.py",
     "zone_ipc.py",

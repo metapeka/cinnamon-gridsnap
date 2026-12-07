@@ -34,6 +34,7 @@ a relative path would give a silently dead key.
 import argparse
 import ast
 import os
+import shlex
 import subprocess
 import sys
 
@@ -41,6 +42,7 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 if HERE not in sys.path:
     sys.path.insert(0, HERE)
 
+from zone_workspace_start_live import load_hotkey  # noqa: E402
 import zone_config  # noqa: E402  (looked up next to itself, as it is installed)
 from zone_i18n import _  # noqa: E402  (interface strings and their translation)
 
@@ -49,6 +51,7 @@ EXIT_FAIL = 1
 
 ZONEBIN = os.path.join(HERE, "zone-tiler.py")
 PICKERBIN = os.path.join(HERE, "zone-picker.py")
+STARTBIN = os.path.join(HERE, "zone_workspace_start_live.py")
 LIST_SCHEMA = "org.cinnamon.desktop.keybindings"
 CB_SCHEMA = "org.cinnamon.desktop.keybindings.custom-keybinding"
 BASE = "/org/cinnamon/desktop/keybindings/custom-keybindings/"
@@ -189,6 +192,12 @@ def planned(conf=None):
             overlay_key,
             with_conf(f"{sys.executable} {PICKERBIN} --toggle --quiet", conf),
         ))
+    startup_key = load_hotkey(path)
+    if startup_key:
+        argv = [sys.executable, STARTBIN, "--show-report"]
+        if conf:
+            argv.extend(("--conf", os.path.abspath(conf)))
+        items.append(("workspace startup", startup_key, shlex.join(argv)))
     for name, record in zone_config.load_actions(path).items():
         if not record.get("key"):
             continue

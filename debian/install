@@ -101,3 +101,6 @@ debian/bin/gridsnap-picker => /usr/bin/gridsnap-picker
 debian/bin/gridsnap-hotcorners => /usr/bin/gridsnap-hotcorners
 debian/bin/gridsnap-ctl => /usr/bin/gridsnap-ctl
 debian/bin/setup-hotkeys => /usr/bin/setup-hotkeys
+zone_workspace_start.py => /usr/lib/gridsnap/zone_workspace_start.py
+zone_workspace_start_live.py => /usr/lib/gridsnap/zone_workspace_start_live.py
+zone_workspace_start_ui.py => /usr/lib/gridsnap/zone_workspace_start_ui.py

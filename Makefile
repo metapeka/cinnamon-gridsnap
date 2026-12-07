@@ -32,7 +32,8 @@ MODULES := zone-tiler.py zone-daemon.py zone-editor.py zone_config.py \
            zone_geom.py zone_menu.py zone_reflow.py zone-picker.py zone_picker_nav.py \
            zone_ipc.py zone_actions.py zone_tabs.py zone-tabstrip.py \
            zone_tabstrip_nav.py zone-hotcorners.py setup-hotkeys.py make-icon.py \
-           zone_i18n.py zone_units.py zone_theme.py window_backend.py
+           zone_i18n.py zone_units.py zone_theme.py window_backend.py \
+           zone_workspace_start.py zone_workspace_start_live.py zone_workspace_start_ui.py
 CLIENTS := gridsnap-ctl
 INSTALL_SH := install.sh install-launcher.sh install-daemon.sh
 

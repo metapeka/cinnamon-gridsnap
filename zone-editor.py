@@ -1097,6 +1097,7 @@ class Editor(Gtk.Window):
         for label, callback in (
             (_("Show the saved desktop grid"), self.on_show_grid),
             (_("Edit the draft on the desktop"), self.on_edit_desktop),
+            (_("Workspace startup…"), self.on_workspace_start),
         ):
             box.pack_start(self._menu_item(
                 label, lambda action=callback: self._from_popover(self.desktop_pop, action),
@@ -1104,6 +1105,24 @@ class Editor(Gtk.Window):
         self.desktop_pop.add(box)
         box.show_all()
         return self.desktop_btn
+
+    def on_workspace_start(self, *_unused):
+        from zone_workspace_start_live import Backend
+        from zone_workspace_start_ui import show
+
+        backend = Backend(self.conf_path)
+        count = desktops_count()
+        current = backend.current()
+        if not count or current is None:
+            dialog = Gtk.MessageDialog(
+                transient_for=self, modal=True, buttons=Gtk.ButtonsType.CLOSE,
+                message_type=Gtk.MessageType.WARNING,
+                text=_("Workspace startup needs an active X11 workspace."),
+            )
+            dialog.run()
+            dialog.destroy()
+            return
+        show(self, backend, count, current)
 
     def build_more_menu(self):
         """Everything off the common path, grouped by what it does, the destructive item apart."""
