@@ -25,6 +25,8 @@ STATUS = {
     "existing": _("Already open; left in place"),
     "no-target": _("Monitor or zone unavailable"),
     "no-app": _("Application unavailable"),
+    "invalid-resource": _("Resource is not a safe local file, directory, or HTTP(S) URL"),
+    "unsupported-resource": _("The selected application does not accept this kind of resource"),
     "ambiguous": _("Window match is ambiguous"),
     "placed": _("Placed"),
     "launch-failed": _("Could not open the application"),
@@ -409,9 +411,18 @@ class Backend:
         app = _gio().DesktopAppInfo.new(key)
         return app if app is not None and app.should_show() else None
 
+    @staticmethod
+    def _accepts_resource(app, uri):
+        return app.supports_uris() or (uri.startswith("file:") and app.supports_files())
+
+    def _supports_resource(self, key, uri):
+        app = self._app(key)
+        return app is not None and self._accepts_resource(app, uri)
+
     def preview(self, workspace, slots):
         return recipes.preview(workspace, slots, self._targets(workspace, slots),
-                               _snapshot(), lambda key: self._app(key) is not None)
+                               _snapshot(), lambda key: self._app(key) is not None,
+                               supports_resource=self._supports_resource)
 
     def execute(self, workspace, restore=False):
         from gi.repository import Gdk, GLib
@@ -426,21 +437,25 @@ class Backend:
                 return slots, []
             targets = self._targets(workspace, slots)
 
-            def launch(key):
+            def launch(key, uri=""):
                 if self.current() != workspace:
                     return False
                 app = self._app(key)
                 if app is None:
+                    return False
+                if uri and (not self._accepts_resource(app, uri)
+                            or (uri.startswith("file:") and recipes.resource_uri(uri) != uri)):
                     return False
                 context = display.get_app_launch_context()
                 context.set_desktop(workspace)
                 # The launched GUI must not keep our short command's report pipes open.
                 flags = (GLib.SpawnFlags.SEARCH_PATH | GLib.SpawnFlags.STDOUT_TO_DEV_NULL
                          | GLib.SpawnFlags.STDERR_TO_DEV_NULL)
-                return bool(app.launch_uris_as_manager([], context, flags))
+                return bool(app.launch_uris_as_manager([uri] if uri else [], context, flags))
 
             return slots, recipes.run(workspace, slots, targets, windows=_snapshot,
                                       available=lambda key: self._app(key) is not None,
+                                      supports_resource=self._supports_resource,
                                       launch=launch, place=lambda w, s, r: self._place(workspace, w, s, r),
                                       current=self.current,
                                       restore=restore)

@@ -1,9 +1,16 @@
 """Saved workspace recipes and the bounded single-run placement planner."""
+import ipaddress
 import json
 import os
+import re
+import stat
 import tempfile
 import time
 from dataclasses import dataclass
+from pathlib import Path
+from urllib.parse import quote, unquote, urlsplit
+
+from zone_i18n import _
 
 
 RECIPE_VERSION = 1
@@ -12,6 +19,7 @@ SIDECAR_SUFFIX = ".workspace-start.json"
 # Text fields in a recipe are identifiers and titles, not documents. Keeping the
 # bound here also keeps a corrupt sidecar from turning into an unbounded write.
 MAX_FIELD = 255
+MAX_RESOURCE = 4096
 
 # How often `run` looks for the windows of freshly launched applications.
 POLL_INTERVAL = 0.05
@@ -20,6 +28,9 @@ MAX_POLLS = 100000
 
 _DESKTOP_SUFFIX = ".desktop"
 _MAPPING_KEYS = ("recipes", "workspaces")
+_BAD_ESCAPE = re.compile(r"%(?![0-9a-fA-F]{2})")
+_ESCAPE = re.compile(r"%[0-9a-fA-F]{2}")
+_HOST_LABEL = re.compile(r"[a-z0-9](?:[a-z0-9-]{0,61}[a-z0-9])?")
 
 
 @dataclass(frozen=True)
@@ -30,6 +41,7 @@ class Slot:
     app: str        # Desktop application ID, not a path or command.
     wm_class: str   # Exact class, case-insensitive.
     title: str = "" # Optional case-insensitive title substring to disambiguate.
+    resource: str = ""  # Optional absolute path or URL, as entered.
 
 
 @dataclass(frozen=True)
@@ -97,8 +109,89 @@ def _workspace_number(value):
     return number
 
 
-def _slot_values(raw):
-    """The five fields of one raw recipe entry, validated."""
+def _has_controls(text):
+    return any(ord(char) < 0x20 or 0x7F <= ord(char) <= 0x9F for char in text)
+
+
+def _local_uri(path, check_local):
+    if not path.startswith("/") or path.startswith("//"):
+        raise ValueError(_("Use an absolute local path."))
+    local = Path(path)
+    uri = local.as_uri()
+    if not check_local:
+        return uri
+    # Check what Gio will receive, not a spelling with redundant path components.
+    path = str(local)
+    try:
+        mode = os.stat(path).st_mode
+    except FileNotFoundError:
+        mode = None  # A saved path may be temporarily unavailable.
+    except OSError as exc:
+        raise ValueError(_("The local resource cannot be checked.")) from exc
+    if mode is None or not stat.S_ISDIR(mode):
+        if (local.suffix.casefold() == _DESKTOP_SUFFIX
+                or (mode is not None and (
+                    not stat.S_ISREG(mode) or mode & 0o111
+                    or Path(os.path.realpath(path)).suffix.casefold() == _DESKTOP_SUFFIX))):
+            raise ValueError(_("Use a directory or a non-executable file."))
+    return uri
+
+
+def resource_uri(value, *, check_local=True):
+    """Validate an optional resource and return its single URI, without expansion."""
+    if not isinstance(value, str) or len(value) > MAX_RESOURCE:
+        raise ValueError(_("The resource must be text no longer than {} characters.").format(MAX_RESOURCE))
+    if not value:
+        return ""
+    if _has_controls(value) or any(0xD800 <= ord(char) <= 0xDFFF for char in value):
+        raise ValueError(_("The resource contains invalid characters."))
+    if value.startswith("/"):
+        return _local_uri(value, check_local)
+
+    try:
+        if value[0].isspace() or _BAD_ESCAPE.search(value) or _has_controls(unquote(value)):
+            raise ValueError
+        url = urlsplit(value)
+        if url.scheme == "file":
+            if url.netloc.lower() not in ("", "localhost") or "?" in value or "#" in value:
+                raise ValueError
+            path = unquote(url.path, errors="strict")
+        elif url.scheme in ("http", "https"):
+            if any(char.isspace() for char in value) or "\\" in value:
+                raise ValueError
+            if not url.hostname or url.username is not None or "%" in url.netloc:
+                raise ValueError
+            if url.netloc.startswith("["):
+                host = "[{}]".format(ipaddress.IPv6Address(url.hostname))
+                tail = url.netloc.partition("]")[2]
+                if tail and not tail.startswith(":"):
+                    raise ValueError
+            else:
+                host = url.hostname.encode("idna").decode("ascii").lower()
+                if not all(_HOST_LABEL.fullmatch(label) for label in host.removesuffix(".").split(".")):
+                    raise ValueError
+            port = url.port
+            if url.netloc.endswith(":"):
+                raise ValueError
+            if port is not None and port != (443 if url.scheme == "https" else 80):
+                host += f":{port}"
+            # Preserve escapes (including encoded delimiters) and empty query/fragment markers.
+            suffix = url.path or "/"
+            if "?" in value.partition("#")[0]:
+                suffix += "?" + url.query
+            if "#" in value:
+                suffix += "#" + url.fragment
+            suffix = quote(suffix, safe="/?:@!$&'()*+,;=%#")
+            return f"{url.scheme}://{host}" + _ESCAPE.sub(lambda match: match[0].upper(), suffix)
+        else:
+            raise ValueError
+    except ValueError:
+        raise ValueError(_("Use an absolute local path, local file URI, or HTTP(S) URL without credentials.")) from None
+    return _local_uri(path, check_local)
+
+
+def _slot_values(raw, *, check_local=False):
+    """The fields of one raw recipe entry, validated."""
     if not isinstance(raw, dict):
         raise ValueError("a workspace recipe entry must be an object, not {0!r}".format(raw))
     try:
@@ -116,7 +209,9 @@ def _slot_values(raw):
     app = _desktop_id(app)
     wm_class = _text(wm_class, "wm_class")
     title = _text(title, "title", allow_blank=True)
-    return output, zone, app, wm_class, title
+    resource = raw.get("resource", "")
+    resource_uri(resource, check_local=check_local)
+    return output, zone, app, wm_class, title, resource
 
 
 def _slot_from_mapping(raw):
@@ -133,7 +228,8 @@ def _validate_slot(slot):
             "app": slot.app,
             "wm_class": slot.wm_class,
             "title": slot.title,
-        }
+            "resource": slot.resource,
+        }, check_local=True,
     )
     return slot
 
@@ -173,13 +269,16 @@ def _validated_recipes(recipes):
 
 
 def _slot_mapping(slot):
-    return {
+    data = {
         "output": slot.output,
         "zone": slot.zone,
         "app": slot.app,
         "wm_class": slot.wm_class,
         "title": slot.title,
     }
+    if slot.resource:
+        data["resource"] = slot.resource
+    return data
 
 
 def load(conf_path):
@@ -346,7 +445,7 @@ def _on_workspace(window, workspace):
     )
 
 
-def _matches(window, slot):
+def _matches(window, slot, *, check_title=True):
     wm_class = getattr(window, "wm_class", "")
     slot_class = getattr(slot, "wm_class", "")
     if not isinstance(wm_class, str) or not isinstance(slot_class, str):
@@ -355,7 +454,7 @@ def _matches(window, slot):
         return False
     if wm_class.casefold() != slot_class.casefold():
         return False
-    title_filter = getattr(slot, "title", "") or ""
+    title_filter = (getattr(slot, "title", "") or "") if check_title else ""
     if title_filter:
         if not isinstance(title_filter, str):
             return False
@@ -388,56 +487,62 @@ def _shared_indices(candidate_sets):
     return shared
 
 
-def _plan(workspace, slots, targets, windows, available):
-    """Statuses before side effects, the matching windows and the launch list.
+def _resource_groups(slots):
+    """Group same-app assignments where class alone cannot identify a resource."""
+    per_app = {}
+    for index, slot in enumerate(slots):
+        per_app.setdefault(getattr(slot, "app", ""), []).append(index)
+    return {app: indices for app, indices in per_app.items()
+            if len(indices) > 1 and any(getattr(slots[i], "resource", "") for i in indices)}
 
-    A status is one of no-target, no-app, ambiguous, existing, or None for a
-    slot that has to launch its application.  ``preview`` turns None into
-    ready; ``run`` launches those slots.
-    """
+
+def _has_title(slot):
+    title = getattr(slot, "title", "")
+    return isinstance(title, str) and bool(title.strip())
+
+
+def _plan(workspace, slots, targets, windows, available, supports_resource, groups):
+    """Return initial statuses, local window candidates, and pending launch URIs."""
     count = len(slots)
     statuses = [None] * count
-    candidates = [[] for _ in range(count)]
+    uris = [""] * count
+    candidates = {}
+    local = [window for window in windows if _on_workspace(window, workspace)]
+    resource_indices = {index for indices in groups.values() for index in indices}
 
     for index, slot in enumerate(slots):
         if _target(targets, slot) is None:
             statuses[index] = "no-target"
-            continue
-        candidates[index] = [
-            window
-            for window in windows
-            if _on_workspace(window, workspace) and _matches(window, slot)
-        ]
+        if statuses[index] is None or index in resource_indices:
+            candidates[index] = [window for window in local if _matches(window, slot)]
+        if statuses[index] is None or index in resource_indices:
+            try:
+                uris[index] = resource_uri(getattr(slot, "resource", ""))
+            except ValueError:
+                if statuses[index] is None:
+                    statuses[index] = "invalid-resource"
+                uris[index] = None
 
-    shared = _shared_indices(
-        {
-            index: candidates[index]
-            for index in range(count)
-            if statuses[index] is None
-        }
-    )
-    for index in range(count):
+    shared = _shared_indices(candidates)
+    for index, windows_for_slot in candidates.items():
         if statuses[index] is not None:
             continue
-        if index in shared or len(candidates[index]) > 1:
+        if (index in shared or len(windows_for_slot) > 1
+                or (index in resource_indices and not _has_title(slots[index]))):
             statuses[index] = "ambiguous"
-        elif len(candidates[index]) == 1:
+        elif windows_for_slot:
             statuses[index] = "existing"
 
-    pending = [index for index in range(count) if statuses[index] is None]
-
-    # An application already open in any local slot must not be launched again.
-    local_apps = set()
-    for index, windows_for_slot in enumerate(candidates):
-        if not windows_for_slot:
-            continue
-        app = getattr(slots[index], "app", None)
-        if isinstance(app, str):
-            local_apps.add(app)
-
+    # App-only recipes keep the original one-launch-per-app policy. Distinct
+    # resources may launch independently only when title filters can identify
+    # their windows and there is no unowned local window of that application's class.
+    local_apps = {getattr(slots[i], "app", "") for i, matches in candidates.items() if matches}
     availability = {}
-    for index in pending:
-        app = getattr(slots[index], "app", "")
+    waiting = {}
+    for index, slot in enumerate(slots):
+        if statuses[index] is not None:
+            continue
+        app = getattr(slot, "app", "")
         if app not in availability:
             try:
                 availability[app] = bool(available(app))
@@ -445,25 +550,45 @@ def _plan(workspace, slots, targets, windows, available):
                 availability[app] = False
         if not availability[app]:
             statuses[index] = "no-app"
+            continue
+        if uris[index] and supports_resource is not None:
+            try:
+                supported = bool(supports_resource(app, uris[index]))
+            except Exception:
+                supported = False
+            if not supported:
+                statuses[index] = "unsupported-resource"
+                continue
+        waiting.setdefault(app, []).append(index)
 
-    waiting = [index for index in pending if statuses[index] is None]
-    per_app = {}
-    for index in waiting:
-        per_app.setdefault(getattr(slots[index], "app", ""), []).append(index)
-    for app, indices in per_app.items():
-        if len(indices) > 1 or app in local_apps:
-            for index in indices:
+    for app, pending in waiting.items():
+        group = groups.get(app)
+        if group is None:
+            if len(pending) > 1 or app in local_apps:
+                _fill(statuses, pending, "ambiguous")
+            continue
+        if any(not _has_title(slots[i]) for i in group):
+            _fill(statuses, pending, "ambiguous")
+            continue
+        owned = {window.xid for i in group if i not in shared and len(candidates[i]) == 1
+                 for window in candidates[i]}
+        if any(window.xid not in owned and any(
+                _matches(window, slots[i], check_title=False) for i in group) for window in local):
+            _fill(statuses, pending, "ambiguous")
+            continue
+        for index in pending:
+            if sum(uris[i] == uris[index] for i in group) > 1:
                 statuses[index] = "ambiguous"
 
-    return statuses, candidates, [
-        index for index in range(count) if statuses[index] is None
-    ]
+    return statuses, candidates, {i: uris[i] for i in range(count) if statuses[i] is None}
 
 
-def preview(workspace, slots, targets, windows, available):
+def preview(workspace, slots, targets, windows, available, *, supports_resource=None):
     """Return list of status codes in slot order without side effects.
     targets maps (output, zone) to px rect; available(desktop_id) returns bool.
-    Codes: ready, existing, no-target, no-app, ambiguous.
+    Optional supports_resource(desktop_id, uri) checks the selected app's capability.
+    Codes: ready, existing, no-target, no-app, ambiguous, invalid-resource,
+    unsupported-resource.
     """
     slots = list(slots)
     if not slots:
@@ -472,7 +597,7 @@ def preview(workspace, slots, targets, windows, available):
     if records is None:
         return ["ambiguous"] * len(slots)
     statuses, _candidates, _pending = _plan(
-        workspace, slots, targets, records, available
+        workspace, slots, targets, records, available, supports_resource, _resource_groups(slots)
     )
     return ["ready" if status is None else status for status in statuses]
 
@@ -497,9 +622,9 @@ def _place(place, window, slot, rect):
         return False
 
 
-def _launch(launch, app):
+def _launch(launch, app, uri):
     try:
-        return bool(launch(app))
+        return bool(launch(app, uri) if uri else launch(app))
     except Exception:
         return False
 
@@ -518,15 +643,17 @@ def _fill(statuses, indices, code):
 
 
 def run(workspace, slots, targets, *, windows, available, launch, place,
-        current, restore=False, timeout=8.0, clock=None, sleep=None):
+        current, restore=False, timeout=8.0, clock=None, sleep=None, supports_resource=None):
     """Return one result code per slot, in input order. Callbacks:
     windows()->list[Window] (raise on backend failure); current()->workspace|None;
-    available(app)->bool; launch(app)->bool; place(window, slot, rect)->bool.
+    available(app)->bool; launch(app[, uri])->bool; place(window, slot, rect)->bool.
+    Optional supports_resource(app, uri)->bool is checked before resource launches.
     Inject clock/sleep (default monotonic/sleep). Never place if current != workspace,
     never use preexisting XIDs on other workspaces, never claim a window twice.
     Launch independent jobs before waiting. Refuse same-window ambiguity.
     Codes: placed, existing, no-target, no-app, ambiguous, launch-failed, timeout,
-    place-failed, workspace-changed. Only restore explicitly moves existing windows.
+    invalid-resource, unsupported-resource, place-failed, workspace-changed.
+    Only restore explicitly moves existing windows.
     """
     slots = list(slots)
     if not slots:
@@ -546,8 +673,9 @@ def run(workspace, slots, targets, *, windows, available, launch, place,
         return ["ambiguous"] * count
     prelaunch = {window.xid for window in records}
 
+    groups = _resource_groups(slots)
     statuses, candidates, pending = _plan(
-        workspace, slots, targets, records, available
+        workspace, slots, targets, records, available, supports_resource, groups
     )
 
     # Restore is the only mode that moves windows that were already open.
@@ -572,11 +700,11 @@ def run(workspace, slots, targets, *, windows, available, launch, place,
 
     # Launch every independent job first, then wait for the whole batch.
     launched = []
-    for index in pending:
+    for index, uri in pending.items():
         if not _current_is(current, workspace):
             statuses[index] = "workspace-changed"
             continue
-        if _launch(launch, getattr(slots[index], "app", "")):
+        if _launch(launch, getattr(slots[index], "app", ""), uri):
             launched.append(index)
         else:
             statuses[index] = "launch-failed"
@@ -592,6 +720,11 @@ def run(workspace, slots, targets, *, windows, available, launch, place,
             except (TypeError, ValueError):
                 limit = 0.0
             deadline = now + limit
+
+            # A new window must match only one assignment, not merely one of
+            # the slots still waiting on this poll.
+            resource_peers = {i for group in groups.values() if any(i in launched for i in group)
+                              for i in group}
 
             claimed = set()
             waiting = list(launched)
@@ -637,7 +770,7 @@ def run(workspace, slots, targets, *, windows, available, launch, place,
                         for window in fresh
                         if _matches(window, slots[index])
                     ]
-                    for index in waiting
+                    for index in resource_peers.union(waiting)
                 }
                 shared = _shared_indices(candidate_sets)
 
@@ -738,6 +871,9 @@ def retry_existing(workspace, slot, slots, targets, *, windows, place, current):
     rect = _target(targets, slot)
     if rect is None:
         return "no-target"
+
+    if getattr(slot, "app", "") in _resource_groups(slots) and not _has_title(slot):
+        return "ambiguous"
 
     records = _window_records(windows)
     if records is None:

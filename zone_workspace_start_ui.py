@@ -1,5 +1,7 @@
 """GTK workspace startup editor."""
 
+from dataclasses import replace
+
 import gi
 
 gi.require_version("Gtk", "3.0")
@@ -33,6 +35,8 @@ STATUS_COLOURS = {
     "existing": (0.38, 0.72, 0.83, 0.50),
     "no-target": (0.55, 0.55, 0.55, 0.80),
     "no-app": (0.85, 0.55, 0.24, 0.90),
+    "invalid-resource": (0.85, 0.55, 0.24, 0.90),
+    "unsupported-resource": (0.85, 0.55, 0.24, 0.90),
     "ambiguous": (0.85, 0.55, 0.24, 0.90),
 }
 DEFAULT_COLOUR = (0.55, 0.55, 0.55, 0.10)
@@ -320,6 +324,13 @@ class _WorkspacePage:
         self.title_entry.set_hexpand(True)
         grid.attach(_mnemonic_label(_("Window _title contains:"), self.title_entry), 0, 1, 1, 1)
         grid.attach(self.title_entry, 1, 1, 1, 1)
+        self.resource_entry = Gtk.Entry()
+        self.resource_entry.set_name("workspace-start-resource")
+        self.resource_entry.set_placeholder_text(_("Absolute path or HTTP(S) URL"))
+        self.resource_entry.set_tooltip_text(_("Open this file, directory, or URL in the selected application."))
+        self.resource_entry.set_hexpand(True)
+        grid.attach(_mnemonic_label(_("_Resource (optional):"), self.resource_entry), 0, 2, 1, 1)
+        grid.attach(self.resource_entry, 1, 2, 1, 1)
         buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         self.use_window_btn = Gtk.Button(label=_("Use an open window…"))
         self.use_window_btn.set_name("workspace-start-window")
@@ -341,8 +352,8 @@ class _WorkspacePage:
         self.class_row.pack_start(self.class_apply_btn, False, False, 0)
         self.class_entry.show()
         self.class_apply_btn.show()
-        grid.attach(self.class_row, 1, 2, 1, 1)
-        grid.attach(buttons, 1, 3, 1, 1)
+        grid.attach(self.class_row, 1, 3, 1, 1)
+        grid.attach(buttons, 1, 4, 1, 1)
         self.editor.pack_start(grid, False, False, 0)
         self.editor_note = _label("", dim=True, wrap=True)
         self.editor.pack_start(self.editor_note, False, False, 0)
@@ -381,7 +392,8 @@ class _WorkspacePage:
         self.output_combo.connect("changed", self._output_changed)
         self.zone_combo.connect("changed", self._zone_changed)
         self.app_combo.connect("changed", self._app_changed)
-        self.title_entry.connect("changed", self._title_changed)
+        self.title_entry.connect("changed", self._details_changed)
+        self.resource_entry.connect("changed", self._details_changed)
         self.class_entry.connect(
             "changed", lambda entry: self.class_apply_btn.set_sensitive(bool(entry.get_text().strip()))
         )
@@ -408,10 +420,10 @@ class _WorkspacePage:
             return
         self.dialog.application_changed(self)
 
-    def _title_changed(self, _entry):
+    def _details_changed(self, _entry):
         if self.updating:
             return
-        self.dialog.title_changed(self)
+        self.dialog.details_changed(self)
 
     def _canvas_selected(self, zone):
         self.dialog.select_zone(self, zone)
@@ -941,10 +953,14 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             title = slot.title if slot is not None and not drafting else ""
             if page.title_entry.get_text() != title:
                 page.title_entry.set_text(title)
+            resource = slot.resource if slot is not None and not drafting else ""
+            if page.resource_entry.get_text() != resource:
+                page.resource_entry.set_text(resource)
         finally:
             page.updating = False
 
         page.title_entry.set_sensitive(slot is not None and not drafting)
+        page.resource_entry.set_sensitive(slot is not None and not drafting)
         page.use_window_btn.set_sensitive(slot is not None or drafting)
         page.clear_btn.set_sensitive(slot is not None or drafting)
         page.clear_btn.set_label(_("Cancel application selection") if drafting else _("Clear assignment"))
@@ -1012,21 +1028,17 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         if wm_class:
             self._confirm_class(page, page.draft_app, wm_class)
 
-    def title_changed(self, page):
+    def details_changed(self, page):
         if page.selected is None or page.draft_app is not None:
             return
         slot = self._find_slot(page, page.selected)
         if slot is None:
             return
         title = page.title_entry.get_text()
-        if title == slot.title:
+        resource = page.resource_entry.get_text()
+        if title == slot.title and resource == slot.resource:
             return
-        self._replace_slot(
-            page,
-            workspace_start.Slot(
-                slot.output, slot.zone, slot.app, slot.wm_class, title,
-            ),
-        )
+        self._replace_slot(page, replace(slot, title=title, resource=resource))
         self._after_change(page)
 
     def clear_selected(self, page):
@@ -1090,6 +1102,7 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             workspace_start.Slot(
                 slot.output if slot is not None else page.output,
                 page.selected, app_id, wm_class, slot.title if slot is not None else "",
+                slot.resource if slot is not None and slot.app == app_id else "",
             ),
         )
         page.set_result("")

@@ -414,6 +414,7 @@ def main():
     for name, binding, _command in pairs:
         print(f"  {binding:<22} {name}")
     warn_conflicts(pairs)
+    return 0
 
 
 if __name__ == "__main__":
