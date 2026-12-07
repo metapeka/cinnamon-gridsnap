@@ -353,6 +353,8 @@ class Canvas(Gtk.DrawingArea):
         )
         self.connect("draw", self.on_draw)
         self.drag = None  # (index, mode, edges, start_rect, start_frac)
+        self.drag_feedback = None  # (guides, cursor fractions, size in physical pixels)
+        self.connect("grab-broken-event", self.on_drag_grab_broken)
         self.hover = (None, "")
 
     # ---- geometry (the maths lives in zone_geom, without GTK)
@@ -429,6 +431,8 @@ class Canvas(Gtk.DrawingArea):
         cr.rectangle(sx, sy, sw, sh)
         cr.stroke()
 
+        self.draw_drag_feedback(cr, sx, sy, sw, sh)
+
         # legend: one short line; the monitor and its size live in the header chip
         cr.set_source_rgba(*theme.rgb("fg_muted"), 1)
         lay = widget.create_pango_layout(
@@ -437,6 +441,55 @@ class Canvas(Gtk.DrawingArea):
         lay.set_font_description(Pango.FontDescription(theme.font_desc(9)))
         cr.move_to(sx, sy + sh + 8)
         PangoCairo.show_layout(cr, lay)
+
+    def draw_drag_feedback(self, cr, sx, sy, sw, sh):
+        """Draw the active snap marks and a single size chip while dragging."""
+        if self.drag_feedback is None:
+            return
+        guides, (fx, fy), (pixels_w, pixels_h) = self.drag_feedback
+        theme = self.editor.theme
+        cr.save()
+        cr.rectangle(sx, sy, sw, sh)
+        cr.clip()
+        cr.set_source_rgba(*theme.rgb("accent"), 0.92)
+        cr.set_line_width(1.5)
+        cr.set_dash([5.0, 3.0])
+        for axis, value in guides:
+            if axis == "x":
+                x = sx + value * sw
+                cr.move_to(x, sy)
+                cr.line_to(x, sy + sh)
+            else:
+                y = sy + value * sh
+                cr.move_to(sx, y)
+                cr.line_to(sx + sw, y)
+        cr.stroke()
+        cr.set_dash([])
+
+        layout = self.create_pango_layout(_("{} × {} px").format(pixels_w, pixels_h))
+        layout.set_font_description(Pango.FontDescription(theme.font_desc(10, bold=True)))
+        tw, th = layout.get_pixel_size()
+        pad_x, pad_y, offset = 8, 5, 15
+        w, h = tw + 2 * pad_x, th + 2 * pad_y
+        if w + 8 <= sw and h + 8 <= sh:
+            cursor_x, cursor_y = sx + fx * sw, sy + fy * sh
+            x, y = cursor_x + offset, cursor_y + offset
+            if x + w > sx + sw - 4:
+                x = cursor_x - offset - w
+            if y + h > sy + sh - 4:
+                y = cursor_y - offset - h
+            x = min(max(x, sx + 4), sx + sw - w - 4)
+            y = min(max(y, sy + 4), sy + sh - h - 4)
+            rounded_path(cr, x, y, w, h, 6)
+            cr.set_source_rgb(*theme.rgb("bg_panel"))
+            cr.fill_preserve()
+            cr.set_source_rgba(*theme.rgb("accent"), 0.80)
+            cr.set_line_width(1)
+            cr.stroke()
+            cr.set_source_rgb(*theme.rgb("fg"))
+            cr.move_to(x + pad_x, y + pad_y)
+            PangoCairo.show_layout(cr, layout)
+        cr.restore()
 
     def draw_label(self, cr, z, x, y, w, h):
         if w < 34 or h < 22:
@@ -491,25 +544,40 @@ class Canvas(Gtk.DrawingArea):
         return self.drag_to(*self.to_frac(ev.x, ev.y))
 
     def on_button_release(self, widget, ev):
+        if ev.button != 1:
+            return False
         return self.end_drag()
+
+    def on_drag_grab_broken(self, _widget, _event):
+        self.end_drag()
+        return False
 
     # ---- drag logic (separate from the events: that makes it testable)
 
     def begin_drag(self, index, mode, edges, fx, fy):
         z = self.editor.zones[index]
         self.drag = (index, mode, set(edges), z.copy(), (fx, fy))
+        self.drag_feedback = None
         self.queue_draw()
 
     def drag_to(self, fx, fy):
         if self.drag is None:
             return False
         idx, mode, edges, start, start_f = self.drag
+        if idx >= len(self.editor.zones):
+            return self.end_drag()
+        # A click or the first event at the press coordinate is not a drag.
+        if self.drag_feedback is None and (fx, fy) == start_f:
+            return True
         screen = self.screen_rect()
         z = self.editor.zones[idx]
-        z.x, z.y, z.w, z.h = geom.drag_rect(
+        rect, guides = geom.drag_feedback(
             start, mode, edges, start_f, (fx, fy), self.editor.zones,
             geom.snap_tol(screen, "x"), geom.snap_tol(screen, "y"), skip=idx,
         )
+        z.x, z.y, z.w, z.h = rect
+        _x, _y, width, height = self.editor.workarea()
+        self.drag_feedback = (guides, (fx, fy), (round(width * z.w), round(height * z.h)))
         self.editor.update_geom_label()
         self.queue_draw()
         return True
@@ -517,9 +585,15 @@ class Canvas(Gtk.DrawingArea):
     def end_drag(self):
         if self.drag is None:
             return False
+        idx, _mode, _edges, start, _start_f = self.drag
         self.drag = None
-        self.editor.refresh_panel()
-        self.editor.set_dirty(True)
+        self.drag_feedback = None
+        if idx < len(self.editor.zones):
+            z = self.editor.zones[idx]
+            if (z.x, z.y, z.w, z.h) != (start.x, start.y, start.w, start.h):
+                self.editor.refresh_panel()
+                self.editor.set_dirty(True)
+        self.queue_draw()
         return True
 
     def set_cursor(self, mode, edges):
@@ -1284,6 +1358,8 @@ class Editor(Gtk.Window):
 
     def show_monitor(self, name):
         """Show the set of the monitor: the section from the file or a copy of the shared `[zones]`."""
+        if getattr(self.canvas, "drag", None) is not None:
+            self.canvas.end_drag()
         index = next(
             (i for i, (item, _rect) in enumerate(self.combo_entries) if item == name), 0
         )

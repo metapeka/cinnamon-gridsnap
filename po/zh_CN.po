@@ -3398,3 +3398,7 @@ msgstr "请按住 Ctrl、Alt 或 Super，再按另一个键。"
 #: zone-editor.py
 msgid "shortcut not applied"
 msgstr "未应用快捷键"
+
+#: zone-editor.py
+msgid "{} × {} px"
+msgstr "{} × {} 像素"

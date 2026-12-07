@@ -68,11 +68,8 @@ def snap_tol(screen, axis, snap_px=SNAP_PX):
     return snap_px / (sw if axis == "x" else sh)
 
 
-def snap_frac(frac, axis, tol, zones, skip=None):
-    """Pull a fraction towards the nearest guide/zone edge within `tol`.
-
-    `skip` is the index of the zone being dragged; its edges are not used as bait.
-    """
+def _candidates(axis, zones, skip=None):
+    """Fractions that snapping can use: the fixed guides and the other zones' sides."""
     cand = list(GUIDES)
     for i, z in enumerate(zones):
         if skip is not None and i == skip:
@@ -82,6 +79,20 @@ def snap_frac(frac, axis, tol, zones, skip=None):
             cand += [x, x + w]
         else:
             cand += [y, y + h]
+    return cand
+
+
+def _at_candidate(frac, candidates):
+    """Whether `frac` is exactly one of the snapping candidates."""
+    return any(abs(c - frac) <= 1e-9 for c in candidates)
+
+
+def snap_frac(frac, axis, tol, zones, skip=None):
+    """Pull a fraction towards the nearest guide/zone edge within `tol`.
+
+    `skip` is the index of the zone being dragged; its edges are not used as bait.
+    """
+    cand = _candidates(axis, zones, skip)
     best = None
     for c in cand:
         d = abs(c - frac)
@@ -134,6 +145,84 @@ def drag_rect(start, mode, edges, start_f, cur_f, zones, tol_x, tol_y,
     x1, y1 = max(0.0, x1), max(0.0, y1)
     x2, y2 = min(1.0, x2), min(1.0, y2)
     return (x1, y1, x2 - x1, y2 - y1)
+
+
+def drag_feedback(start, mode, edges, start_f, cur_f, zones, tol_x, tol_y,
+                  skip=None, min_size=MIN_SIZE):
+    """The dragged frame and the guides it snapped to.
+
+    Returns ``(rect, guides)``: rect is exactly :func:`drag_rect` with the same
+    arguments, and guides is a tuple of at most one ``(axis, fraction)`` pair
+    per moving axis, x first. A pair names the dragged edge that ended up on a
+    guide or another zone's edge; hard bounds and the minimum size never add
+    one, and a resize's fixed opposite side is never reported.
+    """
+    rect = drag_rect(start, mode, edges, start_f, cur_f, zones, tol_x, tol_y,
+                     skip, min_size)
+    free = drag_rect(start, mode, edges, start_f, cur_f, zones, -1, -1,
+                     skip, min_size)
+    x, y, w, h = _xywh(start)
+    guides = []
+
+    for axis, delta, size, pos, lo, hi, tol, first, second in (
+        ("x", cur_f[0] - start_f[0], w, x, 0, 2, tol_x, "l", "r"),
+        ("y", cur_f[1] - start_f[1], h, y, 1, 3, tol_y, "t", "b"),
+    ):
+        if delta == 0.0 or tol < 0:
+            continue
+        cand = _candidates(axis, zones, skip)
+
+        if mode == "move":
+            target = min(max(0.0, pos + delta), 1.0 - size)
+            c = snap_frac(target, axis, tol, zones, skip)
+            if abs(c - target) > 1e-9:
+                if (abs(rect[lo] - c) <= 1e-9
+                        and abs(rect[lo] - free[lo]) > 1e-9):
+                    guides.append((axis, c))
+                continue
+            if (abs(target - (pos + delta)) <= 1e-9
+                    and abs(rect[lo] - target) <= 1e-9
+                    and _at_candidate(target, cand)):
+                guides.append((axis, target))
+                continue
+            edge = target + size
+            c = snap_frac(edge, axis, tol, zones, skip)
+            if abs(c - edge) > 1e-9:
+                final = rect[lo] + rect[hi]
+                if (abs(final - c) <= 1e-9
+                        and abs(final - (free[lo] + free[hi])) > 1e-9):
+                    guides.append((axis, c))
+            elif (abs(target - (pos + delta)) <= 1e-9
+                    and _at_candidate(edge, cand)):
+                guides.append((axis, edge))
+            continue
+
+        if first in edges:
+            raw = pos + delta
+            c = snap_frac(raw, axis, tol, zones, skip)
+            if abs(c - raw) > 1e-9:
+                if (abs(rect[lo] - c) <= 1e-9
+                        and abs(rect[lo] - free[lo]) > 1e-9):
+                    guides.append((axis, c))
+                    continue
+            elif (abs(rect[lo] - raw) <= 1e-9
+                    and _at_candidate(c, cand)):
+                guides.append((axis, c))
+                continue
+
+        if second in edges:
+            raw = pos + size + delta
+            c = snap_frac(raw, axis, tol, zones, skip)
+            if abs(c - raw) > 1e-9:
+                final = rect[lo] + rect[hi]
+                if (abs(final - c) <= 1e-9
+                        and abs(final - (free[lo] + free[hi])) > 1e-9):
+                    guides.append((axis, c))
+            elif (abs(rect[lo] + rect[hi] - raw) <= 1e-9
+                    and _at_candidate(c, cand)):
+                guides.append((axis, c))
+
+    return rect, tuple(guides)
 
 
 def nudge(rect, dx, dy, resize=False, min_size=MIN_SIZE):
