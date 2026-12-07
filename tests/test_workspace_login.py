@@ -77,6 +77,10 @@ class PrivateRuntime(unittest.TestCase):
             self.assertFalse(live.private_runtime(str(Path(tmp) / "missing")))
             os.chmod(runtime, 0o755)
             self.assertFalse(live.private_runtime(str(runtime)))
+            os.chmod(runtime, 0o710)
+            self.assertTrue(live.private_runtime(str(runtime)))
+            os.chmod(runtime, 0o730)
+            self.assertFalse(live.private_runtime(str(runtime)))
             os.chmod(runtime, 0o700)
             self.assertTrue(live.private_runtime(str(runtime)))
             file = runtime / "file"

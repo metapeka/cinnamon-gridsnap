@@ -164,16 +164,17 @@ def _run_lock(conf):
 
 
 def private_runtime(path):
-    """Whether ``path`` is an absolute directory private to this user (mode 0700)."""
+    """Whether only its owner can read or write the runtime directory."""
     if not path or not os.path.isabs(os.fspath(path)):
         return False
     try:
-        info = os.stat(path)
+        info = os.lstat(path)
     except OSError:
         return False
     return (stat.S_ISDIR(info.st_mode)
             and info.st_uid == os.geteuid()
-            and stat.S_IMODE(info.st_mode) & 0o077 == 0)
+            and stat.S_IMODE(info.st_mode) & 0o700 == 0o700
+            and stat.S_IMODE(info.st_mode) & 0o066 == 0)
 
 
 def _is_cinnamon(env):
@@ -257,6 +258,8 @@ def claim_login(conf, session, env=None):
         raise OSError("XDG_RUNTIME_DIR is not private")
     directory = Path(runtime) / "gridsnap"
     directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    if not private_runtime(directory) or stat.S_IMODE(directory.lstat().st_mode) != 0o700:
+        raise OSError("GridSnap marker directory is not private")
     identity = f"{session}:{Path(conf).resolve()}"
     key = hashlib.sha256(identity.encode()).hexdigest()[:20]
     marker = directory / f"login-{key}.marker"
