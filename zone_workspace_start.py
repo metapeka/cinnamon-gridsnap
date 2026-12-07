@@ -693,3 +693,75 @@ def run(workspace, slots, targets, *, windows, available, launch, place,
 
     _fill(statuses, range(count), "ambiguous")
     return statuses
+
+
+RETRYABLE = frozenset({"timeout", "place-failed", "no-target", "retry-no-window"})
+
+
+def result_counts(statuses):
+    """Return (placed, kept, needs_attention); unknown codes need attention."""
+    placed = 0
+    kept = 0
+    total = 0
+    for status in statuses:
+        total += 1
+        if status == "placed":
+            placed += 1
+        elif status == "existing":
+            kept += 1
+    return placed, kept, total - placed - kept
+
+
+def retry_existing(workspace, slot, slots, targets, *, windows, place, current):
+    """Try one saved slot, with freshly observed local windows, never launching.
+
+    Callbacks same as run(). Return placed, no-target, ambiguous, retry-no-window,
+    workspace-changed, recipe-changed or place-failed. Fail closed if slot not in
+    current complete recipe. Never take a candidate that also matches another
+    assigned slot, even if that other slot has no available target. No effects
+    other than a single place() for a unique eligible local window.
+    """
+    slots = list(slots)
+
+    # The request must still name an assignment from the complete saved recipe.
+    index = None
+    for candidate_index, candidate in enumerate(slots):
+        if candidate == slot:
+            index = candidate_index
+            break
+    if index is None:
+        return "recipe-changed"
+
+    if not _current_is(current, workspace):
+        return "workspace-changed"
+
+    rect = _target(targets, slot)
+    if rect is None:
+        return "no-target"
+
+    records = _window_records(windows)
+    if records is None:
+        return "ambiguous"
+
+    local = [window for window in records if _on_workspace(window, workspace)]
+    candidate_sets = {
+        candidate_index: [
+            window for window in local if _matches(window, candidate)
+        ]
+        for candidate_index, candidate in enumerate(slots)
+    }
+
+    # A window matching any other assigned slot is off limits, whether or not
+    # that slot has a usable target or its own window.
+    shared = _shared_indices(candidate_sets)
+    candidates = candidate_sets[index]
+    if index in shared or len(candidates) > 1:
+        return "ambiguous"
+    if not candidates:
+        return "retry-no-window"
+
+    if not _current_is(current, workspace):
+        return "workspace-changed"
+    if not _place(place, candidates[0], slot, rect):
+        return "place-failed"
+    return "placed"

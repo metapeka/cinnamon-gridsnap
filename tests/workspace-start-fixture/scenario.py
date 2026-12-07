@@ -1,4 +1,5 @@
 import json
+from dataclasses import asdict
 import os
 import subprocess
 import sys
@@ -62,7 +63,9 @@ current(0)
 foreign_proc = subprocess.Popen([sys.executable, str(fixture), "TestEditor", "Foreign editor", "0"])
 try:
     foreign = until(lambda: window("TestEditor", 0))
-    foreign_rect = frame(foreign)
+    # Measure a settled frame, not the application's first map/configure.
+    cmd("xdotool", "windowmove", str(foreign.xid), "82", "610")
+    foreign_rect = until(lambda: (rect if (rect := frame(foreign)) and rect[1] >= 570 else None))
     current(1)
     backend = Backend(conf)
     output, zones = next(iter(backend.outputs(1).items()))
@@ -75,7 +78,7 @@ try:
     startup(expected=["placed", "placed", "no-target"])
     local = until(lambda: window("TestEditor", 1))
     fast = until(lambda: window("TestBrowser", 1))
-    assert local.xid != foreign.xid and frame(foreign) == foreign_rect
+    assert local.xid != foreign.xid and frame(foreign) == foreign_rect, (local, foreign, frame(foreign), foreign_rect)
     assert at(frame(local), zones["left"]) and at(frame(fast), zones["right"])
     print("PASS two clean launches, slow editor, foreign window unchanged", flush=True)
     cmd("xdotool", "windowmove", str(local.xid), "356", "175")
@@ -84,6 +87,27 @@ try:
     startup(expected=["existing", "existing", "no-target"])
     assert window("TestEditor", 1).xid == local.xid and frame(local) == moved
     print("PASS repeat: no duplicates, manual placement unchanged", flush=True)
+    def retry(slot, expected):
+        startup("--workspace", "1", "--retry-slot", json.dumps(asdict(slot)), expected=[expected])
+
+    cmd("xdotool", "windowmove", str(fast.xid), "315", "300")
+    until(lambda: not at(frame(fast), zones["right"]))
+    fast_manual = frame(fast)
+    retry(left, "placed")
+    assert at(frame(local), zones["left"])
+    assert frame(fast) == fast_manual and frame(foreign) == foreign_rect
+    assert window("TestEditor", 1).xid == local.xid
+    current(0)
+    retry(left, "workspace-changed")
+    current(1)
+    absent = Slot(output, "left", "gridsnap-test-editor.desktop", "DoesNotExist")
+    save(conf, {1: [absent, right, off]})
+    retry(left, "recipe-changed")
+    retry(absent, "retry-no-window")
+    assert window("TestEditor", 1).xid == local.xid
+    assert not any(w.wm_class == "DoesNotExist" for w in _snapshot())
+    save(conf, {1: [left, right, off]})
+    print("PASS single-zone retry leaves other windows alone and never relaunches", flush=True)
     startup("--restore", expected=["placed", "placed", "no-target"])
     assert at(frame(local), zones["left"]) and frame(foreign) == foreign_rect
     print("PASS explicit restore uses only current workspace", flush=True)

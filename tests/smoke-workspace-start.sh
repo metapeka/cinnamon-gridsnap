@@ -20,4 +20,5 @@ for i in $(seq 1 60); do
 done
 /usr/bin/python3 -B tests/workspace-start-fixture/scenario.py
 /usr/bin/python3 -B tests/workspace-start-fixture/editor.py -v
+/usr/bin/python3 -B tests/workspace-start-fixture/diagnostics.py -v
 PRIVATE_X11

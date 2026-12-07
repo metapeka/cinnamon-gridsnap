@@ -35,6 +35,11 @@ are positional, not symbolic identities; reordering workspaces means checking th
 No login autostart, app document arguments, Wayland support or automatic window tracking
 is part of this patch.
 
+The last result shows counts and per-zone reasons. **Retry placement** is available
+only for selected placement failures. It checks the saved assignment again and can
+move only one already open, unambiguous window on the active workspace. A missing
+window is reported rather than starting the application again; successful rows stay put.
+
 A headless test covers the recipe and planner with a fake clock. The integration smoke uses
 private Xvfb, Muffin, a private session bus, a temporary config, and purpose-built desktop
 entries. Do not use the live desktop as a test fixture.

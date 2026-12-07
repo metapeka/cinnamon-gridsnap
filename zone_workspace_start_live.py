@@ -1,6 +1,7 @@
 """Explicit workspace startup on Cinnamon/X11; no startup hook or daemon state."""
 import argparse
 from contextlib import contextmanager
+from dataclasses import asdict
 import fcntl
 import hashlib
 import json
@@ -28,6 +29,8 @@ STATUS = {
     "timeout": _("No matching window appeared"),
     "place-failed": _("Could not place the window"),
     "workspace-changed": _("Active workspace changed"),
+    "retry-no-window": _("No open matching window on this workspace"),
+    "recipe-changed": _("The saved assignment changed; run the updated recipe first"),
 }
 BUSY = _("A workspace startup is already running.")
 NOT_CURRENT = _("Switch to this workspace before starting it.")
@@ -180,38 +183,61 @@ class Backend:
                          | GLib.SpawnFlags.STDERR_TO_DEV_NULL)
                 return bool(app.launch_uris_as_manager([], context, flags))
 
-            def place(window, slot, rect):
-                if self._targets(workspace, [slot]).get((slot.output, slot.zone)) != rect:
-                    return False
-                wm_class, title = wb.window_class_title(window.xid)
-                if (wm_class.casefold() != slot.wm_class.casefold()
-                        or slot.title.casefold() not in title.casefold()
-                        or wb.window_workspace(window.xid) != workspace
-                        or self.current() != workspace):
-                    return False
-                zt.apply_zone(window.xid, rect, quiet=True)
-                for _attempt in range(10):
-                    extents = wb.frame_extents(window.xid)
-                    actual = wb.read_frame(window.xid, extents)
-                    if actual is not None and all(abs(a - b) <= 4 for a, b in zip(actual, rect)):
-                        return True
-                    time.sleep(0.03)
-                return False
-
             return slots, recipes.run(workspace, slots, targets, windows=_snapshot,
                                       available=lambda key: self._app(key) is not None,
-                                      launch=launch, place=place, current=self.current,
+                                      launch=launch, place=lambda w, s, r: self._place(workspace, w, s, r),
+                                      current=self.current,
                                       restore=restore)
 
+    def _place(self, workspace, window, slot, rect):
+        if self._targets(workspace, [slot]).get((slot.output, slot.zone)) != rect:
+            return False
+        wm_class, title = wb.window_class_title(window.xid)
+        if (wm_class.casefold() != slot.wm_class.casefold()
+                or slot.title.casefold() not in title.casefold()
+                or wb.window_workspace(window.xid) != workspace
+                or self.current() != workspace):
+            return False
+        zt.apply_zone(window.xid, rect, quiet=True)
+        for _attempt in range(10):
+            extents = wb.frame_extents(window.xid)
+            actual = wb.read_frame(window.xid, extents)
+            if actual is not None and all(abs(a - b) <= 4 for a, b in zip(actual, rect)):
+                return True
+            time.sleep(0.03)
+        return False
+
+    def execute_retry(self, workspace, slot):
+        """Re-read the current saved target; never run a desktop entry."""
+        with _run_lock(self.conf):
+            if self.current() != workspace:
+                return "workspace-changed"
+            slots = self.load().get(workspace, [])
+            if slot not in slots:
+                return "recipe-changed"
+            return recipes.retry_existing(
+                workspace, slot, slots, self._targets(workspace, [slot]),
+                windows=_snapshot, current=self.current,
+                place=lambda w, s, r: self._place(workspace, w, s, r),
+            )
+
     def start(self, workspace, on_done, restore=False):
+        self._request(workspace, on_done, ["--restore"] if restore else [])
+
+    def retry(self, workspace, slot, on_done):
+        """Try a single still-saved assignment. Child runs the same X11 lock."""
+        def done(statuses, error):
+            on_done(statuses[0] if len(statuses) == 1 else "place-failed", error)
+        self._request(workspace, done, ["--retry-slot", json.dumps(asdict(slot))])
+
+    def _request(self, workspace, on_done, args):
         """Run X11/GIO in a child, not on the dialog/UI thread."""
         from gi.repository import GLib
 
         def run_child():
             argv = [sys.executable, __file__, "--conf", str(self.conf), "--json",
                     "--workspace", str(workspace)]
-            if restore:
-                argv.append("--restore")
+            argv.extend(args)
             try:
                 child = subprocess.run(argv, capture_output=True, text=True, timeout=35, check=False)
                 result = json.loads(child.stdout)
@@ -232,10 +258,13 @@ def main(argv=None):
     parser.add_argument("--conf", default=zt.default_conf())
     parser.add_argument("--workspace", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--restore", action="store_true")
+    parser.add_argument("--retry-slot", help=argparse.SUPPRESS)
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--json", action="store_true", help=argparse.SUPPRESS)
     modes.add_argument("--show-report", action="store_true")
     args = parser.parse_args(argv)
+    if args.retry_slot is not None and (not args.json or args.restore or args.workspace is None):
+        parser.error("--retry-slot requires --json and --workspace, without --restore")
 
     import gi
     gi.require_version("Gtk", "3.0")
@@ -248,7 +277,11 @@ def main(argv=None):
         workspace = backend.current() if args.workspace is None else args.workspace
         if workspace is None or not Gtk.init_check()[0]:
             raise RuntimeError(NOT_CURRENT)
-        slots, statuses = backend.execute(workspace, restore=args.restore)
+        if args.retry_slot is not None:
+            slot = recipes._slot_from_mapping(json.loads(args.retry_slot))
+            slots, statuses = [slot], [backend.execute_retry(workspace, slot)]
+        else:
+            slots, statuses = backend.execute(workspace, restore=args.restore)
     except (Exception, SystemExit) as exc:
         error = str(exc) if str(exc) in (BUSY, NOT_CURRENT, FAILED) else FAILED
         if error == FAILED:

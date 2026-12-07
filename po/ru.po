@@ -3917,3 +3917,19 @@ msgstr "Стол {}: назначений {}. Сейчас он активен �
 #: zone_workspace_start_ui.py
 msgid "Apply the window class or cancel this selection first."
 msgstr "Примени класс окна или сначала отмени выбор."
+
+#: zone_workspace_start_ui.py
+msgid "Last run: {0} placed, {1} already open, {2} need attention."
+msgstr "Последний запуск: размещено {0}, уже открыто {1}, требуют внимания {2}."
+
+#: zone_workspace_start_ui.py
+msgid "No open matching window on this workspace"
+msgstr "На этом рабочем столе пока нет подходящего открытого окна"
+
+#: zone_workspace_start_ui.py
+msgid "Retry placement"
+msgstr "Повторить размещение"
+
+#: zone_workspace_start_ui.py
+msgid "The saved assignment changed; run the updated recipe first"
+msgstr "Назначение изменилось. Сначала запусти обновлённый сценарий."

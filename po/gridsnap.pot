@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 18:20+0300\n"
+"POT-Creation-Date: 2026-12-07 19:01+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2964,6 +2964,14 @@ msgid "Active workspace changed"
 msgstr ""
 
 #: zone_workspace_start_live.py
+msgid "No open matching window on this workspace"
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "The saved assignment changed; run the updated recipe first"
+msgstr ""
+
+#: zone_workspace_start_live.py
 msgid "A workspace startup is already running."
 msgstr ""
 
@@ -3221,6 +3229,15 @@ msgstr ""
 
 #: zone_workspace_start_ui.py
 msgid "Workspace startup could not run: {}"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+#, python-brace-format
+msgid "Last run: {0} placed, {1} already open, {2} need attention."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Retry placement"
 msgstr ""
 
 #: zone_workspace_start_ui.py

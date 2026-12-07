@@ -3825,3 +3825,19 @@ msgstr "工作区 {}：已指定 {} 项应用。这是 Cinnamon 中的活动工�
 #: zone_workspace_start_ui.py
 msgid "Apply the window class or cancel this selection first."
 msgstr "请先应用窗口类或取消本次选择。"
+
+#: zone_workspace_start_ui.py
+msgid "Last run: {0} placed, {1} already open, {2} need attention."
+msgstr "上次运行：已放置 {0}，已打开 {1}，需要处理 {2}。"
+
+#: zone_workspace_start_ui.py
+msgid "No open matching window on this workspace"
+msgstr "此工作区还没有匹配的已打开窗口"
+
+#: zone_workspace_start_ui.py
+msgid "Retry placement"
+msgstr "重试放置"
+
+#: zone_workspace_start_ui.py
+msgid "The saved assignment changed; run the updated recipe first"
+msgstr "已保存的分配发生变化，请先运行更新后的方案"

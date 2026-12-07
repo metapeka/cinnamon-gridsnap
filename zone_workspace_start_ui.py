@@ -372,6 +372,11 @@ class _WorkspacePage:
         self.result.set_no_show_all(True)
         self.root.pack_start(self.result, False, False, 0)
 
+        self.last_run = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        self.last_run.set_no_show_all(True)
+        self.root.pack_start(self.last_run, False, False, 0)
+        self.retry_buttons = {}
+
         dialog.populate_app_combo(self.app_combo)
         self.output_combo.connect("changed", self._output_changed)
         self.zone_combo.connect("changed", self._zone_changed)
@@ -450,6 +455,9 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         self._window_destroyed = False
         self._running = False
         self._generation = 0
+        self._retry_generation = 0
+        self._retrying = None
+        self._last_run = {}
         self._poll_id = None
 
         loaded = backend.load()
@@ -1181,11 +1189,12 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         self._running = True
         self._generation += 1
         generation = self._generation
+        slots = list(self._saved.get(page.workspace, []))
         page.set_result(_("Restoring the saved recipe…") if restore else _("Starting the saved recipe…"))
         self._update_actions()
 
         def done(statuses, error):
-            self._start_done(page, generation, statuses, error, restore)
+            self._start_done(page, generation, slots, statuses, error)
 
         try:
             self.backend.start(page.workspace, done, restore=restore)
@@ -1194,22 +1203,121 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             page.set_result(_("Workspace startup could not run: {}").format(exc))
             self._update_actions()
 
-    def _start_done(self, page, generation, statuses, error, restore):
+    def _start_done(self, page, generation, slots, statuses, error):
         if self._destroyed or generation != self._generation:
             return
         self._running = False
-        slots = list(self._recipes.get(page.workspace, []))
-        values = list(statuses) if isinstance(statuses, (list, tuple)) else []
-        lines = []
+        results = statuses if isinstance(statuses, (list, tuple)) else ()
+        values = [results[i] if i < len(results) else "" for i in range(len(slots))]
+        record = {"slots": slots, "values": values}
+        self._last_run[page.workspace] = record
+        self._render_run(page, record, error)
+        self.rebuild_page(page)
+        self._update_actions()
+
+    # --------------------------------------------------------------- last run
+
+    @staticmethod
+    def _run_summary(values):
+        placed, kept, attention = workspace_start.result_counts(values)
+        return _(
+            "Last run: {0} placed, {1} already open, {2} need attention."
+        ).format(placed, kept, attention)
+
+    def _render_run(self, page, record, error=None):
+        """Show the compact run counts and one local reason per affected slot."""
+        for child in list(page.last_run.get_children()):
+            page.last_run.remove(child)
+        page.retry_buttons = {}
+        if record is None:
+            page.set_result(str(error) if error else "")
+            page.last_run.set_visible(False)
+            return
+        slots, values = record["slots"], record["values"]
+        summary = self._run_summary(values)
         if error:
-            lines.append(str(error))
+            summary = "{} {}".format(summary, str(error))
+        page.set_result(summary)
+        affected = 0
         for index, slot in enumerate(slots):
             code = values[index] if index < len(values) else ""
-            lines.append("{} / {}: {}".format(slot.output, slot.zone, _status_text(code)))
-        if not lines:
-            lines.append(_("No applications are assigned in this workspace."))
-        page.set_result("\n".join(lines))
-        self.rebuild_page(page)
+            if code in ("placed", "existing"):
+                continue
+            affected += 1
+            row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+            label = _label(
+                "{} / {}: {}".format(slot.output, slot.zone, _status_text(code)), wrap=True
+            )
+            label.set_hexpand(True)
+            row.pack_start(label, True, True, 0)
+            if code in workspace_start.RETRYABLE:
+                button = Gtk.Button(label=_("Retry placement"))
+                button.set_name("workspace-start-retry")
+                button.connect(
+                    "clicked", lambda _button, target=slot: self._retry_slot(page, target)
+                )
+                row.pack_start(button, False, False, 0)
+                page.retry_buttons[button] = slot
+            page.last_run.pack_start(row, False, False, 0)
+            row.show_all()
+        page.last_run.set_visible(bool(affected))
+
+    def _retry_ready(self, page, slot, current):
+        if self._destroyed or self._running or self._dirty or self._retrying is not None:
+            return False
+        if page.draft_app is not None or current != page.workspace:
+            return False
+        record = self._last_run.get(page.workspace)
+        if record is None or self._recipes.get(page.workspace, []) != record["slots"]:
+            return False
+        try:
+            index = record["slots"].index(slot)
+        except ValueError:
+            return False
+        code = record["values"][index] if index < len(record["values"]) else ""
+        return code in workspace_start.RETRYABLE
+
+    def _update_retry_buttons(self, current):
+        for page in self._pages:
+            for button, slot in page.retry_buttons.items():
+                button.set_sensitive(self._retry_ready(page, slot, current))
+
+    def _retry_slot(self, page, slot):
+        current = self._current_workspace()
+        if not self._retry_ready(page, slot, current):
+            self._update_retry_buttons(current)
+            return
+        self._retry_generation += 1
+        generation = self._retry_generation
+        self._retrying = (page.workspace, slot)
+        self._running = True
+        self._update_actions()
+
+        def done(code, error):
+            self._retry_done(page, generation, slot, code, error)
+
+        try:
+            self.backend.retry(page.workspace, slot, done)
+        except Exception as exc:
+            self._retry_done(page, generation, slot, "place-failed", str(exc))
+
+    def _retry_done(self, page, generation, slot, code, error):
+        if (self._destroyed or generation != self._retry_generation
+                or self._retrying != (page.workspace, slot)):
+            return
+        self._running = False
+        self._retrying = None
+        record = self._last_run.get(page.workspace)
+        if record is not None:
+            try:
+                index = record["slots"].index(slot)
+            except ValueError:
+                index = None
+            if index is not None:
+                values = list(record["values"])
+                values[index] = code if isinstance(code, str) and code else "place-failed"
+                record["values"] = values
+        self._render_run(page, record, error)
         self._update_actions()
 
     # -------------------------------------------------------------- actions UI
@@ -1242,6 +1350,7 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         else:
             hint = _("Start opens what is missing; Restore also moves matched open windows.")
         self.hint_label.set_text(hint)
+        self._update_retry_buttons(current)
 
     # ---------------------------------------------------------------- closing
 
