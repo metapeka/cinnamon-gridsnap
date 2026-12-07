@@ -1,5 +1,71 @@
 # GridSnap — план развития
 
+## Current delivery checklist
+
+**Status on 2026-12-07.** In the candidate list, `[x]` means verified in an isolated
+checkout, **not installed**. Installation and live acceptance have their own boxes.
+This checklist is the current queue. The original roadmap below is historical.
+
+### Installed and verified
+
+- [x] **Installed source baseline:** `b042cd2`.
+- [x] **Candidate verified:** ten patches, head `9a9a9b7`, reapplied to a clean `b042cd2`.
+- [ ] **Candidate installed:** the ten patches are not in the working installation.
+
+| Verified in candidate | Commit |
+|---|---|
+| Group layout workflows into one editor menu | `ac56834` |
+| Record zone shortcuts from the editor | `da0741b` |
+| Show snap guides and zone size during drag | `2ba4577` |
+| Undo one completed zone gesture | `cefb942` |
+| Edit the shared draft on the desktop | `d95f8a8` |
+| Show the saved layout source beside the draft | `f8bd5be` |
+| Add manual workspace startup recipes | `3075d7c` |
+| Confirm a custom window class before replacing an assignment | `b32d12b` |
+| Show active workspace and assignment counts on tabs | `70736d7` |
+| Explain startup failures and retry placement in one zone without relaunching the app | `9a9a9b7` |
+
+**Verification:** the original mode E gate was 6/7 (hidden GTK button); independent
+recheck after the fix was 7/7 with the same gate. Full suite: 1,618 tests, 45 skipped,
+no failures. Two additional report cases, eight existing GTK checks, and seven
+private Muffin/Xvfb scenarios passed. A real desktop trial is still open.
+
+### December 7 roadmap wave
+
+Verified in the separate X11 candidate, **not deployed**:
+
+- [x] Terminal resize increments; two real apps across two workspaces; repeat,
+  opt-in hotkey in isolated Cinnamon, missing output, and a mid-launch switch.
+- [x] P2 resource launch, with Nemo opening a folder and GHex opening a local
+  file through their explicit desktop entries. HTTP(S) validation is unit-tested.
+- [x] P3 one configured workspace at login, disabled by default. Independent
+  X11 test started workspace 2 exactly once using a simulated logind identity.
+- [x] P4 saved-shortcut overview, read-only CLI listing, and a
+  [practical quick start](tutorial.md) in the candidate.
+- [x] Local Debian package built without installing; no submission to Debian.
+
+See the candidate's `docs/HANDOFF-2026-12-07-roadmap-candidate.md` for setup
+and rollback. The launch/resize code, translations and onboarding tests are in
+the candidate patch archive. The installed checkout still has the baseline.
+
+### Still open
+
+- [ ] **P0 deployment:** a reversible run in the user's real Cinnamon session
+  with their own layout and apps; adopt only after that. The isolated trials
+  did not alter the host shortcuts or physically unplug a monitor.
+- [ ] **P3 live login:** one actual Cinnamon logout/login with the opt-in
+  recipe and real logind identity. Do not enable by default.
+- [ ] **Later:** prototype one Wayland compositor after X11 is stable; consider
+  official Debian archive submission after the configuration interface stabilizes.
+  An existing `.deb` build is not an archive submission.
+
+P1 (failure reasons and retry for one zone) is already verified in the candidate,
+not a new feature to implement again. Update this checklist after verification or
+installation: record the date, commit, environment, and outcome. Keep detailed
+wave history in [HANDOFF](../HANDOFF.md).
+
+---
+
 > **Note (wave 8).** The repository language is English now — see `AGENTS.md`. This file is still
 > Russian and is translated as it is touched. The language inversion itself (English source, `ru`/`zh_CN`
 > catalogs, an English man source) is merged in PR #51; what is still Russian and how it is translated is
