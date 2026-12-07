@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 19:01+0300\n"
+"POT-Creation-Date: 2026-12-07 19:33+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1523,7 +1523,62 @@ msgid "Apply hotkeys in Cinnamon"
 msgstr ""
 
 #: zone-editor.py
+msgid "Overview of saved shortcuts…"
+msgstr ""
+
+#: zone-editor.py
 msgid "Clear all…"
+msgstr ""
+
+#: zone-editor.py
+msgid "shortcut overview not read: {}"
+msgstr ""
+
+#: zone-editor.py
+msgid "Shortcuts — saved configuration"
+msgstr ""
+
+#: zone-editor.py zone_workspace_start_ui.py
+msgid "Close"
+msgstr ""
+
+#: zone-editor.py
+msgid "Saved configuration: this overview describes what setup-hotkeys would register from the saved zones.conf. Unsaved changes on the canvas are not included."
+msgstr ""
+
+#: zone-editor.py
+#, python-brace-format
+msgid "Actions and bindings from the saved file ({count})"
+msgstr ""
+
+#: zone-editor.py
+msgid "Nothing would be registered: the saved file has no key bindings."
+msgstr ""
+
+#: zone-editor.py
+#, python-brace-format
+msgid "Duplicate GridSnap shortcuts ({count})"
+msgstr ""
+
+#: zone-editor.py
+msgid "No duplicate GridSnap shortcuts."
+msgstr ""
+
+#: zone-editor.py
+#, python-brace-format
+msgid "Muffin native move conflicts ({count})"
+msgstr ""
+
+#: zone-editor.py
+msgid "Muffin's native move bindings could not be read; conflicts were not checked."
+msgstr ""
+
+#: zone-editor.py
+msgid "No conflicts with Muffin's native move shortcuts."
+msgstr ""
+
+#: zone-editor.py
+msgid "Only duplicate GridSnap shortcuts and Muffin's native move shortcuts (push-tile-left/right/up/down) are compared. This is not an exhaustive conflict report; the commands themselves are not shown."
 msgstr ""
 
 #: zone-editor.py
@@ -2923,6 +2978,30 @@ msgstr ""
 msgid "the wallpaper has no readable colours"
 msgstr ""
 
+#: zone_workspace_start.py
+msgid "Use an absolute local path."
+msgstr ""
+
+#: zone_workspace_start.py
+msgid "The local resource cannot be checked."
+msgstr ""
+
+#: zone_workspace_start.py
+msgid "Use a directory or a non-executable file."
+msgstr ""
+
+#: zone_workspace_start.py
+msgid "The resource must be text no longer than {} characters."
+msgstr ""
+
+#: zone_workspace_start.py
+msgid "The resource contains invalid characters."
+msgstr ""
+
+#: zone_workspace_start.py
+msgid "Use an absolute local path, local file URI, or HTTP(S) URL without credentials."
+msgstr ""
+
 #: zone_workspace_start_live.py
 msgid "Ready to open"
 msgstr ""
@@ -2937,6 +3016,14 @@ msgstr ""
 
 #: zone_workspace_start_live.py
 msgid "Application unavailable"
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "Resource is not a safe local file, directory, or HTTP(S) URL"
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "The selected application does not accept this kind of resource"
 msgstr ""
 
 #: zone_workspace_start_live.py
@@ -2988,7 +3075,16 @@ msgid "Workspace startup could not run."
 msgstr ""
 
 #: zone_workspace_start_live.py
+#, python-brace-format
+msgid "Login workspace startup skipped: {reason}"
+msgstr ""
+
+#: zone_workspace_start_live.py
 msgid "Start the saved workspace recipe"
+msgstr ""
+
+#: zone_workspace_start_live.py
+msgid "Start the configured login workspace"
 msgstr ""
 
 #: zone_workspace_start_live.py zone_workspace_start_ui.py
@@ -3048,6 +3144,18 @@ msgid "Window _title contains:"
 msgstr ""
 
 #: zone_workspace_start_ui.py
+msgid "Absolute path or HTTP(S) URL"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Open this file, directory, or URL in the selected application."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "_Resource (optional):"
+msgstr ""
+
+#: zone_workspace_start_ui.py
 msgid "Use an open window…"
 msgstr ""
 
@@ -3093,10 +3201,6 @@ msgstr ""
 
 #: zone_workspace_start_ui.py
 msgid "Move matched open windows into their saved zones on the active workspace."
-msgstr ""
-
-#: zone_workspace_start_ui.py
-msgid "Close"
 msgstr ""
 
 #: zone_workspace_start_ui.py

@@ -3841,3 +3841,103 @@ msgstr "重试放置"
 #: zone_workspace_start_ui.py
 msgid "The saved assignment changed; run the updated recipe first"
 msgstr "已保存的分配发生变化，请先运行更新后的方案"
+
+#: zone_workspace_start_ui.py
+msgid "Absolute path or HTTP(S) URL"
+msgstr "绝对路径或 HTTP(S) URL"
+
+#: zone_workspace_start_ui.py
+msgid "Actions and bindings from the saved file ({count})"
+msgstr "保存的文件中的操作与快捷键（{count}）"
+
+#: zone_workspace_start_ui.py
+msgid "Duplicate GridSnap shortcuts ({count})"
+msgstr "GridSnap 重复快捷键（{count}）"
+
+#: zone_workspace_start_ui.py
+msgid "Login workspace startup skipped: {reason}"
+msgstr "已跳过登录时启动：{reason}"
+
+#: zone_workspace_start_ui.py
+msgid "Muffin native move conflicts ({count})"
+msgstr "与 Muffin 内置移动快捷键冲突（{count}）"
+
+#: zone_workspace_start_ui.py
+msgid "Muffin's native move bindings could not be read; conflicts were not checked."
+msgstr "无法读取 Muffin 的内置移动快捷键，未检查冲突。"
+
+#: zone_workspace_start_ui.py
+msgid "No conflicts with Muffin's native move shortcuts."
+msgstr "与 Muffin 的内置移动快捷键无冲突。"
+
+#: zone_workspace_start_ui.py
+msgid "No duplicate GridSnap shortcuts."
+msgstr "没有重复的 GridSnap 快捷键。"
+
+#: zone_workspace_start_ui.py
+msgid "Nothing would be registered: the saved file has no key bindings."
+msgstr "保存的文件没有可注册的快捷键。"
+
+#: zone_workspace_start_ui.py
+msgid "Only duplicate GridSnap shortcuts and Muffin's native move shortcuts (push-tile-left/right/up/down) are compared. This is not an exhaustive conflict report; the commands themselves are not shown."
+msgstr "仅比较 GridSnap 的重复快捷键与 Muffin 的内置移动快捷键（push-tile-left/right/up/down）。这不是完整的冲突报告，也不会显示命令。"
+
+#: zone_workspace_start_ui.py
+msgid "Open this file, directory, or URL in the selected application."
+msgstr "在所选应用中打开此文件、目录或 URL。"
+
+#: zone_workspace_start_ui.py
+msgid "Overview of saved shortcuts…"
+msgstr "查看已保存的快捷键…"
+
+#: zone_workspace_start_ui.py
+msgid "Resource is not a safe local file, directory, or HTTP(S) URL"
+msgstr "需要安全的本地文件、目录或 HTTP(S) URL"
+
+#: zone_workspace_start_ui.py
+msgid "Saved configuration: this overview describes what setup-hotkeys would register from the saved zones.conf. Unsaved changes on the canvas are not included."
+msgstr "此处显示 setup-hotkeys 将从已保存的 zones.conf 注册的快捷键，不包含画布上未保存的更改。"
+
+#: zone_workspace_start_ui.py
+msgid "Shortcuts — saved configuration"
+msgstr "快捷键（已保存配置）"
+
+#: zone_workspace_start_ui.py
+msgid "Start the configured login workspace"
+msgstr "登录时启动配置的工作区"
+
+#: zone_workspace_start_ui.py
+msgid "The local resource cannot be checked."
+msgstr "无法检查本地资源。"
+
+#: zone_workspace_start_ui.py
+msgid "The resource contains invalid characters."
+msgstr "资源地址包含无效字符。"
+
+#: zone_workspace_start_ui.py
+msgid "The resource must be text no longer than {} characters."
+msgstr "资源地址不得超过 {} 个字符。"
+
+#: zone_workspace_start_ui.py
+msgid "The selected application does not accept this kind of resource"
+msgstr "所选应用不接受这类资源"
+
+#: zone_workspace_start_ui.py
+msgid "Use a directory or a non-executable file."
+msgstr "请使用目录或不可执行文件。"
+
+#: zone_workspace_start_ui.py
+msgid "Use an absolute local path, local file URI, or HTTP(S) URL without credentials."
+msgstr "请使用绝对本地路径、本地 file URI 或不含凭据的 HTTP(S) URL。"
+
+#: zone_workspace_start_ui.py
+msgid "Use an absolute local path."
+msgstr "请使用绝对本地路径。"
+
+#: zone_workspace_start_ui.py
+msgid "_Resource (optional):"
+msgstr "资源（可选）(_R)："
+
+#: zone_workspace_start_ui.py
+msgid "shortcut overview not read: {}"
+msgstr "无法读取快捷键概览：{}"

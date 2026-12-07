@@ -3933,3 +3933,103 @@ msgstr "Повторить размещение"
 #: zone_workspace_start_ui.py
 msgid "The saved assignment changed; run the updated recipe first"
 msgstr "Назначение изменилось. Сначала запусти обновлённый сценарий."
+
+#: zone_workspace_start_ui.py
+msgid "Absolute path or HTTP(S) URL"
+msgstr "Абсолютный путь или URL HTTP(S)"
+
+#: zone_workspace_start_ui.py
+msgid "Actions and bindings from the saved file ({count})"
+msgstr "Действия и сочетания из сохранённого файла ({count})"
+
+#: zone_workspace_start_ui.py
+msgid "Duplicate GridSnap shortcuts ({count})"
+msgstr "Повторяющиеся сочетания GridSnap ({count})"
+
+#: zone_workspace_start_ui.py
+msgid "Login workspace startup skipped: {reason}"
+msgstr "Запуск при входе пропущен: {reason}"
+
+#: zone_workspace_start_ui.py
+msgid "Muffin native move conflicts ({count})"
+msgstr "Конфликты со штатными сочетаниями Muffin ({count})"
+
+#: zone_workspace_start_ui.py
+msgid "Muffin's native move bindings could not be read; conflicts were not checked."
+msgstr "Штатные сочетания Muffin прочитать не удалось. Конфликты не проверены."
+
+#: zone_workspace_start_ui.py
+msgid "No conflicts with Muffin's native move shortcuts."
+msgstr "Конфликтов со штатными сочетаниями перемещения Muffin нет."
+
+#: zone_workspace_start_ui.py
+msgid "No duplicate GridSnap shortcuts."
+msgstr "В GridSnap нет повторяющихся сочетаний."
+
+#: zone_workspace_start_ui.py
+msgid "Nothing would be registered: the saved file has no key bindings."
+msgstr "В сохранённом файле нет сочетаний для регистрации."
+
+#: zone_workspace_start_ui.py
+msgid "Only duplicate GridSnap shortcuts and Muffin's native move shortcuts (push-tile-left/right/up/down) are compared. This is not an exhaustive conflict report; the commands themselves are not shown."
+msgstr "Проверяются только повторы в GridSnap и штатные сочетания перемещения Muffin (push-tile-left/right/up/down). Это не полная проверка конфликтов. Команды не показываются."
+
+#: zone_workspace_start_ui.py
+msgid "Open this file, directory, or URL in the selected application."
+msgstr "Открыть этот файл, папку или URL в выбранной программе."
+
+#: zone_workspace_start_ui.py
+msgid "Overview of saved shortcuts…"
+msgstr "Обзор сохранённых сочетаний…"
+
+#: zone_workspace_start_ui.py
+msgid "Resource is not a safe local file, directory, or HTTP(S) URL"
+msgstr "Нужен локальный файл, папка или безопасный URL HTTP(S)"
+
+#: zone_workspace_start_ui.py
+msgid "Saved configuration: this overview describes what setup-hotkeys would register from the saved zones.conf. Unsaved changes on the canvas are not included."
+msgstr "Показано, что setup-hotkeys зарегистрирует из сохранённого zones.conf. Несохранённые изменения на схеме не учтены."
+
+#: zone_workspace_start_ui.py
+msgid "Shortcuts — saved configuration"
+msgstr "Сочетания клавиш: сохранённая конфигурация"
+
+#: zone_workspace_start_ui.py
+msgid "Start the configured login workspace"
+msgstr "Запустить выбранный рабочий стол при входе"
+
+#: zone_workspace_start_ui.py
+msgid "The local resource cannot be checked."
+msgstr "Не удалось проверить локальный ресурс."
+
+#: zone_workspace_start_ui.py
+msgid "The resource contains invalid characters."
+msgstr "В адресе ресурса есть недопустимые символы."
+
+#: zone_workspace_start_ui.py
+msgid "The resource must be text no longer than {} characters."
+msgstr "Укажите адрес не длиннее {} символов."
+
+#: zone_workspace_start_ui.py
+msgid "The selected application does not accept this kind of resource"
+msgstr "Выбранная программа не открывает ресурсы этого типа"
+
+#: zone_workspace_start_ui.py
+msgid "Use a directory or a non-executable file."
+msgstr "Укажите папку или неисполняемый файл."
+
+#: zone_workspace_start_ui.py
+msgid "Use an absolute local path, local file URI, or HTTP(S) URL without credentials."
+msgstr "Укажите абсолютный путь, локальный URI file: или URL HTTP(S) без логина и пароля."
+
+#: zone_workspace_start_ui.py
+msgid "Use an absolute local path."
+msgstr "Укажите абсолютный локальный путь."
+
+#: zone_workspace_start_ui.py
+msgid "_Resource (optional):"
+msgstr "_Ресурс (необязательно):"
+
+#: zone_workspace_start_ui.py
+msgid "shortcut overview not read: {}"
+msgstr "не удалось открыть обзор сочетаний: {}"
