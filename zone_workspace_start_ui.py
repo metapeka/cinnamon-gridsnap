@@ -327,7 +327,22 @@ class _WorkspacePage:
         self.clear_btn.set_name("workspace-start-clear")
         buttons.pack_start(self.use_window_btn, False, False, 0)
         buttons.pack_start(self.clear_btn, False, False, 0)
-        grid.attach(buttons, 1, 2, 1, 1)
+        self.class_row = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        self.class_row.set_no_show_all(True)
+        self.class_entry = Gtk.Entry()
+        self.class_entry.set_name("workspace-start-class")
+        self.class_entry.set_max_length(MAX_FIELD)
+        self.class_entry.set_placeholder_text(_("Window class"))
+        self.class_entry.set_hexpand(True)
+        self.class_apply_btn = Gtk.Button(label=_("Apply window class"))
+        self.class_apply_btn.set_name("workspace-start-class-apply")
+        self.class_apply_btn.set_sensitive(False)
+        self.class_row.pack_start(self.class_entry, True, True, 0)
+        self.class_row.pack_start(self.class_apply_btn, False, False, 0)
+        self.class_entry.show()
+        self.class_apply_btn.show()
+        grid.attach(self.class_row, 1, 2, 1, 1)
+        grid.attach(buttons, 1, 3, 1, 1)
         self.editor.pack_start(grid, False, False, 0)
         self.editor_note = _label("", dim=True, wrap=True)
         self.editor.pack_start(self.editor_note, False, False, 0)
@@ -362,6 +377,11 @@ class _WorkspacePage:
         self.zone_combo.connect("changed", self._zone_changed)
         self.app_combo.connect("changed", self._app_changed)
         self.title_entry.connect("changed", self._title_changed)
+        self.class_entry.connect(
+            "changed", lambda entry: self.class_apply_btn.set_sensitive(bool(entry.get_text().strip()))
+        )
+        self.class_entry.connect("activate", lambda _entry: dialog.apply_manual_class(self))
+        self.class_apply_btn.connect("clicked", lambda _button: dialog.apply_manual_class(self))
         self.use_window_btn.connect("clicked", lambda _button: dialog.use_open_window(self))
         self.clear_btn.connect("clicked", lambda _button: dialog.clear_selected(self))
         self.assignments.connect("row-activated", self._row_activated)
@@ -623,6 +643,7 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             page.outputs = outputs
             names = [name for name in outputs if isinstance(name, str)]
             if page.output not in names:
+                page.draft_app = None
                 page.output = names[0] if names else None
 
             combo = page.output_combo
@@ -847,6 +868,10 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             self._recipes.pop(page.workspace, None)
 
     def _update_editor(self, page):
+        drafting = page.draft_app is not None
+        page.class_row.set_visible(drafting)
+        if not drafting and page.class_entry.get_text():
+            page.class_entry.set_text("")
         if page.selected is None:
             page.editor.hide()
             page.zone_status_label.set_text(_("Select a zone to edit its application."))
@@ -869,32 +894,33 @@ class _WorkspaceStartDialog(Gtk.Dialog):
 
         page.updating = True
         try:
-            app_id = slot.app if slot is not None else page.draft_app
+            app_id = page.draft_app if drafting else (slot.app if slot is not None else None)
             if app_id and page.app_combo.get_active_id() != app_id:
                 page.app_combo.set_active_id(app_id)
             elif not app_id and page.app_combo.get_active_id() != NO_APP:
                 page.app_combo.set_active_id(NO_APP)
 
-            title = slot.title if slot is not None else ""
+            title = slot.title if slot is not None and not drafting else ""
             if page.title_entry.get_text() != title:
                 page.title_entry.set_text(title)
         finally:
             page.updating = False
 
-        page.title_entry.set_sensitive(slot is not None)
-        page.use_window_btn.set_sensitive(bool(slot is not None or page.draft_app))
-        page.clear_btn.set_sensitive(bool(slot is not None or page.draft_app))
-        if slot is not None and slot.title:
+        page.title_entry.set_sensitive(slot is not None and not drafting)
+        page.use_window_btn.set_sensitive(slot is not None or drafting)
+        page.clear_btn.set_sensitive(slot is not None or drafting)
+        page.clear_btn.set_label(_("Cancel application selection") if drafting else _("Clear assignment"))
+        if drafting:
+            page.editor_note.set_text(
+                _("Enter a window class for this application or copy it from an open window.")
+            )
+        elif slot is not None and slot.title:
             page.editor_note.set_text(
                 _("Only windows whose title contains this text may be reused.")
             )
         elif slot is not None:
             page.editor_note.set_text(
                 _("Without a title filter any matching window of this class may be reused.")
-            )
-        elif page.draft_app:
-            page.editor_note.set_text(
-                _("This application does not declare a window class; choose an open window to copy it.")
             )
         else:
             page.editor_note.set_text(_("Choose an application to assign this zone."))
@@ -932,14 +958,22 @@ class _WorkspaceStartDialog(Gtk.Dialog):
                     page.output, page.selected, app_id, startup_class.strip(), "",
                 ),
             )
+            self._after_change(page)
         else:
-            if slot is not None:
-                self._remove_slot(page, slot)
+            if page.draft_app != app_id:
+                page.class_entry.set_text("")
             page.draft_app = app_id
-        self._after_change(page)
+            self._update_editor(page)
+
+    def apply_manual_class(self, page):
+        if page.selected is None or page.draft_app is None:
+            return
+        wm_class = page.class_entry.get_text().strip()
+        if wm_class:
+            self._confirm_class(page, page.draft_app, wm_class)
 
     def title_changed(self, page):
-        if page.selected is None:
+        if page.selected is None or page.draft_app is not None:
             return
         slot = self._find_slot(page, page.selected)
         if slot is None:
@@ -961,7 +995,10 @@ class _WorkspaceStartDialog(Gtk.Dialog):
     def _remove_selected(self, page):
         if page.selected is None:
             return
-        page.draft_app = None
+        if page.draft_app is not None:
+            page.draft_app = None
+            self._update_editor(page)
+            return
         slot = self._find_slot(page, page.selected)
         if slot is not None:
             self._remove_slot(page, slot)
@@ -978,7 +1015,7 @@ class _WorkspaceStartDialog(Gtk.Dialog):
     def use_open_window(self, page):
         if page.selected is None:
             return
-        slot = self._find_slot(page, page.selected)
+        slot = None if page.draft_app is not None else self._find_slot(page, page.selected)
         app_id = slot.app if slot is not None else page.draft_app
         if not app_id:
             return
@@ -1003,17 +1040,17 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         if len(wm_class) > MAX_FIELD:
             page.set_notice(_("The window class is too long for the recipe."))
             return
-        title = slot.title if slot is not None else ""
-        if slot is not None:
-            replacement = workspace_start.Slot(
-                slot.output, slot.zone, app_id, wm_class, title,
-            )
-        else:
-            page.draft_app = None
-            replacement = workspace_start.Slot(
-                page.output, page.selected, app_id, wm_class, title,
-            )
-        self._replace_slot(page, replacement)
+        self._confirm_class(page, app_id, wm_class, slot)
+
+    def _confirm_class(self, page, app_id, wm_class, slot=None):
+        page.draft_app = None
+        self._replace_slot(
+            page,
+            workspace_start.Slot(
+                slot.output if slot is not None else page.output,
+                page.selected, app_id, wm_class, slot.title if slot is not None else "",
+            ),
+        )
         page.set_result("")
         self._after_change(page)
 
