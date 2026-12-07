@@ -19,6 +19,7 @@ Usage: zone-editor.py [--conf PATH] [--shot FILE.png]
 """
 
 import argparse
+import importlib.util
 import math
 import os
 import re
@@ -81,6 +82,36 @@ from zone_i18n import _  # noqa: E402  (the interface strings and their translat
 HERE = os.path.dirname(os.path.abspath(__file__))
 ZONEBIN = os.path.join(HERE, "zone-tiler.py")
 HOTKEYS = os.path.join(HERE, "setup-hotkeys.py")
+
+
+def _setup_hotkeys_module():
+    """`setup-hotkeys.py` as a module: its file name is not a Python identifier."""
+    spec = importlib.util.spec_from_file_location("zone_editor_setup_hotkeys", HOTKEYS)
+    if spec is None or spec.loader is None:
+        raise ImportError(HOTKEYS)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
+
+
+def shortcut_overview(items, native=None, module=None):
+    """The read-only facts of a shortcut plan: `(entries, duplicates, conflicts)`.
+
+    ``items`` is :func:`setup-hotkeys.planned` — the saved file, never the canvas
+    draft. ``entries`` are `(name, binding)` pairs, without the commands;
+    ``duplicates`` are GridSnap bindings used by more than one shortcut;
+    ``conflicts`` are muffin's native ``push-tile-*`` move collisions
+    (:func:`setup-hotkeys.conflicts_with_push_tile`). ``native`` substitutes
+    muffin's bindings in tests; ``conflicts`` is ``None`` when they could not be read.
+    """
+    module = module or _setup_hotkeys_module()
+    entries = [(name, binding) for name, binding, _command in items]
+    duplicates = module.duplicate_bindings(items)
+    try:
+        conflicts = module.conflicts_with_push_tile(items, native)
+    except OSError:
+        conflicts = None
+    return entries, duplicates, conflicts
 
 # The canvas paints from the theme of the window (`Editor.theme`) — the same tokens as the picker
 # and the tab strip; without `theme.conf` these are the colours the editor always had.
@@ -1165,6 +1196,7 @@ class Editor(Gtk.Window):
         item(_("Place the active window into the selected zone"), self.on_test)
         heading(_("Shortcuts"))
         item(_("Apply hotkeys in Cinnamon"), self.on_hotkeys)
+        item(_("Overview of saved shortcuts…"), self.show_shortcuts_overview)
         # The one irreversible row: its own gap and a warning icon, never under the pointer
         # that was aiming at the last harmless item.
         gap = Gtk.Separator()
@@ -1188,6 +1220,152 @@ class Editor(Gtk.Window):
     def _run_from_menu(self, callback):
         self.more_pop.popdown()
         callback()
+
+    def build_shortcuts_overview(self):
+        """The read-only overview of the **saved** shortcut plan: `(dialog, view)`.
+
+        The data comes from :func:`setup-hotkeys.planned` and the file, not from
+        the canvas draft; nothing is installed, saved or reset here. ``None``
+        instead of the pair when the saved plan cannot be read.
+        """
+        try:
+            module = _setup_hotkeys_module()
+            items = module.planned(self.conf_path)
+            entries, duplicates, conflicts = shortcut_overview(
+                items, module=module
+            )
+        except (ImportError, SystemExit, OSError, ValueError) as exc:
+            self.set_status(_("shortcut overview not read: {}").format(exc))
+            return None
+
+        dlg = Gtk.Dialog(
+            title=_("Shortcuts — saved configuration"),
+            transient_for=self,
+            modal=True,
+        )
+        dlg.add_button(_("Close"), Gtk.ResponseType.CLOSE)
+        dlg.set_default_response(Gtk.ResponseType.CLOSE)
+        dlg.set_default_size(560, 420)
+        view = Gtk.TextView()
+        view.set_editable(False)
+        view.set_can_focus(True)
+        view.set_cursor_visible(True)
+        view.set_monospace(True)
+        view.set_wrap_mode(Gtk.WrapMode.WORD)
+        view.set_left_margin(8)
+        view.set_right_margin(8)
+        view.set_top_margin(6)
+        view.set_bottom_margin(6)
+        view.get_accessible().set_name(_("Shortcuts — saved configuration"))
+        scroller = Gtk.ScrolledWindow()
+        scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroller.set_shadow_type(Gtk.ShadowType.IN)
+        scroller.set_border_width(6)
+        scroller.set_min_content_height(240)
+        scroller.set_vexpand(True)
+        scroller.add(view)
+        dlg.get_content_area().add(scroller)
+        self._fill_shortcuts_overview(
+            view.get_buffer(), entries, duplicates, conflicts
+        )
+
+        def on_key(_widget, event):
+            # Escape closes from the keyboard; the arrows/PageUp/PageDown/Home/End
+            # are the text view's own, so the overview is readable without a mouse.
+            if event.keyval == Gdk.KEY_Escape:
+                dlg.response(Gtk.ResponseType.CLOSE)
+                return True
+            return False
+
+        view.connect("key-press-event", on_key)
+        return dlg, view
+
+    def show_shortcuts_overview(self):
+        built = self.build_shortcuts_overview()
+        if built is None:
+            return
+        dlg, view = built
+        dlg.show_all()
+        view.grab_focus()
+        dlg.run()
+        dlg.destroy()
+
+    def _fill_shortcuts_overview(self, buffer, entries, duplicates, conflicts):
+        """The compact text of the overview: names and bindings only, never commands."""
+        buffer.create_tag(
+            "heading", weight=int(Pango.Weight.BOLD), pixels_above=10
+        )
+        buffer.create_tag("dim", style=int(Pango.Style.ITALIC))
+
+        def line(text, tag=None):
+            end = buffer.get_end_iter()
+            if tag:
+                buffer.insert_with_tags_by_name(end, text + "\n", tag)
+            else:
+                buffer.insert(end, text + "\n")
+
+        line(
+            _(
+                "Saved configuration: this overview describes what setup-hotkeys would register from the saved zones.conf. Unsaved changes on the canvas are not included."
+            )
+        )
+        line("")
+        line(
+            _("Actions and bindings from the saved file ({count})").format(
+                count=len(entries)
+            ),
+            "heading",
+        )
+        if entries:
+            shown = [(shortcut_text(binding) or binding, name) for name, binding in entries]
+            width = min(max((len(label) for label, _name in shown), default=10), 28)
+            for label, name in shown:
+                line(f"{label:<{width}}  {name}")
+        else:
+            line(
+                _("Nothing would be registered: the saved file has no key bindings."),
+                "dim",
+            )
+        line("")
+        line(
+            _("Duplicate GridSnap shortcuts ({count})").format(
+                count=len(duplicates)
+            ),
+            "heading",
+        )
+        if duplicates:
+            for binding, names in duplicates:
+                label = shortcut_text(binding) or binding
+                line(f"{label}  →  {', '.join(names)}")
+        else:
+            line(_("No duplicate GridSnap shortcuts."), "dim")
+        line("")
+        line(
+            _("Muffin native move conflicts ({count})").format(
+                count=len(conflicts or [])
+            ),
+            "heading",
+        )
+        if conflicts is None:
+            line(
+                _(
+                    "Muffin's native move bindings could not be read; conflicts were not checked."
+                ),
+                "dim",
+            )
+        elif conflicts:
+            for direction, binding in conflicts:
+                label = shortcut_text(binding) or binding
+                line(f"{label}  →  move {direction}")
+        else:
+            line(_("No conflicts with Muffin's native move shortcuts."), "dim")
+        line("")
+        line(
+            _(
+                "Only duplicate GridSnap shortcuts and Muffin's native move shortcuts (push-tile-left/right/up/down) are compared. This is not an exhaustive conflict report; the commands themselves are not shown."
+            ),
+            "dim",
+        )
 
     def open_target_menu(self):
         """The second-level "on another monitor" choice: monitor → the zones of its set."""

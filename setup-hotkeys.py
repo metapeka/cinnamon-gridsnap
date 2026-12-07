@@ -255,6 +255,25 @@ def conflicts_with_push_tile(items, native=None):
     return out
 
 
+def duplicate_bindings(items):
+    """`[(binding, [names])]` of the bindings the plan gives to more than one shortcut.
+
+    Read-only: `items` is the result of :func:`planned`. The comparison is exact,
+    by the binding string — the same way Cinnamon compares it. Only GridSnap's
+    own shortcuts are compared; this says nothing about other conflicts.
+    """
+    names_by_binding = {}
+    for name, binding, _command in items:
+        if not binding:
+            continue
+        names_by_binding.setdefault(binding, []).append(name)
+    return [
+        (binding, names)
+        for binding, names in names_by_binding.items()
+        if len(names) > 1
+    ]
+
+
 def warn_conflicts(items):
     """Warn on stderr about a collision with `push-tile-*`; changes nothing."""
     for direction, binding in conflicts_with_push_tile(items):
@@ -361,14 +380,17 @@ def main():
         return 0
 
     pairs = planned(args.conf)
-    kept = drop_owned(custom_ids())
 
     if args.list:
+        # Read-only: the plan comes from the saved file, and Cinnamon is not touched.
         for name, binding, _command in pairs:
             print(f"{binding:<24} -> {name}")
         warn_conflicts(pairs)
         return
 
+    # The mutation belongs to the apply path only: `--list` above must never reset
+    # a registered entry (it used to call `drop_owned` before showing the plan).
+    kept = drop_owned(custom_ids())
     ids = next_ids(kept, len(pairs))
     for cid, (name, binding, command) in zip(ids, pairs):
         path = f"{CB_SCHEMA}:{BASE}{cid}/"
