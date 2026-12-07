@@ -50,11 +50,16 @@ the candidate patch archive. The installed checkout still has the baseline.
 
 ### Still open
 
-- [ ] **P0 deployment:** a reversible run in the user's real Cinnamon session
-  with their own layout and apps; adopt only after that. The isolated trials
-  did not alter the host shortcuts or physically unplug a monitor.
-- [ ] **P3 live login:** one actual Cinnamon logout/login with the opt-in
-  recipe and real logind identity. Do not enable by default.
+- [x] **P0 live spot check:** the active Cinnamon/X11 desktop resolved the
+  same zones from a copy of the real layout. A disposable XTerm placed and
+  repeated without duplicate windows. The live config was unchanged.
+- [x] **P3 real logind check:** the one-shot entry point worked once with a
+  temporary recipe, then suppressed a duplicate. Debian's traversal-only
+  mode `0710` is accepted, with a private marker directory.
+- [ ] **Rollout:** actual Cinnamon logout/login through Startup Applications
+  and a trial with the owner's apps on both desktops. The spot check did not
+  change workspaces, register hotkeys, or physically unplug a monitor.
+  Installation remains separate.
 - [ ] **Later:** prototype one Wayland compositor after X11 is stable; consider
   official Debian archive submission after the configuration interface stabilizes.
   An existing `.deb` build is not an archive submission.

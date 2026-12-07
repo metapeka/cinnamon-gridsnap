@@ -4033,3 +4033,7 @@ msgstr "_Ресурс (необязательно):"
 #: zone_workspace_start_ui.py
 msgid "shortcut overview not read: {}"
 msgstr "не удалось открыть обзор сочетаний: {}"
+
+#: zone_workspace_start_ui.py
+msgid "setup-hotkeys: warning: Duplicate binding {binding} for the shortcuts: {names}"
+msgstr "setup-hotkeys: предупреждение: сочетание {binding} повторяется для действий: {names}"

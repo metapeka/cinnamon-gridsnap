@@ -3941,3 +3941,7 @@ msgstr "资源（可选）(_R)："
 #: zone_workspace_start_ui.py
 msgid "shortcut overview not read: {}"
 msgstr "无法读取快捷键概览：{}"
+
+#: zone_workspace_start_ui.py
+msgid "setup-hotkeys: warning: Duplicate binding {binding} for the shortcuts: {names}"
+msgstr "setup-hotkeys：警告，快捷键 {binding} 重复用于以下操作：{names}"
