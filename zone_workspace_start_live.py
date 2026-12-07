@@ -1,13 +1,15 @@
-"""Explicit workspace startup on Cinnamon/X11; no startup hook or daemon state."""
+"""Explicit workspace startup on Cinnamon/X11: manual run, retry and opt-in login."""
 import argparse
 from contextlib import contextmanager
 from dataclasses import asdict
 import fcntl
+import getpass
 import hashlib
 import json
 import os
 from pathlib import Path
 import re
+import stat
 import subprocess
 import sys
 import threading
@@ -37,6 +39,14 @@ NOT_CURRENT = _("Switch to this workspace before starting it.")
 EMPTY = _("No apps are assigned to this workspace.")
 FAILED = _("Workspace startup could not run.")
 
+# Login startup runs at most once per graphical session and config. The wait for
+# a usable X11 window manager is bounded: login autostart must never hang.
+LOGIN_TIMEOUT = 15.0
+LOGIN_INTERVAL = 0.2
+LOGIN_STARTED = "started"
+LOGIN_SKIPPED = "skipped"
+LOGIN_FAILED = "failed"
+
 
 def load_hotkey(conf):
     """Read the optional binding using the same config syntax as existing bindings."""
@@ -45,6 +55,35 @@ def load_hotkey(conf):
         return data.get("workspace-start", "key", fallback="").strip() if data else ""
     except (OSError, ValueError):
         return ""
+
+
+def _one_workspace(value):
+    """Exactly one one-based workspace number, or ``None``.
+
+    This deliberately accepts nothing else: extra values or a zero/negative
+    number are a disabled login startup, not an excuse to guess a workspace.
+    """
+    parts = str(value).split()
+    if len(parts) != 1 or not parts[0].isdecimal():
+        return None
+    number = int(parts[0])
+    return number if number >= 1 else None
+
+
+def load_login_workspace(conf):
+    """The workspace from ``[workspace-start] login-workspace``, or ``None``.
+
+    Login startup is off by default. An absent/blank key, a non-numeric value or
+    a list of workspaces leaves it off; a malformed config does not make login
+    fatal either.
+    """
+    try:
+        data = _read_conf(conf, missing_ok=True)
+        if not data:
+            return None
+        return _one_workspace(data.get("workspace-start", "login-workspace", fallback=""))
+    except (OSError, ValueError, SystemExit):
+        return None
 
 
 def _gio():
@@ -120,6 +159,207 @@ def _run_lock(conf):
         yield
     finally:
         os.close(fd)
+
+
+def private_runtime(path):
+    """Whether ``path`` is an absolute directory private to this user (mode 0700)."""
+    if not path or not os.path.isabs(os.fspath(path)):
+        return False
+    try:
+        info = os.stat(path)
+    except OSError:
+        return False
+    return (stat.S_ISDIR(info.st_mode)
+            and info.st_uid == os.geteuid()
+            and stat.S_IMODE(info.st_mode) & 0o077 == 0)
+
+
+def _is_cinnamon(env):
+    """Whether the session declares Cinnamon as one of its desktop names."""
+    desktop = str(env.get("XDG_CURRENT_DESKTOP") or "")
+    return any(
+        part.strip().casefold() in ("cinnamon", "x-cinnamon")
+        for part in desktop.split(":")
+    )
+
+
+def verify_login_session(env=None, *, run=None, user=None):
+    """``(session id, None)`` for a verified graphical login of this user, else a reason.
+
+    ``loginctl`` is the authority for the login identity: the XDG session id alone
+    is not trusted, because a stale Wayland/greeter value can leak into the
+    environment. The caller can pass a fake ``run`` in unit tests.
+    """
+    env = os.environ if env is None else env
+    session = str(env.get("XDG_SESSION_ID") or "").strip()
+    if not session:
+        return None, "no-login-session"
+    run = subprocess.run if run is None else run
+    user = getpass.getuser() if user is None else user
+    try:
+        result = run(
+            ["loginctl", "show-session", session,
+             "-p", "Type", "-p", "Class", "-p", "Active", "-p", "Name"],
+            capture_output=True, text=True, timeout=2, check=False,
+        )
+    except (OSError, subprocess.SubprocessError):
+        return None, "no-login-session"
+    if getattr(result, "returncode", 1) != 0:
+        return None, "no-login-session"
+    fields = {}
+    for line in (result.stdout or "").splitlines():
+        key, separator, value = line.partition("=")
+        if separator:
+            fields[key.strip()] = value.strip()
+    if (fields.get("Type") != "x11"
+            or fields.get("Class") != "user"
+            or fields.get("Active") != "yes"):
+        return None, "not-graphical-login"
+    if not user or fields.get("Name") != user:
+        return None, "not-login-user"
+    return session, None
+
+
+def wait_for_wm(ready, *, timeout=LOGIN_TIMEOUT, interval=LOGIN_INTERVAL,
+                clock=time.monotonic, sleep=time.sleep):
+    """Poll ``ready`` until the bounded deadline; never switch or inspect desktops."""
+    clock = clock or time.monotonic
+    sleep = sleep or time.sleep
+    delay = max(0.01, float(interval))
+    deadline = clock() + max(0.0, float(timeout))
+    polls = max(1, int(max(0.0, float(timeout)) / delay) + 1)
+    for _attempt in range(polls):
+        try:
+            if ready():
+                return True
+        except Exception:
+            pass
+        remaining = deadline - clock()
+        if remaining <= 0:
+            return False
+        sleep(min(delay, remaining))
+    return False
+
+
+def claim_login(conf, session, env=None):
+    """Atomically claim this graphical session and config; ``False`` means already claimed.
+
+    The marker is keyed by the verified login session and the resolved config path
+    and is never removed: a second invocation in the same session must not launch,
+    including after the first launch failed. ``O_EXCL`` makes the claim a single
+    winner even when two invocations race.
+    """
+    env = os.environ if env is None else env
+    runtime = env.get("XDG_RUNTIME_DIR")
+    if not private_runtime(runtime):
+        raise OSError("XDG_RUNTIME_DIR is not private")
+    directory = Path(runtime) / "gridsnap"
+    directory.mkdir(mode=0o700, parents=True, exist_ok=True)
+    identity = f"{session}:{Path(conf).resolve()}"
+    key = hashlib.sha256(identity.encode()).hexdigest()[:20]
+    marker = directory / f"login-{key}.marker"
+    try:
+        fd = os.open(
+            marker,
+            os.O_CLOEXEC | os.O_EXCL | os.O_NOFOLLOW | os.O_CREAT | os.O_WRONLY,
+            0o600,
+        )
+    except FileExistsError:
+        return False
+    try:
+        os.write(fd, json.dumps({
+            "config": str(Path(conf).resolve()),
+            "session": session,
+        }).encode() + b"\n")
+    finally:
+        os.close(fd)
+    return True
+
+
+def login(conf, *, execute, env=None, clock=time.monotonic, sleep=time.sleep,
+          timeout=LOGIN_TIMEOUT, interval=LOGIN_INTERVAL, wm_ready=None,
+          current=None, verify=None, claim=None):
+    """Run the configured login workspace once; return a JSON-ready status mapping.
+
+    The mapping is ``{"state", "reason", "workspace", "statuses", "error"}`` with
+    ``state`` one of ``started``/``skipped``/``failed``. A skipped run carries an
+    explicit machine-readable ``reason`` and never reaches ``execute``. There is
+    no UI, no workspace switching, no retry and no command text in the result.
+    """
+    env = os.environ if env is None else env
+    result = {
+        "state": LOGIN_SKIPPED,
+        "reason": "disabled",
+        "workspace": None,
+        "statuses": [],
+        "error": None,
+    }
+    workspace = load_login_workspace(conf)
+    if workspace is None:
+        return result
+    result["workspace"] = workspace
+    if not {"cinnamon", "x-cinnamon"}.intersection(
+            str(env.get("XDG_CURRENT_DESKTOP") or "").casefold().split(":")):
+        result["reason"] = "not-cinnamon"
+        return result
+    if str(env.get("XDG_SESSION_TYPE") or "").strip().casefold() != "x11":
+        result["reason"] = "not-x11"
+        return result
+    if not str(env.get("DISPLAY") or "").strip():
+        result["reason"] = "no-display"
+        return result
+    if not private_runtime(env.get("XDG_RUNTIME_DIR")):
+        result["reason"] = "no-private-runtime"
+        return result
+    verify = verify_login_session if verify is None else verify
+    try:
+        session, reason = verify(env)
+    except Exception:
+        session, reason = None, "no-login-session"
+    if session is None:
+        result["reason"] = reason or "no-login-session"
+        return result
+    ready = (lambda: wb.read_session_id() is not None) if wm_ready is None else wm_ready
+    if not wait_for_wm(ready, timeout=timeout, interval=interval, clock=clock, sleep=sleep):
+        result["reason"] = "wm-timeout"
+        return result
+    active = wb.current_workspace if current is None else current
+    try:
+        number = active()
+    except Exception:
+        number = None
+    if number is None or number + 1 != workspace:
+        result["reason"] = "workspace-not-current"
+        return result
+    claim = claim_login if claim is None else claim
+    try:
+        claimed = claim(conf, session, env)
+    except OSError:
+        result["reason"] = "claim-failed"
+        return result
+    if not claimed:
+        result["reason"] = "duplicate"
+        return result
+    try:
+        _slots, statuses = execute(workspace)
+    except Exception as exc:
+        result["state"] = LOGIN_FAILED
+        result["reason"] = "execution-failed"
+        result["error"] = str(exc) or FAILED
+        return result
+    result["state"] = LOGIN_STARTED
+    result["reason"] = "executed"
+    result["statuses"] = list(statuses)
+    return result
+
+
+def login_text(result):
+    """A concise one-line (or per-zone) login status; never opens a dialog."""
+    if result["state"] == LOGIN_FAILED:
+        return result["error"] or FAILED
+    if result["state"] == LOGIN_STARTED:
+        return "\n".join(STATUS.get(code, code) for code in result["statuses"]) or EMPTY
+    return _("Login workspace startup skipped: {reason}").format(reason=result["reason"])
 
 
 class Backend:
@@ -270,16 +510,46 @@ class Backend:
         threading.Thread(target=run_child, daemon=True).start()
 
 
+def _run_login(args):
+    """The explicit login entry point: checks, bounded wait, one claim, one execute."""
+    def execute(workspace):
+        import gi
+        gi.require_version("Gtk", "3.0")
+        gi.require_version("Gdk", "3.0")
+        from gi.repository import Gdk, Gtk
+        Gdk.set_allowed_backends("x11")
+        if not Gtk.init_check()[0]:
+            raise RuntimeError(FAILED)
+        return Backend(args.conf).execute(workspace - 1)
+
+    result = login(args.conf, execute=execute)
+    if args.json:
+        print(json.dumps(result, sort_keys=True))
+    else:
+        print(login_text(result))
+    return int(result["state"] == LOGIN_FAILED)
+
+
 def main(argv=None):
     parser = argparse.ArgumentParser(description=_("Start the saved workspace recipe"))
     parser.add_argument("--conf", default=zt.default_conf())
     parser.add_argument("--workspace", type=int, help=argparse.SUPPRESS)
     parser.add_argument("--restore", action="store_true")
     parser.add_argument("--retry-slot", help=argparse.SUPPRESS)
+    parser.add_argument("--login", action="store_true",
+                        help=_("Start the configured login workspace"))
     modes = parser.add_mutually_exclusive_group()
     modes.add_argument("--json", action="store_true", help=argparse.SUPPRESS)
     modes.add_argument("--show-report", action="store_true")
     args = parser.parse_args(argv)
+    if args.login:
+        if (args.workspace is not None or args.restore
+                or args.retry_slot is not None or args.show_report):
+            parser.error(
+                "--login cannot be combined with --workspace, --restore, "
+                "--retry-slot or --show-report"
+            )
+        return _run_login(args)
     if args.retry_slot is not None and (not args.json or args.restore or args.workspace is None):
         parser.error("--retry-slot requires --json and --workspace, without --restore")
 
