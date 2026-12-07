@@ -1463,6 +1463,18 @@ msgid "Gallery"
 msgstr ""
 
 #: zone-editor.py
+msgid "Desktop"
+msgstr ""
+
+#: zone-editor.py
+msgid "Show the saved desktop grid"
+msgstr ""
+
+#: zone-editor.py
+msgid "Edit the draft on the desktop"
+msgstr ""
+
+#: zone-editor.py
 msgid "More: theme, placement, shortcuts, clear"
 msgstr ""
 
@@ -1492,10 +1504,6 @@ msgstr ""
 
 #: zone-editor.py
 msgid "Place the active window into the selected zone"
-msgstr ""
-
-#: zone-editor.py
-msgid "Show the zones on the desktop"
 msgstr ""
 
 #: zone-editor.py
@@ -1846,6 +1854,26 @@ msgstr ""
 #: zone-editor.py
 #, python-brace-format
 msgid "check \"{zone}\": {out}"
+msgstr ""
+
+#: zone-editor.py
+msgid "Connect this monitor to edit on the desktop"
+msgstr ""
+
+#: zone-editor.py
+msgid "This monitor has no usable work area"
+msgstr ""
+
+#: zone-editor.py
+msgid "Editing the desktop layout"
+msgstr ""
+
+#: zone-editor.py
+msgid "Editing draft: {}"
+msgstr ""
+
+#: zone-editor.py
+msgid "Done"
 msgstr ""
 
 #: zone-editor.py

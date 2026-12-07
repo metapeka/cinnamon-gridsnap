@@ -27,6 +27,11 @@ import sys
 
 import gi
 
+try:
+    import cairo
+except ImportError:  # The editor still opens without the optional alpha backend.
+    cairo = None
+
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 gi.require_version("Pango", "1.0")
@@ -37,6 +42,7 @@ from gi.repository import Gdk, Gtk, Pango, PangoCairo  # noqa: E402  # type: ign
 import zone_geom as geom  # noqa: E402
 import zone_menu  # noqa: E402  (the thumbnails and the counts of the layout menus)
 import zone_theme  # noqa: E402  (one palette for every surface: theme.conf next to zones.conf)
+import zone_units as zu  # noqa: E402
 from zone_config import (  # noqa: E402
     GalleryError,
     MONITORS_SECTION,
@@ -339,10 +345,13 @@ def small_attrs(points=9, bold=False):
 class Canvas(Gtk.DrawingArea):
     MARGIN = 26
 
-    def __init__(self, editor):
+    def __init__(self, editor, *, desktop=False, translucent=False):
         super().__init__()
         self.editor = editor
-        self.set_size_request(680, 460)
+        self.desktop = desktop
+        self.translucent = translucent
+        if not desktop:
+            self.set_size_request(680, 460)
         self.set_can_focus(True)
         self.add_events(
             Gdk.EventMask.BUTTON_PRESS_MASK
@@ -361,6 +370,8 @@ class Canvas(Gtk.DrawingArea):
 
     def screen_rect(self):
         a = self.get_allocation()
+        if self.desktop:
+            return (0, 0, max(1, a.width), max(1, a.height))
         return geom.screen_rect(a.width, a.height, self.editor.workarea(), self.MARGIN)
 
     def to_px(self, z):
@@ -376,17 +387,22 @@ class Canvas(Gtk.DrawingArea):
 
     def on_draw(self, widget, cr):
         theme = self.editor.theme
-        cr.set_source_rgb(*theme.rgb("bg"))
+        cr.save()
+        if self.translucent:
+            cr.set_operator(cairo.OPERATOR_SOURCE)
+        cr.set_source_rgba(*theme.rgb("bg"), 0.38 if self.translucent else 1)
         cr.paint()
+        cr.restore()
 
         sx, sy, sw, sh = self.screen_rect()
-        # "screen": one material step above the window, outlined instead of filled in a hue
-        rounded_path(cr, sx - 6, sy - 6, sw + 12, sh + 12, theme.radius)
-        cr.set_source_rgb(*theme.rgb("bg_panel"))
-        cr.fill_preserve()
-        cr.set_line_width(1)
-        cr.set_source_rgba(*theme.rgb("border"), 0.9)
-        cr.stroke()
+        if not self.desktop:
+            # The preview has its own frame; on the desktop the monitor is the frame.
+            rounded_path(cr, sx - 6, sy - 6, sw + 12, sh + 12, theme.radius)
+            cr.set_source_rgb(*theme.rgb("bg_panel"))
+            cr.fill_preserve()
+            cr.set_line_width(1)
+            cr.set_source_rgba(*theme.rgb("border"), 0.9)
+            cr.stroke()
 
         # guide lines
         cr.set_line_width(1)
@@ -432,6 +448,8 @@ class Canvas(Gtk.DrawingArea):
         cr.stroke()
 
         self.draw_drag_feedback(cr, sx, sy, sw, sh)
+        if self.desktop:
+            return False
 
         # legend: one short line; the monitor and its size live in the header chip
         cr.set_source_rgba(*theme.rgb("fg_muted"), 1)
@@ -579,8 +597,21 @@ class Canvas(Gtk.DrawingArea):
         _x, _y, width, height = self.editor.workarea()
         self.drag_feedback = (guides, (fx, fy), (round(width * z.w), round(height * z.h)))
         self.editor.update_geom_label()
-        self.queue_draw()
+        self.editor.repaint_canvases()
         return True
+
+    def cancel_drag(self):
+        """Discard an unfinished gesture when the desktop editing window closes."""
+        if self.drag is None:
+            return
+        idx, _mode, _edges, start, _start_f = self.drag
+        self.drag = None
+        self.drag_feedback = None
+        if idx < len(self.editor.zones):
+            zone = self.editor.zones[idx]
+            zone.x, zone.y, zone.w, zone.h = start.x, start.y, start.w, start.h
+            self.editor.update_geom_label()
+        self.editor.repaint_canvases()
 
     def end_drag(self):
         if self.drag is None:
@@ -595,7 +626,7 @@ class Canvas(Gtk.DrawingArea):
             if self.editor.drag_history.record(self.editor.zones, z, before, after):
                 self.editor.refresh_panel()
                 self.editor.set_dirty(True)
-        self.queue_draw()
+        self.editor.repaint_canvases()
         return True
 
     def set_cursor(self, mode, edges):
@@ -640,7 +671,7 @@ class Canvas(Gtk.DrawingArea):
             z.x, z.y, z.w, z.h = geom.nudge((z.x, z.y, z.w, z.h), dx, dy, resize=resize)
             ed.refresh_panel()
             ed.set_dirty(True)
-            self.queue_draw()
+            ed.repaint_canvases()
             return True
         return False
 
@@ -655,7 +686,8 @@ class Canvas(Gtk.DrawingArea):
             d = 0.01 if ev.direction == Gdk.ScrollDirection.UP else -0.01
         z.x, z.y, z.w, z.h = geom.scroll_resize((z.x, z.y, z.w, z.h), d)
         self.editor.set_dirty(True)
-        self.queue_draw()
+        self.editor.update_geom_label()
+        self.editor.repaint_canvases()
         return True
 
 
@@ -708,9 +740,13 @@ class Editor(Gtk.Window):
         self.message = ""
         self._loading = False
         self._capturing = False
+        self.desktop_window = None
+        self.desktop_canvas = None
+        self._desktop_screen_handler = None
         self.set_default_size(1120, 700)
         self.set_border_width(10)
         self.connect("key-press-event", self.on_key)
+        self.connect("destroy", self.close_desktop_edit)
         # Back in the window — the workspace may have been switched: update the workspace note
         # here, not in every update_status (that is an xprop call).
         self.connect("focus-in-event", self.on_focus)
@@ -720,7 +756,7 @@ class Editor(Gtk.Window):
             self.show_monitor(self.combo_entries[0][0])
         else:
             self.refresh_panel()
-        self.canvas.queue_draw()
+        self.repaint_canvases()
 
     # ---- layout
 
@@ -736,16 +772,26 @@ class Editor(Gtk.Window):
         frame = Gtk.Frame()
         frame.set_shadow_type(Gtk.ShadowType.NONE)
         self.canvas = Canvas(self)
-        self.canvas.connect("button-press-event", self.canvas.on_button_press)
-        self.canvas.connect("button-release-event", self.canvas.on_button_release)
-        self.canvas.connect("motion-notify-event", self.canvas.on_motion)
-        self.canvas.connect("key-press-event", self.canvas.on_key_press)
-        self.canvas.connect("scroll-event", self.canvas.on_scroll)
+        self._wire_canvas(self.canvas)
         frame.add(self.canvas)
         body.pack_start(frame, True, True, 0)
 
         body.pack_start(self.build_sidebar(), False, False, 0)
         root.pack_start(self.build_status_bar(), False, False, 0)
+
+    @staticmethod
+    def _wire_canvas(canvas):
+        canvas.connect("button-press-event", canvas.on_button_press)
+        canvas.connect("button-release-event", canvas.on_button_release)
+        canvas.connect("motion-notify-event", canvas.on_motion)
+        canvas.connect("key-press-event", canvas.on_key_press)
+        canvas.connect("scroll-event", canvas.on_scroll)
+
+    def repaint_canvases(self):
+        """Redraw both views of the draft, if the second one is open."""
+        self.canvas.queue_draw()
+        if self.desktop_canvas is not None:
+            self.desktop_canvas.queue_draw()
 
     # ---- layout widgets: the thumbnails and the rows of the Templates/Profiles menus
 
@@ -928,7 +974,7 @@ class Editor(Gtk.Window):
         if before != geom.zone_set_signature(self.zones):
             self.set_dirty(True)
         self.profile_source = None
-        self.canvas.queue_draw()
+        self.repaint_canvases()
         self.set_status(_("monitor's own set: {} zones").format(len(self.zones)))
 
     def _set_extra(self, section, lines):
@@ -961,6 +1007,7 @@ class Editor(Gtk.Window):
         bar.pack_start(self.mon_combo, False, False, 0)
         bar.pack_start(self.build_layouts_menu(), False, False, 0)
         bar.pack_start(Gtk.Box(), True, True, 0)
+        bar.pack_start(self.build_desktop_menu(), False, False, 0)
 
         self.save_btn = Gtk.Button(label=_("Save"))
         self.save_btn.set_tooltip_text(_("Save to zones.conf (Ctrl+S)"))
@@ -1035,6 +1082,26 @@ class Editor(Gtk.Window):
         self.layouts_book.show_all()
         return self.layouts_btn
 
+    def build_desktop_menu(self):
+        """Keep passive viewing and editing distinct."""
+        self.desktop_btn = Gtk.MenuButton()
+        self.desktop_btn.set_label(_("Desktop"))
+        self.desktop_btn.get_style_context().add_class("layouts-toggle")
+        self.desktop_pop = Gtk.Popover()
+        self.desktop_btn.set_popover(self.desktop_pop)
+        box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
+        box.set_border_width(6)
+        for label, callback in (
+            (_("Show the saved desktop grid"), self.on_show_grid),
+            (_("Edit the draft on the desktop"), self.on_edit_desktop),
+        ):
+            box.pack_start(self._menu_item(
+                label, lambda action=callback: self._from_popover(self.desktop_pop, action),
+            ), False, False, 0)
+        self.desktop_pop.add(box)
+        box.show_all()
+        return self.desktop_btn
+
     def build_more_menu(self):
         """Everything off the common path, grouped by what it does, the destructive item apart."""
         self.more_btn = Gtk.MenuButton()
@@ -1074,7 +1141,6 @@ class Editor(Gtk.Window):
         heading(_("Placement"))
         item(_("Place the window on another monitor…"), self.open_target_menu)
         item(_("Place the active window into the selected zone"), self.on_test)
-        item(_("Show the zones on the desktop"), self.on_show_grid)
         heading(_("Shortcuts"))
         item(_("Apply hotkeys in Cinnamon"), self.on_hotkeys)
         # The one irreversible row: its own gap and a warning icon, never under the pointer
@@ -1243,7 +1309,7 @@ class Editor(Gtk.Window):
         css = self.theme.gtk_css().encode("utf-8")
         for provider in self._providers:
             provider.load_from_data(css)
-        self.canvas.queue_draw()
+        self.repaint_canvases()
 
     def follow_controls_theme(self):
         """A generated controls theme follows the palette; a hand-written one is never touched.
@@ -1361,6 +1427,8 @@ class Editor(Gtk.Window):
 
     def show_monitor(self, name):
         """Show the set of the monitor: the section from the file or a copy of the shared `[zones]`."""
+        if name != self.current_monitor:
+            self.close_desktop_edit()
         if getattr(self.canvas, "drag", None) is not None:
             self.canvas.end_drag()
         index = next(
@@ -1383,7 +1451,7 @@ class Editor(Gtk.Window):
         self._loading = False
         self.refresh_panel()
         self.refresh_workspace_hint()
-        self.canvas.queue_draw()
+        self.repaint_canvases()
 
     def set_zones(self, zones):
         """Replace the contents in place and forget gestures from that version."""
@@ -1392,7 +1460,9 @@ class Editor(Gtk.Window):
 
     def undo_drag(self):
         """Undo one finished move or resize in the current draft, without saving."""
-        if self.canvas.drag is not None:
+        if self.canvas.drag is not None or (
+            self.desktop_canvas is not None and self.desktop_canvas.drag is not None
+        ):
             return False
         change = self.drag_history.undo(self.zones)
         if change is None:
@@ -1403,7 +1473,7 @@ class Editor(Gtk.Window):
         self.refresh_panel()
         self.set_dirty(True)
         self.set_status(_("Undid the last zone drag"))
-        self.canvas.queue_draw()
+        self.repaint_canvases()
         return True
 
     def select_monitor_index(self, index):
@@ -1441,7 +1511,7 @@ class Editor(Gtk.Window):
                 self.listbox.select_row(row)
         self._loading = False
         self.refresh_panel()
-        self.canvas.queue_draw()
+        self.repaint_canvases()
 
     def refresh_panel(self):
         self._loading = True
@@ -1527,7 +1597,7 @@ class Editor(Gtk.Window):
             return
         self.selected = row.get_index()
         self.refresh_panel()
-        self.canvas.queue_draw()
+        self.repaint_canvases()
 
     def on_name_changed(self, entry):
         if self._loading or self.selected is None:
@@ -1539,7 +1609,7 @@ class Editor(Gtk.Window):
         z.name = new
         self.set_dirty(True)
         self.refresh_panel()
-        self.canvas.queue_draw()
+        self.repaint_canvases()
 
     def _shortcut_drafts(self):
         """Every draft, including the shared default set when no monitor shows it."""
@@ -1596,7 +1666,7 @@ class Editor(Gtk.Window):
             other.binding = value
         self.set_dirty(True)
         self.refresh_panel()
-        self.canvas.queue_draw()
+        self.repaint_canvases()
         return True
 
     def on_record_shortcut(self, *_unused):
@@ -1745,7 +1815,7 @@ class Editor(Gtk.Window):
         self.zones.append(z)
         self.select(len(self.zones) - 1)
         self.set_dirty(True)
-        self.canvas.queue_draw()
+        self.repaint_canvases()
 
     def on_add(self):
         self.add_zone_at(0.5, 0.5)
@@ -1760,7 +1830,7 @@ class Editor(Gtk.Window):
         self.selected = min(self.selected, len(self.zones) - 1) if self.zones else None
         self.select(self.selected)
         self.set_dirty(True)
-        self.canvas.queue_draw()
+        self.repaint_canvases()
 
     def on_duplicate(self):
         if self.selected is None:
@@ -1773,21 +1843,21 @@ class Editor(Gtk.Window):
         self.zones.append(z)
         self.select(len(self.zones) - 1)
         self.set_dirty(True)
-        self.canvas.queue_draw()
+        self.repaint_canvases()
 
     def on_clear(self):
         self.set_zones([])
         self.selected = None
         self.select(None)
         self.set_dirty(True)
-        self.canvas.queue_draw()
+        self.repaint_canvases()
 
     def apply_template(self, zones, name):
         self.set_zones([z.copy() for z in zones])
         self.selected = 0 if self.zones else None
         self.select(self.selected)
         self.set_dirty(True)
-        self.canvas.queue_draw()
+        self.repaint_canvases()
         self.set_status(
             _("template \"{}\": {} zones (don't forget to save)").format(name, len(self.zones))
         )
@@ -2051,7 +2121,7 @@ class Editor(Gtk.Window):
         # A draft of this profile, not somebody's own layout: the Profiles menu marks it
         # until the first edit (set_dirty above cleared the mark, so set it afterwards).
         self.profile_source = name
-        self.canvas.queue_draw()
+        self.repaint_canvases()
         self.set_status(
             _("profile \"{}\": {} zones (don't forget to save)").format(name, len(self.zones))
         )
@@ -2386,6 +2456,102 @@ class Editor(Gtk.Window):
         if not self.on_save():
             return
         self._apply(self.zones[self.selected].name)
+
+    def on_edit_desktop(self, *_unused):
+        """Open the current draft in a second canvas on this monitor's work area."""
+        if self.desktop_window is not None:
+            self.desktop_window.present()
+            return
+        outputs = zt.monitor_outputs()
+        index = next((i for i, (name, _) in enumerate(outputs)
+                      if name == self.current_monitor), None)
+        if index is None:
+            self.set_status(_("Connect this monitor to edit on the desktop"))
+            return
+        _name, physical = outputs[index]
+        # The prefix exposed by GDK uses logical pixels, the editor model does not.
+        x, y, width, height = zu.logical_rect(physical, zu.scale_at(zt.monitor_scales(), index))
+        if min(width, height) <= 0:
+            self.set_status(_("This monitor has no usable work area"))
+            return
+        self.combo_entries[self.monitor_index] = (self.current_monitor, physical)
+        if self.canvas.drag is not None:
+            self.canvas.end_drag()
+
+        window = Gtk.Window(title=_("Editing the desktop layout"))
+        window.set_transient_for(self)
+        window.set_destroy_with_parent(True)
+        window.set_modal(True)
+        window.set_decorated(False)
+        window.set_skip_taskbar_hint(True)
+        window.set_keep_above(True)
+        window.get_style_context().add_class("desktop-edit")
+        screen = window.get_screen()
+        visual = (
+            screen.get_rgba_visual()
+            if cairo is not None and screen is not None and screen.is_composited()
+            else None
+        )
+        if visual is not None:
+            window.set_visual(visual)
+            window.set_app_paintable(True)
+            window.get_style_context().add_class("desktop-edit-translucent")
+        window.set_default_size(width, height)
+        window.move(x, y)
+
+        overlay = Gtk.Overlay()
+        canvas = Canvas(self, desktop=True, translucent=visual is not None)
+        self._wire_canvas(canvas)
+        overlay.add(canvas)
+        header = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=10)
+        header.get_style_context().add_class("editor-header")
+        header.set_halign(Gtk.Align.CENTER)
+        header.set_valign(Gtk.Align.START)
+        label = Gtk.Label(label=_("Editing draft: {}").format(self.current_monitor), xalign=0)
+        label.set_max_width_chars(30)
+        label.set_ellipsize(Pango.EllipsizeMode.END)
+        header.pack_start(label, False, False, 0)
+        exit_button = Gtk.Button(label=_("Done"))
+        exit_button.connect("clicked", self.close_desktop_edit)
+        header.pack_start(exit_button, False, False, 0)
+        overlay.add_overlay(header)
+        window.add(overlay)
+        window.connect("key-press-event", self.on_desktop_key)
+        window.connect("destroy", self.on_desktop_destroy)
+        self.desktop_window = window
+        self.desktop_canvas = canvas
+        if screen is not None:
+            self._desktop_screen_handler = (
+                screen, screen.connect("monitors-changed", self.close_desktop_edit),
+            )
+        window.show_all()
+        window.present()
+        canvas.grab_focus()
+        self.repaint_canvases()
+
+    def on_desktop_key(self, _window, event):
+        if event.keyval == Gdk.KEY_Escape:
+            self.close_desktop_edit()
+            return True
+        if event.keyval == Gdk.KEY_z and _canonical_mods(event.state) == Gdk.ModifierType.CONTROL_MASK:
+            return self.undo_drag()
+        return False
+
+    def close_desktop_edit(self, *_unused):
+        """Exit the second view, keeping finished gestures in the draft."""
+        if self.desktop_window is not None:
+            self.desktop_canvas.cancel_drag()
+            self.desktop_window.destroy()
+
+    def on_desktop_destroy(self, _window):
+        if self.desktop_canvas is not None:
+            self.desktop_canvas.cancel_drag()
+        self.desktop_canvas = None
+        self.desktop_window = None
+        if self._desktop_screen_handler is not None:
+            screen, handler = self._desktop_screen_handler
+            self._desktop_screen_handler = None
+            screen.disconnect(handler)
 
     def on_show_grid(self):
         """Show (or hide) the zone grid over the live desktop: the picker owns that window.

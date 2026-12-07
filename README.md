@@ -768,8 +768,12 @@ python3 zone-picker.py --grid --shot grid.png   # a transparent snapshot
 key = <Super>g   ; the same key hides the grid again; an empty value turns the shortcut off
 ```
 
-The editor has the same action: **… → Placement → Show the zones on the desktop**. The grid shows
+The editor has the same action: **Desktop → Show the saved desktop grid**. The grid shows
 the saved layout, so save the canvas first (the row says so when there are unsaved edits).
+
+**Desktop → Edit the draft on the desktop** is separate. It opens a temporary editor on the
+selected monitor, sharing the main editor's draft without writing to disk. **Done** or Escape exits
+the mode. **Ctrl+Z** restores one completed drag in the current draft.
 
 gTile from §2 also takes `Super+G` — if you run both, change the key in `[overlay]`.
 

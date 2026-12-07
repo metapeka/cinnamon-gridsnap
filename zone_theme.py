@@ -366,6 +366,10 @@ class Theme:
                 "background-color: %s; box-shadow: inset 0 -2px %s;"
                 % (css_rgba(colors["accent"], 0.10), colors["accent"]),
             ),
+            (
+                "window.desktop-edit-translucent, window.desktop-edit-translucent.background",
+                "background-color: transparent; background-image: none;",
+            ),
             ("list row", "padding: 6px 8px; border-radius: 6px;"),
             ("list row:hover", f"background-color: {colors['bg_hover']};"),
             (

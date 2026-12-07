@@ -1750,10 +1750,6 @@ msgid "Place the active window into the selected zone"
 msgstr "Вложить активное окно в выделенную зону"
 
 #: zone-editor.py
-msgid "Show the zones on the desktop"
-msgstr "Показать зоны на рабочем столе"
-
-#: zone-editor.py
 msgid "Workspace profiles…"
 msgstr "Профили столов…"
 
@@ -3498,3 +3494,35 @@ msgstr "{} × {} пикс."
 #: zone-editor.py
 msgid "Undid the last zone drag"
 msgstr "Последнее перетаскивание отменено"
+
+#: zone-editor.py
+msgid "Connect this monitor to edit on the desktop"
+msgstr "Чтобы редактировать на рабочем столе, подключите этот монитор"
+
+#: zone-editor.py
+msgid "Desktop"
+msgstr "Рабочий стол"
+
+#: zone-editor.py
+msgid "Done"
+msgstr "Готово"
+
+#: zone-editor.py
+msgid "Edit the draft on the desktop"
+msgstr "Редактировать черновик на рабочем столе"
+
+#: zone-editor.py
+msgid "Editing draft: {}"
+msgstr "Черновик: {}"
+
+#: zone-editor.py
+msgid "Editing the desktop layout"
+msgstr "Редактирование раскладки рабочего стола"
+
+#: zone-editor.py
+msgid "Show the saved desktop grid"
+msgstr "Показать сохранённую сетку"
+
+#: zone-editor.py
+msgid "This monitor has no usable work area"
+msgstr "У этого монитора нет доступной рабочей области"

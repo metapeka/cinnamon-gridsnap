@@ -27,20 +27,24 @@ hotkey registration.
   the active workspace has a profile, which one. A monitor that is not connected is listed as
   "not on screen" and is never deleted.
 - The header keeps the common path: the monitor chip, the **Layouts** `Gtk.MenuButton`,
-  **Save** (accented only while the layout is dirty) and a **…** menu. **Layouts** opens a
+  **Desktop**, **Save** (accented only while the layout is dirty) and a **…** menu. **Layouts** opens a
   `Gtk.Popover` whose notebook has the tabs **Templates**, **Profiles**, **Gallery**, in that
   order. Save is also `Ctrl+S`; the monitor chip is unchanged.
 - The **…** menu holds what is left, grouped by what it does: **Theme** (**From the wallpaper…**,
   **Window controls…**, **Reload theme.conf**); **Placement** (**Place the window on another
   monitor…** — monitor → zone, through `apply --monitor <output>`, after saving unsaved edits —
-  **Place the active window into the selected zone**, and **Show the zones on the desktop**, which
-  runs the picker's `--toggle` with this config: the grid the editor draws on its canvas, over the
-  live desktop, until the same row or `<Super>g` hides it again); **Shortcuts** (**Apply hotkeys in Cinnamon**).
+  **Place the active window into the selected zone**); **Shortcuts** (**Apply hotkeys in Cinnamon**).
   The **Workspace profiles…** and **Monitor profiles…** bindings are not duplicated here; they
   live in the **Profiles** tab. **Clear all…** stands behind its own gap, in the danger colour with
   a warning icon, and asks for confirmation first; it is never the row under a pointer that was
-  aiming at a harmless item. The desktop grid reads the saved config, so the row says so when the
-  canvas has unsaved edits.
+  aiming at a harmless item.
+- **Desktop → Show the saved desktop grid** runs the picker's passive `--toggle` as before.
+  It reads the saved config and does not edit or save the draft. **Edit the draft on the desktop**
+  opens a second canvas on the selected connected monitor, using the same zone objects as the
+  editor. Dragged zones, selection and undo stay in sync. **Done** or Escape closes this view;
+  an unfinished gesture is discarded, while completed ones stay in the draft. A monitor change
+  closes the editor overlay. The active edit window is translucent with a compositor, and uses
+  an opaque fallback without one. This window is not the passive click-through grid.
 - **Templates** is the first tab, a three-column grid of tiles: each tile draws the template's zone
   rectangles (`zone_menu.thumb_rects`) above its name, and "blank slate" is a dashed frame. The
   picture is built from the same `templates()` list that applies the layout, so it cannot drift

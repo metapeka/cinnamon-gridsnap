@@ -1700,10 +1700,6 @@ msgid "Place the active window into the selected zone"
 msgstr "把活动窗口放进选中的区域"
 
 #: zone-editor.py
-msgid "Show the zones on the desktop"
-msgstr "在桌面上显示区域"
-
-#: zone-editor.py
 msgid "Workspace profiles…"
 msgstr "桌面方案…"
 
@@ -3406,3 +3402,35 @@ msgstr "{} × {} 像素"
 #: zone-editor.py
 msgid "Undid the last zone drag"
 msgstr "已撤销上次拖动区域"
+
+#: zone-editor.py
+msgid "Connect this monitor to edit on the desktop"
+msgstr "请连接此显示器后再在桌面上编辑"
+
+#: zone-editor.py
+msgid "Desktop"
+msgstr "桌面"
+
+#: zone-editor.py
+msgid "Done"
+msgstr "完成"
+
+#: zone-editor.py
+msgid "Edit the draft on the desktop"
+msgstr "在桌面上编辑草稿"
+
+#: zone-editor.py
+msgid "Editing draft: {}"
+msgstr "正在编辑草稿：{}"
+
+#: zone-editor.py
+msgid "Editing the desktop layout"
+msgstr "正在编辑桌面布局"
+
+#: zone-editor.py
+msgid "Show the saved desktop grid"
+msgstr "显示已保存的桌面网格"
+
+#: zone-editor.py
+msgid "This monitor has no usable work area"
+msgstr "此显示器没有可用的工作区"
