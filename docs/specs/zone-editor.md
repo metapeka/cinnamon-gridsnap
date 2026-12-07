@@ -26,6 +26,11 @@ hotkey registration.
   chip's tooltip says what is shown ("own `[zones:HDMI-1]` set" / "inherits `[zones]`") and, when
   the active workspace has a profile, which one. A monitor that is not connected is listed as
   "not on screen" and is never deleted.
+- The status bar distinguishes the saved desktop grid for the selected output and current
+  workspace from unsaved canvas edits. It reports the real source chosen by the tiler:
+  monitor profile, workspace profile, or the default set. A missing profile is named when
+  it causes a fallback; a disconnected output has no active desktop grid. The indicator
+  is read-only and does not restart an already-open overlay.
 - The header keeps the common path: the monitor chip, the **Layouts** `Gtk.MenuButton`,
   **Desktop**, **Save** (accented only while the layout is dirty) and a **…** menu. **Layouts** opens a
   `Gtk.Popover` whose notebook has the tabs **Templates**, **Profiles**, **Gallery**, in that

@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 16:51+0300\n"
+"POT-Creation-Date: 2026-12-07 17:34+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -276,7 +276,7 @@ msgstr ""
 msgid "monitor not determined"
 msgstr ""
 
-#: zone-tiler.py zone-daemon.py
+#: zone-tiler.py zone-daemon.py zone-editor.py
 msgid "unknown"
 msgstr ""
 
@@ -1559,6 +1559,55 @@ msgid "Select a zone in the list to edit it, or double-click the canvas to add o
 msgstr ""
 
 #: zone-editor.py
+msgid "unsaved changes"
+msgstr ""
+
+#: zone-editor.py
+msgid "The canvas has edits that are not saved yet; the saved grid is unchanged."
+msgstr ""
+
+#: zone-editor.py
+msgid "saved grid: monitor not connected"
+msgstr ""
+
+#: zone-editor.py
+#, python-brace-format
+msgid "saved grid: monitor {output} · profile \"{profile}\""
+msgstr ""
+
+#: zone-editor.py
+msgid "saved grid: workspace profile \"{}\""
+msgstr ""
+
+#: zone-editor.py
+msgid "saved grid: default set"
+msgstr ""
+
+#: zone-editor.py
+msgid "saved grid: unavailable"
+msgstr ""
+
+#: zone-editor.py
+msgid " · profiles missing: {}"
+msgstr ""
+
+#: zone-editor.py
+msgid "This is the saved grid for the selected output and workspace, not the canvas draft."
+msgstr ""
+
+#: zone-editor.py
+msgid "The saved layout could not be read; the canvas is still editable."
+msgstr ""
+
+#: zone-editor.py
+msgid "A missing profile falls back to the next saved source."
+msgstr ""
+
+#: zone-editor.py
+msgid "The selected monitor is not connected: no desktop grid is drawn for it."
+msgstr ""
+
+#: zone-editor.py
 msgid "controls theme not refreshed: {}"
 msgstr ""
 
@@ -1584,14 +1633,6 @@ msgstr ""
 
 #: zone-editor.py
 msgid "controls theme written: {} (Cinnamon Settings, Themes, Controls)"
-msgstr ""
-
-#: zone-editor.py
-msgid " (no profile file - the workspace is laid out by the default set)"
-msgstr ""
-
-#: zone-editor.py
-msgid "workspace {} uses profile \"{}\"{}; the editor edits the shared zones.conf"
 msgstr ""
 
 #: zone-editor.py

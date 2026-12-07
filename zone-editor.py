@@ -51,6 +51,7 @@ from zone_config import (  # noqa: E402
     WORKSPACE_SHARED,
     WORKSPACES_SECTION,
     Zone,
+    describe_layout_source,
     gallery_layouts,
     install_gallery_layout,
     list_profiles,
@@ -752,6 +753,8 @@ class Editor(Gtk.Window):
         self.connect("focus-in-event", self.on_focus)
         self.workspace_note = self.workspace_hint()
         self.build_ui()
+        # Before any monitor is shown: render the note even when there is no monitor at all.
+        self.update_layout_labels()
         if self.combo_entries:
             self.show_monitor(self.combo_entries[0][0])
         else:
@@ -1268,6 +1271,21 @@ class Editor(Gtk.Window):
         self.status.get_style_context().add_class("dim-label")
         self.status.set_ellipsize(Pango.EllipsizeMode.END)
         bar.pack_start(self.status, True, True, 0)
+        # The saved grid keeps its own label: transient status messages must not replace it.
+        # It names the source and the profile the desktop grid would load for this output
+        # and workspace, not the draft on the canvas.
+        self.saved_layout_label = Gtk.Label(xalign=1)
+        self.saved_layout_label.set_ellipsize(Pango.EllipsizeMode.END)
+        self.saved_layout_label.set_max_width_chars(60)
+        bar.pack_start(self.saved_layout_label, False, False, 0)
+        # Shown only while the canvas holds unsaved edits; never for the saved grid itself.
+        self.draft_label = Gtk.Label(xalign=1, label=_("unsaved changes"))
+        self.draft_label.set_margin_start(5)
+        self.draft_label.set_tooltip_text(
+            _("The canvas has edits that are not saved yet; the saved grid is unchanged.")
+        )
+        self.draft_label.set_no_show_all(True)
+        bar.pack_start(self.draft_label, False, False, 0)
         return bar
 
 
@@ -1288,18 +1306,76 @@ class Editor(Gtk.Window):
     def update_status(self):
         """One line: the last event, or whose set is on the canvas.
 
-        The workspace note is no longer prose in the status bar: it is the tooltip of the monitor
-        chip, where the question "which set am I looking at" actually originates.
+        The saved grid and the draft marker sit beside it as separate labels, so a transient
+        message never hides which saved layout the desktop grid would load, nor that the
+        canvas holds unsaved edits.
         """
         if getattr(self, "status", None) is None:
             return
         self.status.set_text(self.message or self.set_hint())
+        self.update_layout_labels()
         chip = getattr(self, "mon_combo", None)
         if chip is not None:
-            note = getattr(self, "workspace_note", "")
             chip.set_tooltip_text(
-                note or _("The monitor whose set is on the canvas")
+                getattr(self, "saved_layout_tooltip", "")
+                or _("The monitor whose set is on the canvas")
             )
+
+    def _layout_output(self):
+        """The output the saved-grid line describes — the selected one, or the first before show_monitor."""
+        if self.current_monitor is not None:
+            return self.current_monitor
+        return self.combo_entries[0][0] if self.combo_entries else ""
+
+    def update_layout_labels(self):
+        """Render the saved grid and the draft marker from the cached description."""
+        saved = getattr(self, "saved_layout_label", None)
+        if saved is None:
+            return
+        note = getattr(self, "workspace_note", None)
+        if not isinstance(note, dict):
+            note = {}
+        source = note.get("source", "unavailable")
+        profile = note.get("profile")
+        missing = tuple(note.get("missing") or ())
+        output = self._layout_output()
+        active = any(name == output and rect is not None for name, rect in self.combo_entries)
+        if self.combo_entries and not active:
+            # An inactive output does not have an applied grid. Put this fact first;
+            # a suffix could be lost if the label is ellipsized.
+            text = _("saved grid: monitor not connected")
+            missing = ()
+        elif source == "monitor":
+            text = _("saved grid: monitor {output} · profile \"{profile}\"").format(
+                output=output, profile=profile or _("unknown")
+            )
+        elif source == "workspace":
+            text = _("saved grid: workspace profile \"{}\"").format(profile or _("unknown"))
+        elif source == "default":
+            text = _("saved grid: default set")
+        else:
+            text = _("saved grid: unavailable")
+        if missing:
+            text += _(" · profiles missing: {}").format(
+                ", ".join(f"\"{name}\"" for name in missing)
+            )
+        tooltip = text + "\n" + _(
+            "This is the saved grid for the selected output and workspace, not the canvas draft."
+        )
+        if source == "unavailable":
+            tooltip += "\n" + _("The saved layout could not be read; the canvas is still editable.")
+        elif missing:
+            tooltip += "\n" + _("A missing profile falls back to the next saved source.")
+        if self.combo_entries and not active:
+            tooltip += "\n" + _(
+                "The selected monitor is not connected: no desktop grid is drawn for it."
+            )
+        saved.set_text(text)
+        saved.set_tooltip_text(tooltip)
+        self.saved_layout_tooltip = tooltip
+        draft = getattr(self, "draft_label", None)
+        if draft is not None:
+            draft.set_visible(bool(self.dirty))
 
     # ---- theme
 
@@ -1355,38 +1431,23 @@ class Editor(Gtk.Window):
         )
 
     def workspace_hint(self):
-        """The note about the active workspace: which profile it uses.
+        """The saved grid for the selected output and the active workspace.
 
-        In EWMH workspaces are counted from zero, in ``[workspaces]`` — from 1. The "place
-        the active window" button goes to the grid of ``zones.conf`` itself
-        (``--workspace conf``), so without this note it is unclear why on a
-        workspace with a profile the editor's zones are not found.
+        ``describe_layout_source`` names what the desktop grid would actually load —
+        ``[monitors]`` → ``[workspaces]`` → ``zones.conf`` — and the requested profiles
+        that are not on disk. The editor edits ``zones.conf`` itself, so this note
+        explains why the saved desktop grid can differ from the canvas draft.
         """
-        workspace = zt.current_workspace()
-        if workspace is None:
-            return ""
-        number = workspace + 1
+        output = self._layout_output()
         try:
-            profile = load_workspace_map(self.conf_path).get(number)
+            return describe_layout_source(
+                self.conf_path, output, zt.current_workspace_or_first()
+            )
         except (SystemExit, ValueError, OSError):
-            return ""
-        if not profile:
-            return ""
-        try:
-            exists = os.path.exists(profile_path(profile, self.conf_path))
-        except ValueError:
-            exists = False
-        tail = (
-            ""
-            if exists
-            else _(" (no profile file - the workspace is laid out by the default set)")
-        )
-        return _(
-            "workspace {} uses profile \"{}\"{}; the editor edits the shared zones.conf"
-        ).format(number, profile, tail)
+            return {"source": "unavailable", "profile": None, "missing": ()}
 
     def refresh_workspace_hint(self):
-        """Recompute the workspace note and refresh the status."""
+        """Recompute the saved-grid note and refresh the status."""
         self.workspace_note = self.workspace_hint()
         # A focus event can arrive before build_ui — then there is no status yet.
         if getattr(self, "status", None) is not None:
@@ -2144,6 +2205,7 @@ class Editor(Gtk.Window):
         except (ValueError, OSError) as exc:
             self.set_status(_("profile not saved: {}").format(exc))
             return
+        self.refresh_workspace_hint()
         self.set_status(_("profile \"{}\" saved: {}").format(safe, path))
 
     def workspace_profiles_dialog(self):
@@ -2304,6 +2366,7 @@ class Editor(Gtk.Window):
             self.set_status(_("monitor profiles not saved: {}").format(exc))
             return
         self.sync_monitor_extra()
+        self.refresh_workspace_hint()
         self.set_status(
             _("monitor profiles saved: {} - bindings: {}").format(
                 self.conf_path, len(chosen)
@@ -2345,6 +2408,7 @@ class Editor(Gtk.Window):
         except (ValueError, OSError) as exc:
             self.set_status(_("profile not deleted: {}").format(exc))
             return
+        self.refresh_workspace_hint()
         self.set_status(_("profile \"{}\" deleted").format(name))
 
     def on_save(self):

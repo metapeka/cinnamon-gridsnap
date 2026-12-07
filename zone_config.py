@@ -14,7 +14,9 @@ by ordinary unit tests in CI, where ``python3-gi`` is not installed.
 """
 
 import configparser
+import contextlib
 import importlib.util
+import io
 import json
 import os
 import re
@@ -839,6 +841,81 @@ def resolve_profile(monitor_map, workspace_map=None, output=None, workspace_code
                 if profile:
                     return profile
     return None
+
+
+def _saved_profile_path(name, conf_path):
+    """The path of a saved profile, or ``None`` when its file is not on disk."""
+    if not name:
+        return None
+    try:
+        path = profile_path(name, conf_path)
+    except ValueError:
+        return None
+    return path if os.path.exists(path) else None
+
+
+def describe_layout_source(conf_path, output, workspace):
+    """Which saved grid the tiler would use for a screen and workspace.
+
+    The resolution is the one the picker and the tiler use
+    (``zone-tiler.grid_for_output`` / ``zone-tiler.grid_for_workspace``): the screen
+    profile from ``[monitors]`` beats the workspace profile from ``[workspaces]``,
+    which beats the active ``zones.conf``. ``workspace`` is the EWMH desktop number
+    (zero-based) or ``None``: with ``None`` no workspace profile is chosen, while a
+    screen binding can still win.
+
+    Returns a dictionary with:
+
+    * ``source`` — ``"monitor"``, ``"workspace"``, ``"default"`` or ``"unavailable"``;
+    * ``profile`` — the name of the profile that gave the grid, ``None`` for the
+        shared set;
+    * ``missing`` — the requested profile names that were not on disk, in priority
+        order (screen first, then workspace). A valid screen profile masks the
+        workspace mapping, so it is not reported.
+
+    A malformed grid or an invalid config is ``"unavailable"``: this function does
+    not call ``sys.exit`` and does not print, so it can feed a status label.
+    """
+    workspace_code = workspace if isinstance(workspace, int) else None
+    try:
+        with contextlib.redirect_stderr(io.StringIO()):
+            monitor_map = load_monitor_map(conf_path)
+            workspace_map = load_workspace_map(conf_path)
+            monitor_name = resolve_profile(monitor_map, None, output, None)
+            workspace_name = (
+                resolve_profile(None, workspace_map, None, workspace_code)
+                if workspace_code is not None
+                else None
+            )
+            fallback = zt.grid_for_workspace(
+                conf_path,
+                zt.WORKSPACE_CONF if workspace_code is None else workspace_code,
+            )
+            grid, profile = zt.grid_for_output(
+                conf_path,
+                output,
+                fallback=fallback,
+                workspace=workspace_code,
+                quiet=True,
+            )
+            if profile is not None:
+                return {"source": "monitor", "profile": profile, "missing": ()}
+            workspace_file = _saved_profile_path(workspace_name, conf_path)
+            if workspace_file is not None and os.path.realpath(grid.path) == os.path.realpath(
+                workspace_file
+            ):
+                source, chosen = "workspace", workspace_name
+            else:
+                source, chosen = "default", None
+            missing = []
+            for name in (monitor_name, workspace_name):
+                if not name or name == chosen or name in missing:
+                    continue
+                if _saved_profile_path(name, conf_path) is None:
+                    missing.append(name)
+            return {"source": source, "profile": chosen, "missing": tuple(missing)}
+    except (SystemExit, OSError, ValueError, configparser.Error):
+        return {"source": "unavailable", "profile": None, "missing": ()}
 
 
 # The rows of the "Screen profiles" dialog (the editor) — next to the workspace

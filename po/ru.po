@@ -1827,15 +1827,6 @@ msgstr ""
 "управления)"
 
 #: zone-editor.py
-msgid " (no profile file - the workspace is laid out by the default set)"
-msgstr " (файла профиля нет — стол раскладывается общим набором)"
-
-#: zone-editor.py
-msgid ""
-"workspace {} uses profile \"{}\"{}; the editor edits the shared zones.conf"
-msgstr "стол {} использует профиль «{}»{}; редактор правит общий zones.conf"
-
-#: zone-editor.py
 msgid "no set selected"
 msgstr "набор не выбран"
 
@@ -3526,3 +3517,51 @@ msgstr "Показать сохранённую сетку"
 #: zone-editor.py
 msgid "This monitor has no usable work area"
 msgstr "У этого монитора нет доступной рабочей области"
+
+#: zone-editor.py
+msgid " · profiles missing: {}"
+msgstr " · не найдены: {}"
+
+#: zone-editor.py
+msgid "A missing profile falls back to the next saved source."
+msgstr "Файл профиля отсутствует, поэтому используется следующий доступный набор."
+
+#: zone-editor.py
+msgid "The canvas has edits that are not saved yet; the saved grid is unchanged."
+msgstr "В черновике есть правки. Сохранённая сетка не изменилась."
+
+#: zone-editor.py
+msgid "The saved layout could not be read; the canvas is still editable."
+msgstr "Сохранённая раскладка не прочиталась. Черновик по-прежнему можно редактировать."
+
+#: zone-editor.py
+msgid "The selected monitor is not connected: no desktop grid is drawn for it."
+msgstr "Выбранный монитор не подключён, поэтому сетка на нём не отображается."
+
+#: zone-editor.py
+msgid "This is the saved grid for the selected output and workspace, not the canvas draft."
+msgstr "Это сохранённая сетка выбранного монитора и рабочего пространства, а не черновик."
+
+#: zone-editor.py
+msgid "saved grid: default set"
+msgstr "Сохранённая сетка: общий набор"
+
+#: zone-editor.py
+msgid "saved grid: monitor not connected"
+msgstr "Сохранённая сетка: монитор не подключён"
+
+#: zone-editor.py
+msgid "saved grid: monitor {output} · profile \"{profile}\""
+msgstr "Сохранённая сетка: профиль монитора {output} «{profile}»"
+
+#: zone-editor.py
+msgid "saved grid: unavailable"
+msgstr "Сохранённая сетка недоступна"
+
+#: zone-editor.py
+msgid "saved grid: workspace profile \"{}\""
+msgstr "Сохранённая сетка: профиль рабочего пространства «{}»"
+
+#: zone-editor.py
+msgid "unsaved changes"
+msgstr "Черновик не сохранён"
