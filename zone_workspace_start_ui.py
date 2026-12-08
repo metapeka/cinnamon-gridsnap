@@ -23,6 +23,9 @@ MAX_FIELD = 255
 # cannot collide with an installed application.
 NO_APP = "workspace-start:no-application"
 
+# A placeholder row shown when the search finds nothing; selecting it changes nothing.
+NO_MATCH = "workspace-start:no-matching-applications"
+
 # Answers of the "unsaved changes" question. They live outside Gtk.ResponseType so a
 # button of the dialog itself can never be mistaken for one of them.
 ANSWER_CANCEL = 101
@@ -130,6 +133,27 @@ def _app_combo_label(meta, app_id):
     if installed:
         return name if name == app_id else "{} ({})".format(name, app_id)
     return _("{} — not installed").format(name if name != app_id else app_id)
+
+
+def _ordered_apps(meta, app_ids, query):
+    """Application IDs matching query: name prefixes first, then by display name."""
+    query = (query or "").strip()
+    if not query:
+        return list(app_ids)
+    needle = query.casefold()
+    ranked = []
+    for app_id in app_ids:
+        name = _app_name(meta, app_id)
+        folded = name.casefold()
+        if folded.startswith(needle):
+            rank = 0
+        elif needle in folded or needle in app_id.casefold():
+            rank = 1
+        else:
+            continue
+        ranked.append((rank, folded, app_id.casefold(), app_id))
+    ranked.sort()
+    return [item[3] for item in ranked]
 
 
 class _ZoneCanvas(Gtk.DrawingArea):
@@ -347,6 +371,13 @@ class _WorkspacePage:
         self.app_combo.set_hexpand(True)
         grid.attach(_mnemonic_label(_("_Application:"), self.app_combo), 0, 0, 1, 1)
         grid.attach(self.app_combo, 1, 0, 1, 1)
+        self.app_search = Gtk.SearchEntry()
+        self.app_search.set_name("workspace-start-app-search")
+        self.app_search.set_placeholder_text(_("Find application…"))
+        self.app_search.set_tooltip_text(_("Filter by application name or desktop ID."))
+        self.app_search.set_size_request(150, -1)
+        self.app_search.get_accessible().set_name(_("Find application…"))
+        grid.attach(self.app_search, 2, 0, 1, 1)
         self.title_entry = Gtk.Entry()
         self.title_entry.set_name("workspace-start-title")
         self.title_entry.set_max_length(MAX_FIELD)
@@ -422,6 +453,8 @@ class _WorkspacePage:
         self.output_combo.connect("changed", self._output_changed)
         self.zone_combo.connect("changed", self._zone_changed)
         self.app_combo.connect("changed", self._app_changed)
+        self.app_search.connect("changed", self._app_search_changed)
+        self.app_search.connect("key-press-event", self._app_search_key)
         self.title_entry.connect("changed", self._details_changed)
         self.resource_entry.connect("changed", self._details_changed)
         self.class_entry.connect(
@@ -449,6 +482,15 @@ class _WorkspacePage:
         if self.updating:
             return
         self.dialog.application_changed(self)
+
+    def _app_search_changed(self, _entry):
+        if self.updating:
+            return
+        self.dialog.refresh_app_combo(self)
+
+    def _app_search_key(self, _entry, event):
+        # Keep Enter from reaching the dialog's default button.
+        return event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter)
 
     def _details_changed(self, _entry):
         if self.updating:
@@ -659,11 +701,39 @@ class _WorkspaceStartDialog(Gtk.Dialog):
                     self._app_meta[slot.app] = (slot.app, slot.wm_class, False)
                     self._app_order.append(slot.app)
 
-    def populate_app_combo(self, combo):
+    def populate_app_combo(self, combo, query="", pinned=None):
         combo.remove_all()
         combo.append(NO_APP, _("No application"))
-        for app_id in self._app_order:
+        matches = _ordered_apps(self._app_meta, self._app_order, query)
+        found = bool(matches)
+        if pinned and pinned != NO_APP and pinned not in matches:
+            matches.insert(0, pinned)
+        for app_id in matches:
             combo.append(app_id, _app_combo_label(self._app_meta, app_id))
+        if query.strip() and not found:
+            combo.append(NO_MATCH, _("No matching applications"))
+
+    def _page_app_id(self, page):
+        """The application the editor is pinned to, independent of a filtered chooser."""
+        if page.draft_app is not None:
+            return page.draft_app
+        slot = self._find_slot(page, page.selected) if page.selected is not None else None
+        return slot.app if slot is not None else NO_APP
+
+    def _select_app(self, page, app_id):
+        """Redraw the chooser for the active query without reporting a change."""
+        active = app_id or NO_APP
+        previous = page.updating
+        page.updating = True
+        try:
+            self.populate_app_combo(page.app_combo, page.app_search.get_text(), active)
+            page.app_combo.set_active_id(active)
+        finally:
+            page.updating = previous
+
+    def refresh_app_combo(self, page):
+        """Re-filter the chooser while keeping the assignment or draft selection."""
+        self._select_app(page, self._page_app_id(page))
 
     # ------------------------------------------------------------------- pages
 
@@ -980,10 +1050,7 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         page.updating = True
         try:
             app_id = page.draft_app if drafting else (slot.app if slot is not None else None)
-            if app_id and page.app_combo.get_active_id() != app_id:
-                page.app_combo.set_active_id(app_id)
-            elif not app_id and page.app_combo.get_active_id() != NO_APP:
-                page.app_combo.set_active_id(NO_APP)
+            self._select_app(page, app_id)
 
             title = slot.title if slot is not None and not drafting else ""
             if page.title_entry.get_text() != title:
@@ -1026,6 +1093,9 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         if page.selected is None:
             return
         app_id = page.app_combo.get_active_id()
+        if app_id == NO_MATCH:
+            self.refresh_app_combo(page)
+            return
         if not app_id or app_id == NO_APP:
             self._remove_selected(page)
             return

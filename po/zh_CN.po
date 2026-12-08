@@ -3661,6 +3661,14 @@ msgstr "显示器必须为映射。"
 msgid "Move matched open windows into their saved zones on the active workspace."
 msgstr "将匹配的已打开窗口移到活动工作区的已保存区域。"
 
+#: zone_workspace_start_ui.py
+msgid "Filter by application name or desktop ID."
+msgstr "按应用名称或桌面文件 ID 筛选。"
+
+#: zone_workspace_start_ui.py
+msgid "Find application…"
+msgstr "查找应用…"
+
 #: zone_workspace_start_live.py
 msgid "No application"
 msgstr "无应用"
@@ -3672,6 +3680,10 @@ msgstr "此工作区尚未指定应用。"
 #: zone_workspace_start_live.py
 msgid "No apps are assigned to this workspace."
 msgstr "此工作区尚未指定应用。"
+
+#: zone_workspace_start_ui.py
+msgid "No matching applications"
+msgstr "没有匹配的应用"
 
 #: zone_workspace_start_live.py
 msgid "No matching window appeared"

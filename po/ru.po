@@ -3753,6 +3753,14 @@ msgstr "Ожидался список мониторов с зонами."
 msgid "Move matched open windows into their saved zones on the active workspace."
 msgstr "Вернуть подходящие открытые окна в сохранённые зоны активного стола."
 
+#: zone_workspace_start_ui.py
+msgid "Filter by application name or desktop ID."
+msgstr "Фильтр по названию приложения или идентификатору .desktop."
+
+#: zone_workspace_start_ui.py
+msgid "Find application…"
+msgstr "Найти приложение…"
+
 #: zone_workspace_start_live.py
 msgid "No application"
 msgstr "Без приложения"
@@ -3764,6 +3772,10 @@ msgstr "На этом рабочем столе нет назначений."
 #: zone_workspace_start_live.py
 msgid "No apps are assigned to this workspace."
 msgstr "Для этого рабочего стола нет назначенных приложений."
+
+#: zone_workspace_start_ui.py
+msgid "No matching applications"
+msgstr "Нет подходящих приложений"
 
 #: zone_workspace_start_live.py
 msgid "No matching window appeared"

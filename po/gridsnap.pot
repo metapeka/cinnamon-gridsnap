@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 10:53+0300\n"
+"POT-Creation-Date: 2026-12-08 11:13+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3381,6 +3381,14 @@ msgid "_Application:"
 msgstr ""
 
 #: zone_workspace_start_ui.py
+msgid "Find application…"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Filter by application name or desktop ID."
+msgstr ""
+
+#: zone_workspace_start_ui.py
 msgid "Any window title"
 msgstr ""
 
@@ -3442,6 +3450,10 @@ msgstr ""
 
 #: zone_workspace_start_ui.py
 msgid "Move matched open windows into their saved zones on the active workspace."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "No matching applications"
 msgstr ""
 
 #: zone_workspace_start_ui.py
