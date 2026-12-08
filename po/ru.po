@@ -1738,6 +1738,22 @@ msgid "Reload theme.conf"
 msgstr "Перечитать theme.conf"
 
 #: zone-editor.py
+msgid "Theme from file"
+msgstr "Тема из файла"
+
+#: zone-editor.py
+msgid "The editor palette; a named palette is saved as the editor choice"
+msgstr "Палитра редактора; именованная палитра сохраняется как выбор редактора"
+
+#: zone-editor.py
+msgid "theme choice not saved: {}"
+msgstr "выбор темы не сохранён: {}"
+
+#: zone-editor.py
+msgid "theme: {}"
+msgstr "тема: {}"
+
+#: zone-editor.py
 msgid "Placement"
 msgstr "Размещение"
 
@@ -3998,12 +4014,8 @@ msgid "Window class"
 msgstr "Класс окна"
 
 #: zone_workspace_start_ui.py
-msgid "Workspace {} · {}"
-msgstr "Стол {} · {}"
-
-#: zone_workspace_start_ui.py
-msgid "Workspace {} · {} · active"
-msgstr "Стол {} · {} · активен"
+msgid "Now"
+msgstr "Сейчас"
 
 #: zone_workspace_start_ui.py
 msgid "Workspace {}: assigned applications: {}. This is not the active Cinnamon workspace."

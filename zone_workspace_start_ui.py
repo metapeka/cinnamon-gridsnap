@@ -657,6 +657,7 @@ class _WorkspaceStartDialog(Gtk.Dialog):
 
         self.notebook = Gtk.Notebook()
         self.notebook.set_name("workspace-start-notebook")
+        self.notebook.get_style_context().add_class("workspace-tabs")
         self.notebook.set_scrollable(True)
         self.notebook.set_vexpand(True)
         content.pack_start(self.notebook, True, True, 0)
@@ -665,15 +666,27 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         for workspace in range(self._total):
             page = _WorkspacePage(self, workspace)
             count = len(self._recipes.get(workspace, []))
-            label = Gtk.Label(
-                label=_("Workspace {} · {}").format(workspace + 1, count)
-            )
+            label = Gtk.Label(label=_("Workspace {}").format(workspace + 1))
             label.set_name("workspace-start-tab-{}".format(workspace))
             page.tab_label = label
+            tab = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+            tab.pack_start(label, False, False, 0)
+            count_label = Gtk.Label(label=str(count) if count else "")
+            count_label.set_name("workspace-start-tab-count-{}".format(workspace))
+            count_label.set_no_show_all(True)
+            count_label.set_visible(count > 0)
+            tab.pack_start(count_label, False, False, 0)
+            page.tab_count_label = count_label
+            now_label = Gtk.Label(label=_("Now"))
+            now_label.set_name("workspace-start-tab-now-{}".format(workspace))
+            now_label.set_no_show_all(True)
+            now_label.set_visible(False)
+            tab.pack_start(now_label, False, False, 0)
+            page.tab_now_label = now_label
             scroll = Gtk.ScrolledWindow()
             scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
             scroll.add(page.root)
-            self.notebook.append_page(scroll, label)
+            self.notebook.append_page(scroll, tab)
             self._pages.append(page)
 
         bottom = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
@@ -852,20 +865,19 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             return None
 
     def _update_tab_labels(self, current):
-        """Show each tab's number, assignment count and whether Cinnamon is there now."""
+        """Show each tab's number, non-zero assignment count and a separate current badge."""
         for page in self._pages:
             label = page.tab_label
             number = page.workspace + 1
             count = len(self._recipes.get(page.workspace, []))
             active = current is not None and current == page.workspace
+            text = _("Workspace {}").format(number)
             if active:
-                text = _("Workspace {} · {} · active").format(number, count)
                 tooltip = _(
                     "Workspace {}: assigned applications: {}. "
                     "This is the active Cinnamon workspace."
                 ).format(number, count)
             else:
-                text = _("Workspace {} · {}").format(number, count)
                 tooltip = _(
                     "Workspace {}: assigned applications: {}. "
                     "This is not the active Cinnamon workspace."
@@ -874,6 +886,18 @@ class _WorkspaceStartDialog(Gtk.Dialog):
                 label.set_text(text)
             if label.get_tooltip_text() != tooltip:
                 label.set_tooltip_text(tooltip)
+            count_label = page.tab_count_label
+            count_text = str(count) if count else ""
+            if count_label.get_text() != count_text:
+                count_label.set_text(count_text)
+            count_label.set_visible(count > 0)
+            now_label = page.tab_now_label
+            now_label.set_visible(active)
+            context = now_label.get_style_context()
+            if active:
+                context.add_class("workspace-current-tag")
+            else:
+                context.remove_class("workspace-current-tag")
 
     def rebuild_page(self, page, keep_selection=True):
         """Re-read the outputs and redraw one workspace tab."""

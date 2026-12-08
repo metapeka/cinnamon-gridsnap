@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 11:23+0300\n"
+"POT-Creation-Date: 2026-12-08 11:48+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1458,7 +1458,7 @@ msgstr ""
 msgid "Shared layout"
 msgstr ""
 
-#: zone-editor.py
+#: zone-editor.py zone_workspace_start_ui.py
 msgid "Workspace {}"
 msgstr ""
 
@@ -1796,6 +1796,22 @@ msgstr ""
 
 #: zone-editor.py
 msgid "The selected monitor is not connected: no desktop grid is drawn for it."
+msgstr ""
+
+#: zone-editor.py
+msgid "Theme from file"
+msgstr ""
+
+#: zone-editor.py
+msgid "The editor palette; a named palette is saved as the editor choice"
+msgstr ""
+
+#: zone-editor.py
+msgid "theme choice not saved: {}"
+msgstr ""
+
+#: zone-editor.py
+msgid "theme: {}"
 msgstr ""
 
 #: zone-editor.py
@@ -3441,7 +3457,7 @@ msgid "Assign installed applications to zones for each workspace. Start opens wh
 msgstr ""
 
 #: zone_workspace_start_ui.py
-msgid "Workspace {} · {}"
+msgid "Now"
 msgstr ""
 
 #: zone_workspace_start_ui.py
@@ -3454,10 +3470,6 @@ msgstr ""
 
 #: zone_workspace_start_ui.py
 msgid "Move matched open windows into their saved zones on the active workspace."
-msgstr ""
-
-#: zone_workspace_start_ui.py
-msgid "Workspace {} · {} · active"
 msgstr ""
 
 #: zone_workspace_start_ui.py

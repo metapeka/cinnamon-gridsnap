@@ -19,6 +19,7 @@ Usage: zone-editor.py [--conf PATH] [--shot FILE.png]
 """
 
 import argparse
+from collections.abc import Mapping
 import importlib.util
 import math
 import os
@@ -752,7 +753,7 @@ class Editor(Gtk.Window):
     def __init__(self, conf_path, theme=None):
         super().__init__(title=_("Gridsnap - window grid"))
         self.conf_path = conf_path
-        self.theme = theme if theme is not None else zone_theme.load(conf_path)
+        self.theme = theme if theme is not None else self._load_editor_theme()
         self._providers = []
         provider = apply_theme(self, self.theme)
         if provider is not None:
@@ -1082,6 +1083,7 @@ class Editor(Gtk.Window):
         self.mon_combo.set_tooltip_text(_("The monitor whose set is on the canvas"))
         self.mon_combo.connect("changed", self.on_monitor_changed)
         bar.pack_start(self.mon_combo, False, False, 0)
+        bar.pack_start(self.build_theme_chooser(), False, False, 0)
         bar.pack_start(self.build_layouts_menu(), False, False, 0)
         bar.pack_start(Gtk.Box(), True, True, 0)
         bar.pack_start(self.build_this_desk_menu(), False, False, 0)
@@ -2150,9 +2152,81 @@ class Editor(Gtk.Window):
 
     # ---- theme
 
+    THEME_FILE_KEY = "theme-file"
+
+    def _editor_theme_choice(self):
+        """The explicitly saved palette id, or None for the file palette."""
+        read = getattr(zone_theme, "editor_theme_choice", None)
+        if read is None:
+            return None
+        try:
+            return read(self.conf_path)
+        except (OSError, ValueError, SystemExit):
+            return None
+
+    def _load_editor_theme(self):
+        """The selected palette when the theme API provides one, else theme.conf."""
+        load = getattr(zone_theme, "load_editor_theme", None)
+        if load is None:
+            return zone_theme.load(self.conf_path)
+        try:
+            selected = load(self.conf_path)
+        except (OSError, ValueError, SystemExit):
+            return zone_theme.load(self.conf_path)
+        return selected if selected is not None else zone_theme.load(self.conf_path)
+
+    def build_theme_chooser(self):
+        """One compact palette chooser: the named presets plus the file's own palette."""
+        presets = getattr(zone_theme, "EDITOR_PRESETS", None)
+        if not isinstance(presets, Mapping):
+            presets = {}
+        self.theme_combo = Gtk.ComboBoxText()
+        self.theme_combo.append(self.THEME_FILE_KEY, _("Theme from file"))
+        for key, name in presets.items():
+            if key == self.THEME_FILE_KEY:
+                continue
+            self.theme_combo.append(str(key), str(name))
+        for cell in self.theme_combo.get_cells():
+            # A long preset name must not widen the header past the window.
+            cell.set_property("max-width-chars", 18)
+            cell.set_property("ellipsize", Pango.EllipsizeMode.END)
+        choice = self._editor_theme_choice()
+        if choice not in presets:
+            choice = self.THEME_FILE_KEY
+        self.theme_combo.set_tooltip_text(
+            _("The editor palette; a named palette is saved as the editor choice")
+        )
+        self._theme_loading = True
+        self.theme_combo.set_active_id(choice)
+        self._theme_loading = False
+        self.theme_combo.connect("changed", self.on_theme_choice)
+        return self.theme_combo
+
+    def on_theme_choice(self, combo):
+        """Persist a person's palette choice and repaint at once; never touch controls."""
+        if getattr(self, "_theme_loading", False):
+            return
+        key = combo.get_active_id()
+        if key is None:
+            return
+        save = getattr(zone_theme, "save_editor_theme_choice", None)
+        if save is not None:
+            try:
+                save(self.conf_path, key)
+            except (OSError, ValueError, SystemExit) as exc:
+                self._theme_loading = True
+                self.theme_combo.set_active_id(
+                    self._editor_theme_choice() or self.THEME_FILE_KEY
+                )
+                self._theme_loading = False
+                self.set_status(_("theme choice not saved: {}").format(exc))
+                return
+        self.reload_theme()
+        self.set_status(_("theme: {}").format(combo.get_active_text()))
+
     def reload_theme(self):
-        """Re-read theme.conf and repaint the editor without a restart."""
-        self.theme = zone_theme.load(self.conf_path)
+        """Re-read the selected palette and repaint the editor without a restart."""
+        self.theme = self._load_editor_theme()
         css = self.theme.gtk_css().encode("utf-8")
         for provider in self._providers:
             provider.load_from_data(css)

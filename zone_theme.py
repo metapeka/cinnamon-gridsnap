@@ -43,8 +43,9 @@ Cinnamon desktop (a file, or a GNOME background descriptor such as ``gnome-backg
 headerbars of GTK applications match the surfaces GridSnap draws.
 
 ``PRESETS`` are palettes transcribed from 43PR/dotfiles (MIT), a Hyprland + Quickshell setup;
-the token names are its names too, so its look is reachable without its QML. What does not come
-from there is the shell itself: the bar and the panels are Quickshell and need a Wayland compositor.
+the token names are its names too, so its look is reachable without its QML. Solarized Light is
+Ethan Schoonover's palette (https://ethanschoonover.com/solarized/). What does not come from
+there is the shell itself: the bar and the panels are Quickshell and need a Wayland compositor.
 """
 
 import colorsys
@@ -52,6 +53,7 @@ import configparser
 import os
 import re
 import sys
+import tempfile
 import urllib.parse
 import xml.etree.ElementTree as ElementTree
 
@@ -125,7 +127,8 @@ DERIVED_SATURATION = 0.58
 # unreadable, and a monochrome accent is exactly what the 43PR presets carry.
 MONOCHROME_HUE = 210 / 360.0
 
-# Palettes from 43PR/dotfiles (MIT), values as published in `.config/43pr/themes/*.toml`.
+# Palettes from 43PR/dotfiles (MIT), values as published in `.config/43pr/themes/*.toml`,
+# plus Solarized Light from Ethan Schoonover (MIT).
 PRESETS = {
     "43pr": {
         "bg": "#000000",
@@ -175,6 +178,21 @@ PRESETS = {
         "danger": "#f38ba8",
         "ok": "#a6e3a1",
     },
+    # Solarized Light: base3/base2 surfaces, base02 as the ink so labels stay dark, base1 for
+    # hints and borders, Solarized blue as the accent (black on it reads 5.7:1).
+    # https://ethanschoonover.com/solarized/
+    "solarized-light": {
+        "bg": "#fdf6e3",
+        "bg_panel": "#eee8d5",
+        "bg_card": "#fdf6e3",
+        "bg_hover": "#93a1a1",
+        "fg": "#073642",
+        "fg_muted": "#586e75",
+        "accent": "#268bd2",
+        "border": "#93a1a1",
+        "danger": "#dc322f",
+        "ok": "#859900",
+    },
     "graphite": {
         "bg": "#1c1c1e",
         "bg_panel": "#242426",
@@ -188,6 +206,21 @@ PRESETS = {
         "ok": "#91B49C",
     },
 }
+
+# The editor's theme chooser: keys in display order, values are the names the chooser shows.
+# Proper names are not translated; the editor translates the one generic entry itself. The
+# `theme-file` key follows `theme.conf`, every other key is a built-in palette from PRESETS.
+EDITOR_PRESETS = {
+    "theme-file": "Theme from file",
+    "graphite": "Graphite",
+    "nord": "Nord",
+    "tokyo-night": "Tokyo Night",
+    "catppuccin-mocha": "Catppuccin Mocha",
+    "solarized-light": "Solarized Light",
+}
+
+# The selection is a separate file so that picking a preset never rewrites `theme.conf`.
+EDITOR_SELECTION_FILE = "theme-selection.conf"
 
 
 def _warn(message):
@@ -365,6 +398,67 @@ class Theme:
                 "notebook.layouts-book > header tab:checked",
                 "background-color: %s; box-shadow: inset 0 -2px %s;"
                 % (css_rgba(colors["accent"], 0.10), colors["accent"]),
+            ),
+            # The workspace strip: compact tabs on the panel, `fg` on every normal label, an
+            # accent fill with a contrasting label under the selected tab, and an accent border
+            # on focus. Only the class-scoped notebook is touched; the tokens keep these rules
+            # readable on both light (Solarized Light) and dark presets.
+            (
+                "notebook.workspace-tabs, notebook.workspace-tabs > header",
+                "background-color: %s; background-image: none;"
+                " border-color: %s; color: %s;"
+                % (colors["bg_panel"], colors["border"], colors["fg"]),
+            ),
+            (
+                "notebook.workspace-tabs > header tab",
+                "background-image: none; background-color: transparent;"
+                " border: 1px solid transparent; border-radius: 6px;"
+                " box-shadow: none; padding: 4px 10px; min-height: 0;",
+            ),
+            (
+                "notebook.workspace-tabs > header tab label",
+                f"color: {colors['fg']};",
+            ),
+            (
+                "notebook.workspace-tabs > header tab:hover",
+                f"background-color: {colors['bg_hover']};",
+            ),
+            (
+                "notebook.workspace-tabs > header tab:checked",
+                "background-color: %s; background-image: none;"
+                " box-shadow: inset 0 -2px %s;"
+                % (colors["accent"], css_rgba(on_accent, 0.45)),
+            ),
+            (
+                "notebook.workspace-tabs > header tab:checked label",
+                f"color: {on_accent};",
+            ),
+            (
+                "notebook.workspace-tabs > header tab:focus",
+                f"border-color: {colors['accent']};",
+            ),
+            (
+                "notebook.workspace-tabs > header tab:checked:focus",
+                f"border-color: {on_accent};",
+            ),
+            # The real Cinnamon active badge carries its own class: an accent pill, with
+            # `contrast_text` choosing an ink that stays legible on every palette.
+            (
+                "notebook.workspace-tabs > header tab label.workspace-current-tag,"
+                " notebook.workspace-tabs > header tab:checked label.workspace-current-tag",
+                "background-color: %s; color: %s; border-radius: 4px;"
+                " padding: 1px 6px; font-weight: bold;"
+                % (colors["accent"], on_accent),
+            ),
+            (
+                ".workspace-current-tag:hover",
+                "box-shadow: inset 0 0 0 1px %s;"
+                % css_rgba(on_accent, 0.55),
+            ),
+            (
+                ".workspace-current-tag:focus",
+                "box-shadow: inset 0 0 0 2px %s;"
+                % css_rgba(on_accent, 0.85),
             ),
             (
                 "window.desktop-edit-translucent, window.desktop-edit-translucent.background",
@@ -578,6 +672,75 @@ def load(conf_path=None, path=None):
         _warn(_("cannot read {}: {}").format(path, exc))
         return default_theme()
     return build(parser, path=path)
+
+
+def _editor_selection_path(conf_path):
+    """``theme-selection.conf`` next to the zone config; ``None`` without a config path."""
+    if not conf_path:
+        return None
+    return os.path.join(os.path.dirname(os.path.abspath(conf_path)), EDITOR_SELECTION_FILE)
+
+
+def editor_theme_choice(conf_path):
+    """The editor theme key; a missing or unreadable selection falls back to ``theme-file``."""
+    path = _editor_selection_path(conf_path)
+    if not path or not os.path.exists(path):
+        return "theme-file"
+    parser = configparser.ConfigParser(interpolation=None, strict=False)
+    try:
+        with open(path, encoding="utf-8") as handle:
+            parser.read_file(handle)
+    except (OSError, UnicodeError, configparser.Error):
+        return "theme-file"
+    choice = ""
+    if parser.has_section("theme"):
+        choice = str(parser["theme"].get("choice", "")).strip().lower()
+    if not choice:
+        choice = str(parser.defaults().get("choice", "")).strip().lower()
+    return choice if choice in EDITOR_PRESETS else "theme-file"
+
+
+def load_editor_theme(conf_path=None):
+    """The palette the editor draws: ``theme.conf`` for ``theme-file``, else the chosen preset."""
+    key = editor_theme_choice(conf_path)
+    if key == "theme-file":
+        return load(conf_path)
+    colors = dict(PRESETS[key])
+    return Theme(colors, derive_zones(colors["accent"]), name=key)
+
+
+def save_editor_theme_choice(conf_path, key):
+    """Write ``key`` to ``theme-selection.conf``; ``theme.conf`` is never touched.
+
+    Only a key from :data:`EDITOR_PRESETS` is accepted, and it is validated before the file is
+    staged. The temporary file lives next to the destination and is replaced atomically, so an
+    editor starting during the write reads either the old selection or the new one.
+    """
+    if not isinstance(key, str) or key not in EDITOR_PRESETS:
+        raise ValueError("unknown editor theme: {!r}".format(key))
+    path = _editor_selection_path(conf_path)
+    if not path:
+        raise ValueError("no zone config path: the editor theme cannot be saved")
+    text = (
+        "# GridSnap editor theme selection; delete this file to follow theme.conf.\n"
+        "[theme]\n"
+        f"choice = {key}\n"
+    )
+    os.makedirs(os.path.dirname(path), exist_ok=True)
+    descriptor, temporary = tempfile.mkstemp(
+        dir=os.path.dirname(path), prefix=".theme-selection.", suffix=".tmp"
+    )
+    try:
+        with os.fdopen(descriptor, "w", encoding="utf-8") as handle:
+            handle.write(text)
+        os.replace(temporary, path)
+    except BaseException:
+        try:
+            os.unlink(temporary)
+        except OSError:
+            pass
+        raise
+    return path
 
 
 def build(parser, path=None):
