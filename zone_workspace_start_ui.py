@@ -378,20 +378,29 @@ class _WorkspacePage:
         self.app_search.set_size_request(150, -1)
         self.app_search.get_accessible().set_name(_("Find application…"))
         grid.attach(self.app_search, 2, 0, 1, 1)
+        # The suggestions sit directly under the chooser row and never open the chooser.
+        # ``no_show_all`` keeps the editor's recursive show_all from resurrecting them.
+        self.app_suggestions = Gtk.ListBox()
+        self.app_suggestions.set_name("workspace-start-app-suggestions")
+        self.app_suggestions.set_selection_mode(Gtk.SelectionMode.SINGLE)
+        self.app_suggestions.set_activate_on_single_click(True)
+        self.app_suggestions.set_no_show_all(True)
+        self.app_suggestions.connect("row-activated", self._suggestion_activated)
+        grid.attach(self.app_suggestions, 0, 1, 3, 1)
         self.title_entry = Gtk.Entry()
         self.title_entry.set_name("workspace-start-title")
         self.title_entry.set_max_length(MAX_FIELD)
         self.title_entry.set_placeholder_text(_("Any window title"))
         self.title_entry.set_hexpand(True)
-        grid.attach(_mnemonic_label(_("Window _title contains:"), self.title_entry), 0, 1, 1, 1)
-        grid.attach(self.title_entry, 1, 1, 1, 1)
+        grid.attach(_mnemonic_label(_("Window _title contains:"), self.title_entry), 0, 2, 1, 1)
+        grid.attach(self.title_entry, 1, 2, 1, 1)
         self.resource_entry = Gtk.Entry()
         self.resource_entry.set_name("workspace-start-resource")
         self.resource_entry.set_placeholder_text(_("Absolute path or HTTP(S) URL"))
         self.resource_entry.set_tooltip_text(_("Open this file, directory, or URL in the selected application."))
         self.resource_entry.set_hexpand(True)
-        grid.attach(_mnemonic_label(_("_Resource (optional):"), self.resource_entry), 0, 2, 1, 1)
-        grid.attach(self.resource_entry, 1, 2, 1, 1)
+        grid.attach(_mnemonic_label(_("_Resource (optional):"), self.resource_entry), 0, 3, 1, 1)
+        grid.attach(self.resource_entry, 1, 3, 1, 1)
         buttons = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
         self.use_window_btn = Gtk.Button(label=_("Use an open window…"))
         self.use_window_btn.set_name("workspace-start-window")
@@ -413,8 +422,8 @@ class _WorkspacePage:
         self.class_row.pack_start(self.class_apply_btn, False, False, 0)
         self.class_entry.show()
         self.class_apply_btn.show()
-        grid.attach(self.class_row, 1, 3, 1, 1)
-        grid.attach(buttons, 1, 4, 1, 1)
+        grid.attach(self.class_row, 1, 4, 1, 1)
+        grid.attach(buttons, 1, 5, 1, 1)
         self.editor.pack_start(grid, False, False, 0)
         self.editor_note = _label("", dim=True, wrap=True)
         self.editor.pack_start(self.editor_note, False, False, 0)
@@ -487,10 +496,86 @@ class _WorkspacePage:
         if self.updating:
             return
         self.dialog.refresh_app_combo(self)
+        self._refresh_app_suggestions()
+
+    def _refresh_app_suggestions(self):
+        """Show up to five real matches under the chooser; never touch the recipe."""
+        query = self.app_search.get_text()
+        self.hide_app_suggestions()
+        if not query.strip():
+            return
+        matches = _ordered_apps(self.dialog._app_meta, self.dialog._app_order, query)[:5]
+        if matches:
+            for app_id in matches:
+                row = Gtk.ListBoxRow()
+                row.app_id = app_id
+                row.add(_label(_app_combo_label(self.dialog._app_meta, app_id)))
+                self.app_suggestions.add(row)
+        else:
+            row = Gtk.ListBoxRow()
+            row.app_id = None
+            row.set_selectable(False)
+            row.set_activatable(False)
+            row.add(_label(_("No matching applications"), dim=True))
+            self.app_suggestions.add(row)
+        for row in self.app_suggestions.get_children():
+            row.show_all()
+        self.app_suggestions.show()
+
+    def hide_app_suggestions(self):
+        for row in self.app_suggestions.get_children():
+            self.app_suggestions.remove(row)
+        self.app_suggestions.hide()
+
+    def _suggestion_rows(self):
+        return [
+            row for row in self.app_suggestions.get_children()
+            if getattr(row, "app_id", None)
+        ]
+
+    def _move_app_suggestion(self, step):
+        rows = self._suggestion_rows()
+        if not rows:
+            return
+        current = self.app_suggestions.get_selected_row()
+        if current in rows:
+            index = rows.index(current) + step
+        else:
+            index = 0 if step > 0 else len(rows) - 1
+        self.app_suggestions.select_row(rows[max(0, min(len(rows) - 1, index))])
+
+    def _activate_app_suggestion(self, row):
+        app_id = getattr(row, "app_id", None)
+        if app_id:
+            self.dialog.choose_app_suggestion(self, app_id)
+
+    def _suggestion_activated(self, _listbox, row):
+        self._activate_app_suggestion(row)
 
     def _app_search_key(self, _entry, event):
-        # Keep Enter from reaching the dialog's default button.
-        return event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter)
+        if event.keyval in (Gdk.KEY_Return, Gdk.KEY_KP_Enter):
+            # Enter always belongs to this entry: activate the highlighted row, or the
+            # first match, and otherwise (including "no match") do nothing but consume it.
+            if self.app_suggestions.get_visible():
+                row = self.app_suggestions.get_selected_row()
+                rows = self._suggestion_rows()
+                if row not in rows:
+                    row = rows[0] if rows else None
+                if row is not None:
+                    self._activate_app_suggestion(row)
+            return True
+        if event.keyval == Gdk.KEY_Escape:
+            if self.app_search.get_text():
+                self.app_search.set_text("")
+                self.hide_app_suggestions()
+                return True
+            return False
+        if event.keyval in (Gdk.KEY_Up, Gdk.KEY_Down):
+            if not self.app_suggestions.get_visible():
+                return False
+            self._move_app_suggestion(-1 if event.keyval == Gdk.KEY_Up else 1)
+            return True
+        return False
 
     def _details_changed(self, _entry):
         if self.updating:
@@ -734,6 +819,14 @@ class _WorkspaceStartDialog(Gtk.Dialog):
     def refresh_app_combo(self, page):
         """Re-filter the chooser while keeping the assignment or draft selection."""
         self._select_app(page, self._page_app_id(page))
+
+    def choose_app_suggestion(self, page, app_id):
+        """Assign a suggestion through the chooser's own changed-signal path."""
+        if not app_id or app_id in (NO_APP, NO_MATCH) or app_id not in self._app_meta:
+            return
+        page.app_combo.set_active_id(app_id)
+        page.app_search.set_text("")
+        page.hide_app_suggestions()
 
     # ------------------------------------------------------------------- pages
 
