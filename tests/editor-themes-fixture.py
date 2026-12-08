@@ -166,13 +166,7 @@ class GtkGate(unittest.TestCase):
             self.Gtk.main_iteration()
 
     def ids(self, combo):
-        model, values = combo.get_model(), []
-        item = model.get_iter_first()
-        while item is not None:
-            values.append(model.get_value(item, 0))
-            if not model.iter_next(item):
-                break
-        return values
+        return [row[1] for row in combo.get_model()]
 
     def lookup(self, widget, name):
         if widget.get_name() == name:

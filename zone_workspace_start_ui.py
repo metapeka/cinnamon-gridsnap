@@ -683,6 +683,10 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             now_label.set_visible(False)
             tab.pack_start(now_label, False, False, 0)
             page.tab_now_label = now_label
+            # ``show_all`` does not reliably reach every descendant of a custom
+            # tab label; show the tab box and its title label explicitly.
+            label.show()
+            tab.show()
             scroll = Gtk.ScrolledWindow()
             scroll.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
             scroll.add(page.root)
