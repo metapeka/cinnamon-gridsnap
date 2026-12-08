@@ -574,6 +574,8 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         content.pack_start(bottom, False, False, 0)
 
         self.add_button(_("Close"), Gtk.ResponseType.CLOSE)
+        # Children must be visible for set_current_page() to take effect.
+        self.notebook.show_all()
         self.notebook.set_current_page(
             self._initial_page(current, initial_workspace)
         )

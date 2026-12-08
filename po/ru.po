@@ -4212,3 +4212,51 @@ msgstr "раскладка рабочей области не сохранена
 #: zone-editor.py
 msgid "Workspace {} saved: {}"
 msgstr "Рабочая область {} сохранена: {}"
+
+#: zone_config.py
+msgid "empty zone set: {label}"
+msgstr "набор зон пуст: {label}"
+
+#: zone_config.py
+msgid "extra sections must be a dictionary: {value!r}"
+msgstr "дополнительные разделы должны быть словарём: {value!r}"
+
+#: zone_config.py
+msgid "monitor sets must be a dictionary: {value!r}"
+msgstr "наборы мониторов должны быть словарём: {value!r}"
+
+#: zone_config.py
+msgid "rules point at missing zones: {pairs}"
+msgstr "правила ссылаются на отсутствующие зоны: {pairs}"
+
+#: zone_config.py
+msgid "section [{name}] must be a list of lines"
+msgstr "раздел [{name}] должен быть списком строк"
+
+#: zone_config.py
+msgid "unexpected section in extra: {name!r}"
+msgstr "неожиданный раздел в дополнительных: {name!r}"
+
+#: zone_config.py
+msgid "workspace must be a nonnegative integer: {value!r}"
+msgstr "рабочая область должна быть неотрицательным целым числом: {value!r}"
+
+#: zone_config.py
+msgid "zone in {label} has an empty name"
+msgstr "зона в {label} имеет пустое имя"
+
+#: zone_config.py
+msgid "zone {name!r} in {label} has geometry outside the work area"
+msgstr "зона {name!r} в {label} имеет геометрию за пределами рабочей области"
+
+#: zone_config.py
+msgid "zone {name!r} in {label} has malformed geometry"
+msgstr "зона {name!r} в {label} имеет некорректную геометрию"
+
+#: zone_config.py
+msgid "zone {name!r} is repeated in {label}"
+msgstr "зона {name!r} повторяется в {label}"
+
+#: zone_config.py
+msgid "zones.conf changed while saving: nothing was written"
+msgstr "zones.conf изменён во время сохранения: ничего не записано"
