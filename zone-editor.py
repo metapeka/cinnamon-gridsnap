@@ -556,15 +556,34 @@ class Canvas(Gtk.DrawingArea):
         cr.move_to(x + pad, y + pad - 2)
         PangoCairo.show_layout(cr, layout)
 
-        if h > 46 and z.binding:
+        # The saved app of the zone, only on the main canvas and only while Preview is on.
+        preview = getattr(self.editor, "this_desk_preview", None) or {}
+        if self.desktop:
+            preview = {}
+        app = preview.get(z.name)
+        row = pad + 16
+        app_shown = False
+        if app and h >= row + 12:
             layout2 = self.create_pango_layout("")
             layout2.set_width(int(inner * Pango.SCALE))
             layout2.set_ellipsize(Pango.EllipsizeMode.END)
             layout2.set_font_description(Pango.FontDescription(theme.font_desc(9)))
-            layout2.set_text(shortcut_text(z.binding), -1)
-            cr.set_source_rgba(*theme.rgb("fg_muted"), 1)
-            cr.move_to(x + pad, y + pad + 16)
+            layout2.set_text(app, -1)
+            cr.set_source_rgba(*theme.rgb("fg"), 0.78)
+            cr.move_to(x + pad, y + row)
             PangoCairo.show_layout(cr, layout2)
+            row += 14
+            app_shown = True
+
+        if z.binding and h > (row + 12 if app_shown else 46):
+            layout3 = self.create_pango_layout("")
+            layout3.set_width(int(inner * Pango.SCALE))
+            layout3.set_ellipsize(Pango.EllipsizeMode.END)
+            layout3.set_font_description(Pango.FontDescription(theme.font_desc(9)))
+            layout3.set_text(shortcut_text(z.binding), -1)
+            cr.set_source_rgba(*theme.rgb("fg_muted"), 1)
+            cr.move_to(x + pad, y + row)
+            PangoCairo.show_layout(cr, layout3)
 
     # ---- mouse
 
@@ -775,6 +794,16 @@ class Editor(Gtk.Window):
         self.desktop_window = None
         self.desktop_canvas = None
         self._desktop_screen_handler = None
+        # "This workspace" surface: the active workspace read from the existing backend,
+        # its saved recipe, and the preview labels of the selected monitor's zones.
+        self.this_desk_preview = {}
+        self.this_desk_workspace = None
+        self.this_desk_slots = []
+        self.this_desk_recipe_error = None
+        self.this_desk_running = False
+        self._this_desk_resetting = False
+        self._this_desk_backend_value = None
+        self._this_desk_names = None
         self.set_default_size(1120, 700)
         self.set_border_width(10)
         self.connect("key-press-event", self.on_key)
@@ -791,6 +820,7 @@ class Editor(Gtk.Window):
         else:
             self.refresh_panel()
         self.repaint_canvases()
+        self._this_desk_sync()
 
     # ---- layout
 
@@ -1041,6 +1071,7 @@ class Editor(Gtk.Window):
         bar.pack_start(self.mon_combo, False, False, 0)
         bar.pack_start(self.build_layouts_menu(), False, False, 0)
         bar.pack_start(Gtk.Box(), True, True, 0)
+        bar.pack_start(self.build_this_desk_menu(), False, False, 0)
         bar.pack_start(self.build_desktop_menu(), False, False, 0)
 
         self.save_btn = Gtk.Button(label=_("Save"))
@@ -1052,6 +1083,338 @@ class Editor(Gtk.Window):
 
         bar.pack_start(self.build_more_menu(), False, False, 0)
         return bar
+
+    # ---- the "This workspace" surface: the active workspace, its saved apps, preview, start
+
+    def build_this_desk_menu(self):
+        """One header surface for the active workspace and its saved apps.
+
+        It only reports and previews. Start re-reads the saved recipe and leaves the
+        launching to the existing backend; Configure opens the existing editor.
+        """
+        self.this_desk_btn = Gtk.MenuButton()
+        self.this_desk_btn.set_label(_("This workspace"))
+        self.this_desk_btn.get_style_context().add_class("layouts-toggle")
+        self.this_desk_btn.set_tooltip_text(_("The saved apps of the active workspace"))
+        self.this_desk_pop = Gtk.Popover()
+        self.this_desk_btn.set_popover(self.this_desk_pop)
+
+        content = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=8)
+        content.set_border_width(8)
+
+        self.this_desk_title = Gtk.Label(xalign=0)
+        self.this_desk_title.set_line_wrap(True)
+        self.this_desk_title.set_max_width_chars(44)
+        self.this_desk_title.get_style_context().add_class("editor-heading")
+        content.pack_start(self.this_desk_title, False, False, 0)
+
+        self.this_desk_rows = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=2)
+        scroller = Gtk.ScrolledWindow()
+        scroller.set_policy(Gtk.PolicyType.NEVER, Gtk.PolicyType.AUTOMATIC)
+        scroller.set_min_content_width(320)
+        scroller.set_min_content_height(40)
+        scroller.set_max_content_height(260)
+        scroller.set_propagate_natural_height(False)
+        scroller.add(self.this_desk_rows)
+        content.pack_start(scroller, True, True, 0)
+
+        actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
+        self.this_desk_preview_btn = Gtk.ToggleButton(label=_("Preview"))
+        self.this_desk_preview_btn.set_tooltip_text(
+            _("Show the saved apps of the selected monitor without starting them")
+        )
+        self.this_desk_preview_btn.connect("toggled", self._this_desk_preview_toggled)
+        actions.pack_start(self.this_desk_preview_btn, False, False, 0)
+        self.this_desk_start_btn = Gtk.Button(label=_("Start"))
+        self.this_desk_start_btn.set_tooltip_text(
+            _("Open the saved apps missing from the active workspace")
+        )
+        self.this_desk_start_btn.get_style_context().add_class("suggested-action")
+        self.this_desk_start_btn.connect("clicked", self._this_desk_start)
+        actions.pack_start(self.this_desk_start_btn, False, False, 0)
+        self.this_desk_configure_btn = Gtk.Button(label=_("Configure startup…"))
+        self.this_desk_configure_btn.connect(
+            "clicked",
+            lambda _button: self._from_popover(self.this_desk_pop, self.on_workspace_start),
+        )
+        actions.pack_start(self.this_desk_configure_btn, False, False, 0)
+        content.pack_start(actions, False, False, 0)
+
+        self.this_desk_pop.add(content)
+        self.this_desk_pop.connect("show", self._this_desk_rebuild)
+        content.show_all()
+        return self.this_desk_btn
+
+    def _this_desk_backend(self):
+        """The existing backend, imported lazily like Workspace startup does."""
+        backend = self._this_desk_backend_value
+        if backend is None:
+            from zone_workspace_start_live import Backend
+
+            backend = Backend(self.conf_path)
+            self._this_desk_backend_value = backend
+        return backend
+
+    def _this_desk_context(self):
+        """Read the active workspace and its saved recipe; never guess either."""
+        backend = self._this_desk_backend()
+        try:
+            workspace = backend.current()
+        except Exception:
+            workspace = None
+        if isinstance(workspace, bool) or not isinstance(workspace, int) or workspace < 0:
+            workspace = None
+        error = None
+        slots = []
+        try:
+            recipes = backend.load()
+            if workspace is not None:
+                slots = list(recipes.get(workspace, []))
+        except Exception as exc:
+            error = str(exc)
+        return backend, workspace, slots, error
+
+    def _this_desk_sync(self):
+        """Refresh the context; drop a preview that no longer describes it."""
+        _backend, workspace, slots, error = self._this_desk_context()
+        before = [(slot.zone, slot.output, slot.app) for slot in self.this_desk_slots]
+        after = [(slot.zone, slot.output, slot.app) for slot in slots]
+        changed = (
+            workspace != self.this_desk_workspace
+            or error != self.this_desk_recipe_error
+            or after != before
+        )
+        self.this_desk_workspace = workspace
+        self.this_desk_slots = slots
+        self.this_desk_recipe_error = error
+        if changed or workspace is None or error is not None or not slots:
+            self._this_desk_clear_preview()
+        self._this_desk_update_header()
+        self._this_desk_update_actions()
+        return changed
+
+    def _this_desk_update_header(self):
+        """Keep the workspace number and saved-app count visible while the popover is closed."""
+        button = getattr(self, "this_desk_btn", None)
+        if button is None:
+            return
+        workspace = self.this_desk_workspace
+        if workspace is None or self.this_desk_recipe_error is not None:
+            button.set_label(_("This workspace"))
+            button.set_tooltip_text(_("The saved apps of the active workspace"))
+            return
+        count = len(self.this_desk_slots)
+        button.set_label(
+            _("This desk · workspace {} · {} apps").format(workspace + 1, count)
+        )
+        button.set_tooltip_text(
+            _("Workspace {} · saved apps: {}").format(workspace + 1, count)
+        )
+
+    def _this_desk_ready(self):
+        return (
+            self.this_desk_workspace is not None
+            and not self.this_desk_recipe_error
+            and bool(self.this_desk_slots)
+        )
+
+    def _this_desk_update_actions(self):
+        ready = self._this_desk_ready()
+        if getattr(self, "this_desk_preview_btn", None) is not None:
+            self.this_desk_preview_btn.set_sensitive(ready)
+        if getattr(self, "this_desk_start_btn", None) is not None:
+            self.this_desk_start_btn.set_sensitive(ready and not self.this_desk_running)
+        if not ready:
+            self._this_desk_clear_preview()
+
+    def _this_desk_clear_preview(self):
+        had_preview = bool(self.this_desk_preview)
+        self.this_desk_preview = {}
+        toggle = getattr(self, "this_desk_preview_btn", None)
+        if toggle is not None and toggle.get_active():
+            self._this_desk_resetting = True
+            try:
+                toggle.set_active(False)
+            finally:
+                self._this_desk_resetting = False
+        if had_preview and getattr(self, "canvas", None) is not None:
+            self.repaint_canvases()
+
+    def _this_desk_app_names(self):
+        """Desktop ID -> localized application name, read once from the backend."""
+        if self._this_desk_names is not None:
+            return self._this_desk_names
+        names = {}
+        try:
+            for app_id, name, _wm_class in self._this_desk_backend().apps():
+                names[app_id] = name
+        except Exception:
+            return {}
+        self._this_desk_names = names
+        return names
+
+    def _this_desk_preview_toggled(self, button):
+        if self._this_desk_resetting:
+            return
+        if not button.get_active() or not self._this_desk_ready():
+            self._this_desk_clear_preview()
+            return
+        self._this_desk_build_preview()
+        if self.this_desk_preview:
+            # Let the labels on the main canvas be seen: the popover covered it.
+            self.this_desk_pop.popdown()
+
+    def _this_desk_build_preview(self):
+        """Map the selected monitor's zone names to app labels; no side effects."""
+        preview = {}
+        workspace = self.this_desk_workspace
+        monitor = self.current_monitor
+        if workspace is None or not self.this_desk_slots or monitor is None:
+            self._this_desk_clear_preview()
+            return
+        try:
+            outputs = self._this_desk_backend().outputs(workspace)
+        except Exception as exc:
+            self.set_status(_("Preview unavailable: {}").format(exc))
+            self._this_desk_clear_preview()
+            return
+        wanted = monitor.casefold()
+        targets = {name.casefold(): zones for name, zones in outputs.items()}
+        zones = targets.get(wanted) or {}
+        names = self._this_desk_app_names()
+        for slot in self.this_desk_slots:
+            if slot.output.casefold() != wanted:
+                continue
+            if slot.zone not in zones:
+                continue
+            preview[slot.zone] = names.get(slot.app, slot.app)
+        if not preview:
+            self._this_desk_clear_preview()
+            self.set_status(_("This monitor has no zones for this workspace."))
+            return
+        self.this_desk_preview = preview
+        self.repaint_canvases()
+
+    def _this_desk_rebuild(self, *_args):
+        """Fill the menu from the current context; bounded list, plain-text rows."""
+        self._this_desk_sync()
+        for child in list(self.this_desk_rows.get_children()):
+            self.this_desk_rows.remove(child)
+        workspace = self.this_desk_workspace
+        slots = self.this_desk_slots
+        if workspace is None:
+            self.this_desk_title.set_text(_("Workspace unavailable"))
+        else:
+            self.this_desk_title.set_text(
+                _("Workspace {} · saved apps: {}").format(workspace + 1, len(slots))
+            )
+        self._this_desk_update_header()
+
+        message = None
+        if self.this_desk_recipe_error is not None:
+            message = _("Saved apps could not be read: {}").format(
+                self.this_desk_recipe_error
+            )
+        elif workspace is None:
+            message = _("Workspace unavailable")
+        elif not slots:
+            message = _("No saved apps for this workspace.")
+        if message is not None:
+            self.this_desk_rows.pack_start(self._this_desk_text(message), False, False, 0)
+        else:
+            self._this_desk_fill_rows(slots)
+        self.this_desk_rows.show_all()
+        self._this_desk_update_actions()
+
+    @staticmethod
+    def _this_desk_text(text):
+        label = Gtk.Label(label=text, xalign=0)
+        label.set_line_wrap(True)
+        label.set_max_width_chars(44)
+        label.get_style_context().add_class("dim-label")
+        return label
+
+    def _this_desk_fill_rows(self, slots):
+        """One zone -> app row per saved slot on every output of this workspace."""
+        workspace = self.this_desk_workspace
+        try:
+            outputs = self._this_desk_backend().outputs(workspace)
+        except Exception:
+            outputs = {}
+        targets = {name.casefold(): zones for name, zones in outputs.items()}
+        monitor = (self.current_monitor or "").casefold()
+        names = self._this_desk_app_names()
+        many_outputs = len({slot.output.casefold() for slot in slots}) > 1
+        limit = 40
+        for slot in slots[:limit]:
+            app = names.get(slot.app, slot.app)
+            prefix = f"{slot.output} · " if many_outputs else ""
+            text = f"{prefix}{slot.zone} — {app}"
+            zones = targets.get(slot.output.casefold()) or {}
+            if slot.zone not in zones:
+                text += f" ({_('target unavailable')})"
+            elif slot.output.casefold() != monitor:
+                text += f" ({_('another monitor')})"
+            label = Gtk.Label(label=text, xalign=0)
+            label.set_ellipsize(Pango.EllipsizeMode.END)
+            label.set_max_width_chars(44)
+            self.this_desk_rows.pack_start(label, False, False, 0)
+        if len(slots) > limit:
+            more = _("and {} more").format(len(slots) - limit)
+            self.this_desk_rows.pack_start(self._this_desk_text(more), False, False, 0)
+
+    def _this_desk_start(self, *_args):
+        """Explicit Start of the saved recipe, off the UI thread, with its report."""
+        if self.this_desk_running:
+            return
+        self._this_desk_sync()
+        workspace = self.this_desk_workspace
+        if not self._this_desk_ready() or workspace is None:
+            return
+        backend = self._this_desk_backend()
+        try:
+            still_active = backend.current() == workspace
+        except Exception:
+            still_active = False
+        if not still_active:
+            self.set_status(_("Switch to this workspace before starting it."))
+            return
+        self.this_desk_pop.popdown()
+        self.this_desk_running = True
+        self._this_desk_update_actions()
+        self.set_status(_("Starting the saved apps…"))
+
+        def done(statuses, error):
+            if not self.get_visible():
+                return False
+            self.this_desk_running = False
+            self._this_desk_update_actions()
+            self.set_status(self._this_desk_result(statuses, error))
+            return False
+
+        try:
+            backend.start(workspace, done)
+        except Exception as exc:
+            self.this_desk_running = False
+            self._this_desk_update_actions()
+            self.set_status(_("Start failed: {}").format(exc))
+
+    @staticmethod
+    def _this_desk_result(statuses, error):
+        if error:
+            return _("Start failed: {}").format(error)
+        from zone_workspace_start import result_counts
+
+        values = list(statuses) if isinstance(statuses, (list, tuple)) else []
+        try:
+            placed, kept, attention = result_counts(values)
+        except Exception:
+            placed = kept = attention = 0
+        if attention:
+            return _("Start: {} opened, {} already open, {} need attention").format(
+                placed, kept, attention
+            )
+        return _("Start: {} opened, {} already open").format(placed, kept)
 
     def build_layouts_menu(self):
         """Give templates, saved profiles and the gallery one entry point."""
@@ -1646,6 +2009,7 @@ class Editor(Gtk.Window):
     def refresh_workspace_hint(self):
         """Recompute the saved-grid note and refresh the status."""
         self.workspace_note = self.workspace_hint()
+        self._this_desk_sync()
         # A focus event can arrive before build_ui — then there is no status yet.
         if getattr(self, "status", None) is not None:
             self.update_status()
@@ -1686,6 +2050,7 @@ class Editor(Gtk.Window):
     def show_monitor(self, name):
         """Show the set of the monitor: the section from the file or a copy of the shared `[zones]`."""
         if name != self.current_monitor:
+            self._this_desk_clear_preview()
             self.close_desktop_edit()
         if getattr(self.canvas, "drag", None) is not None:
             self.canvas.end_drag()

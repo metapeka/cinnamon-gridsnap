@@ -3403,6 +3403,85 @@ msgid "Desktop"
 msgstr "桌面"
 
 #: zone-editor.py
+msgid "This workspace"
+msgstr "此工作区"
+
+#: zone-editor.py
+msgid "The saved apps of the active workspace"
+msgstr "活动工作区中已保存的应用"
+
+#: zone-editor.py
+msgid "Preview"
+msgstr "预览"
+
+#: zone-editor.py
+msgid "Show the saved apps of the selected monitor without starting them"
+msgstr "显示所选显示器中已保存的应用，但不启动它们"
+
+#: zone-editor.py
+msgid "Open the saved apps missing from the active workspace"
+msgstr "打开活动工作区中缺少的已保存应用"
+
+#: zone-editor.py
+msgid "Configure startup…"
+msgstr "配置启动…"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "Workspace {} · saved apps: {}"
+msgstr "工作区 {} · 已保存应用：{}"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "This desk · workspace {} · {} apps"
+msgstr "此桌面 · 工作区 {} · {} 个应用"
+
+#: zone-editor.py
+msgid "Workspace unavailable"
+msgstr "工作区不可用"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "Saved apps could not be read: {}"
+msgstr "无法读取已保存的应用：{}"
+
+#: zone-editor.py
+msgid "No saved apps for this workspace."
+msgstr "此工作区没有已保存的应用。"
+
+#: zone-editor.py
+msgid "target unavailable"
+msgstr "目标不可用"
+
+#: zone-editor.py
+msgid "another monitor"
+msgstr "另一台显示器"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "and {} more"
+msgstr "还有 {} 个"
+
+#: zone-editor.py
+msgid "Starting the saved apps…"
+msgstr "正在启动已保存的应用…"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "Start failed: {}"
+msgstr "启动失败：{}"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "Start: {} opened, {} already open"
+msgstr "启动：已打开 {}，已存在 {}"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "Start: {} opened, {} already open, {} need attention"
+msgstr "启动：已打开 {}，已存在 {}，需要处理 {}"
+
+#: zone-editor.py
 msgid "Done"
 msgstr "完成"
 

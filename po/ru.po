@@ -3495,6 +3495,85 @@ msgid "Desktop"
 msgstr "Рабочий стол"
 
 #: zone-editor.py
+msgid "This workspace"
+msgstr "Эта рабочая область"
+
+#: zone-editor.py
+msgid "The saved apps of the active workspace"
+msgstr "Сохранённые приложения активной рабочей области"
+
+#: zone-editor.py
+msgid "Preview"
+msgstr "Предпросмотр"
+
+#: zone-editor.py
+msgid "Show the saved apps of the selected monitor without starting them"
+msgstr "Показать сохранённые приложения выбранного монитора, не запуская их"
+
+#: zone-editor.py
+msgid "Open the saved apps missing from the active workspace"
+msgstr "Открыть сохранённые приложения, которых нет в активной рабочей области"
+
+#: zone-editor.py
+msgid "Configure startup…"
+msgstr "Настроить запуск…"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "Workspace {} · saved apps: {}"
+msgstr "Рабочая область {} · сохранённых приложений: {}"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "This desk · workspace {} · {} apps"
+msgstr "Этот стол · рабочая область {} · {} приложений"
+
+#: zone-editor.py
+msgid "Workspace unavailable"
+msgstr "Рабочая область недоступна"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "Saved apps could not be read: {}"
+msgstr "Не удалось прочитать сохранённые приложения: {}"
+
+#: zone-editor.py
+msgid "No saved apps for this workspace."
+msgstr "Для этой рабочей области нет сохранённых приложений."
+
+#: zone-editor.py
+msgid "target unavailable"
+msgstr "цель недоступна"
+
+#: zone-editor.py
+msgid "another monitor"
+msgstr "другой монитор"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "and {} more"
+msgstr "и ещё {}"
+
+#: zone-editor.py
+msgid "Starting the saved apps…"
+msgstr "Запуск сохранённых приложений…"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "Start failed: {}"
+msgstr "Запуск не удался: {}"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "Start: {} opened, {} already open"
+msgstr "Запуск: открыто {}, уже открыто {}"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "Start: {} opened, {} already open, {} need attention"
+msgstr "Запуск: открыто {}, уже открыто {}, требуют внимания: {}"
+
+#: zone-editor.py
 msgid "Done"
 msgstr "Готово"
 
