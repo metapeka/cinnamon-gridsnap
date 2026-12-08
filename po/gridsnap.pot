@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 21:19+0300\n"
+"POT-Creation-Date: 2026-12-08 10:11+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1435,6 +1435,94 @@ msgid "Save to zones.conf (Ctrl+S)"
 msgstr ""
 
 #: zone-editor.py
+msgid "This workspace"
+msgstr ""
+
+#: zone-editor.py
+msgid "The saved apps of the active workspace"
+msgstr ""
+
+#: zone-editor.py
+msgid "Preview"
+msgstr ""
+
+#: zone-editor.py
+msgid "Show the saved apps of the selected monitor without starting them"
+msgstr ""
+
+#: zone-editor.py zone_workspace_start_ui.py
+msgid "Start"
+msgstr ""
+
+#: zone-editor.py
+msgid "Open the saved apps missing from the active workspace"
+msgstr ""
+
+#: zone-editor.py
+msgid "Configure startup…"
+msgstr ""
+
+#: zone-editor.py
+msgid "This desk · workspace {} · {} apps"
+msgstr ""
+
+#: zone-editor.py
+msgid "Workspace {} · saved apps: {}"
+msgstr ""
+
+#: zone-editor.py zone_workspace_start_ui.py
+msgid "Preview unavailable: {}"
+msgstr ""
+
+#: zone-editor.py zone_workspace_start_ui.py
+msgid "This monitor has no zones for this workspace."
+msgstr ""
+
+#: zone-editor.py
+msgid "Workspace unavailable"
+msgstr ""
+
+#: zone-editor.py
+msgid "Saved apps could not be read: {}"
+msgstr ""
+
+#: zone-editor.py
+msgid "No saved apps for this workspace."
+msgstr ""
+
+#: zone-editor.py
+msgid "target unavailable"
+msgstr ""
+
+#: zone-editor.py
+msgid "another monitor"
+msgstr ""
+
+#: zone-editor.py
+msgid "and {} more"
+msgstr ""
+
+#: zone-editor.py zone_workspace_start_live.py zone_workspace_start_ui.py
+msgid "Switch to this workspace before starting it."
+msgstr ""
+
+#: zone-editor.py
+msgid "Starting the saved apps…"
+msgstr ""
+
+#: zone-editor.py
+msgid "Start failed: {}"
+msgstr ""
+
+#: zone-editor.py
+msgid "Start: {} opened, {} already open, {} need attention"
+msgstr ""
+
+#: zone-editor.py
+msgid "Start: {} opened, {} already open"
+msgstr ""
+
+#: zone-editor.py
 msgid "Layouts"
 msgstr ""
 
@@ -1464,85 +1552,6 @@ msgstr ""
 
 #: zone-editor.py
 msgid "Desktop"
-msgstr ""
-
-#: zone-editor.py
-msgid "This workspace"
-msgstr ""
-
-#: zone-editor.py
-msgid "The saved apps of the active workspace"
-msgstr ""
-
-#: zone-editor.py
-msgid "Preview"
-msgstr ""
-
-#: zone-editor.py
-msgid "Show the saved apps of the selected monitor without starting them"
-msgstr ""
-
-#: zone-editor.py
-msgid "Open the saved apps missing from the active workspace"
-msgstr ""
-
-#: zone-editor.py
-msgid "Configure startup…"
-msgstr ""
-
-#: zone-editor.py
-#, python-brace-format
-msgid "Workspace {} · saved apps: {}"
-msgstr ""
-
-#: zone-editor.py
-#, python-brace-format
-msgid "This desk · workspace {} · {} apps"
-msgstr ""
-
-#: zone-editor.py
-msgid "Workspace unavailable"
-msgstr ""
-
-#: zone-editor.py
-#, python-brace-format
-msgid "Saved apps could not be read: {}"
-msgstr ""
-
-#: zone-editor.py
-msgid "No saved apps for this workspace."
-msgstr ""
-
-#: zone-editor.py
-msgid "target unavailable"
-msgstr ""
-
-#: zone-editor.py
-msgid "another monitor"
-msgstr ""
-
-#: zone-editor.py
-#, python-brace-format
-msgid "and {} more"
-msgstr ""
-
-#: zone-editor.py
-msgid "Starting the saved apps…"
-msgstr ""
-
-#: zone-editor.py
-#, python-brace-format
-msgid "Start failed: {}"
-msgstr ""
-
-#: zone-editor.py
-#, python-brace-format
-msgid "Start: {} opened, {} already open"
-msgstr ""
-
-#: zone-editor.py
-#, python-brace-format
-msgid "Start: {} opened, {} already open, {} need attention"
 msgstr ""
 
 #: zone-editor.py
@@ -3162,10 +3171,6 @@ msgstr ""
 msgid "A workspace startup is already running."
 msgstr ""
 
-#: zone_workspace_start_live.py zone_workspace_start_ui.py
-msgid "Switch to this workspace before starting it."
-msgstr ""
-
 #: zone_workspace_start_live.py
 msgid "No apps are assigned to this workspace."
 msgstr ""
@@ -3332,10 +3337,6 @@ msgid "Workspace {} · {}"
 msgstr ""
 
 #: zone_workspace_start_ui.py
-msgid "Start"
-msgstr ""
-
-#: zone_workspace_start_ui.py
 msgid "Open the applications missing from the saved recipe."
 msgstr ""
 
@@ -3368,15 +3369,7 @@ msgid "Monitors could not be read: {}"
 msgstr ""
 
 #: zone_workspace_start_ui.py
-msgid "Preview unavailable: {}"
-msgstr ""
-
-#: zone_workspace_start_ui.py
 msgid "No monitors are available for this workspace."
-msgstr ""
-
-#: zone_workspace_start_ui.py
-msgid "This monitor has no zones for this workspace."
 msgstr ""
 
 #: zone_workspace_start_ui.py
