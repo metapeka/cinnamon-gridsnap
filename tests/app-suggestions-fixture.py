@@ -86,6 +86,15 @@ class AppSuggestionsTests(unittest.TestCase):
                 found.extend(self.labels(child))
         return found
 
+    def images(self, widget):
+        if isinstance(widget, self.Gtk.Image):
+            return [widget]
+        found = []
+        if isinstance(widget, self.Gtk.Container):
+            for child in widget.get_children():
+                found.extend(self.images(child))
+        return found
+
     def assert_rendered(self, row, text):
         self.assertTrue(row.get_mapped(), "suggestion row is not mapped")
         labels = self.labels(row)
@@ -184,6 +193,57 @@ class AppSuggestionsTests(unittest.TestCase):
         self.assertEqual(self.saved_recipe(), self.recipe())
         self.assertFalse(self.dialog._dirty)
         self.assertFalse(self.backend.started)
+
+    def test_suggestions_frame_groups_rows_and_chrome_icon_never_touches_recipe(self):
+        page = self.page
+        frame = page.app_suggestions_frame
+        recipe, saved = self.recipe(), self.saved_recipe()
+        self.assertFalse(frame.get_visible())
+        self.assertFalse(frame.get_mapped())
+
+        page.app_search.set_text("ch")
+        self.pump()
+
+        self.assertTrue(frame.get_visible(), "suggestions frame is not visible")
+        self.assertTrue(frame.get_mapped(), "suggestions frame is not mapped")
+        self.assertEqual(frame.get_label(), self.mod._("Suggestions"))
+        chrome = next(row for row in self.rows() if getattr(row, "app_id", None) == CHROME)
+        self.assert_rendered(chrome, "Google Chrome")
+        icons = self.images(chrome)
+        self.assertEqual(len(icons), 1, "one icon placeholder per suggestion row")
+        icon = icons[0]
+        self.assertTrue(icon.get_visible(), "suggestion icon is not visible")
+        self.assertTrue(icon.get_mapped(), "suggestion icon is not mapped")
+        self.assertGreater(icon.get_allocation().width, 0, "suggestion icon has no width")
+        self.assertTrue(
+            icon.get_gicon() is not None or icon.get_icon_name(),
+            "suggestion icon has neither a GIcon nor an icon name",
+        )
+        self.assertEqual(self.recipe(), recipe)
+        self.assertEqual(self.saved_recipe(), saved)
+        self.assertFalse(self.backend.saved or self.backend.started)
+
+        page.app_suggestions.emit("row-activated", chrome)
+        self.pump()
+        self.assertFalse(frame.get_visible(), "frame stays visible after an explicit choice")
+        self.assertFalse(page.app_suggestions.get_visible())
+        self.assertEqual(page.app_combo.get_active_id(), CHROME)
+        chosen = self.recipe()
+        self.assertEqual(self.saved_recipe(), saved)
+
+        page.app_search.set_text("zzzz")
+        self.pump()
+        self.assertTrue(frame.get_visible())
+        hint = self.rows()[0]
+        self.assertIsNone(getattr(hint, "app_id", None))
+        self.assertFalse(hint.get_activatable(), "no-match hint must stay inert")
+        self.assertTrue(self.send_key(self.Gdk.KEY_Escape))
+        self.pump()
+        self.assertFalse(frame.get_visible(), "frame stays visible after a clear")
+        self.assertFalse(page.app_suggestions.get_visible())
+        self.assertEqual(page.app_search.get_text(), "")
+        self.assertEqual(self.recipe(), chosen)
+        self.assertFalse(self.backend.saved or self.backend.started)
 
     def test_keyboard_enter_selects_and_escape_clears_without_closing(self):
         page = self.page

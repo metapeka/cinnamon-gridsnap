@@ -7,7 +7,7 @@ import gi
 gi.require_version("Gtk", "3.0")
 gi.require_version("Gdk", "3.0")
 # PyGObject does not ship type-checking stubs — import without a check.
-from gi.repository import Gdk, GLib, Gtk  # noqa: E402  # type: ignore
+from gi.repository import Gdk, Gio, GLib, Gtk  # noqa: E402  # type: ignore
 
 import zone_menu  # noqa: E402  (the same inset/gap idea as the layout thumbnails)
 import zone_workspace_start as workspace_start  # noqa: E402
@@ -133,6 +133,25 @@ def _app_combo_label(meta, app_id):
     if installed:
         return name if name == app_id else "{} ({})".format(name, app_id)
     return _("{} — not installed").format(name if name != app_id else app_id)
+
+
+_FALLBACK_APP_ICONS = ("application-x-executable", "applications-other-symbolic")
+
+
+def _desktop_app_icon(app_id):
+    """The installed metadata icon for ``app_id``; a plain theme fallback otherwise."""
+    try:
+        info = Gio.DesktopAppInfo.new(app_id)
+        icon = info.get_icon() if info is not None else None
+    except Exception:
+        icon = None
+    if icon is not None:
+        return icon
+    theme = Gtk.IconTheme.get_default()
+    for name in _FALLBACK_APP_ICONS:
+        if theme.has_icon(name):
+            return Gio.ThemedIcon.new(name)
+    return Gio.ThemedIcon.new(_FALLBACK_APP_ICONS[0])
 
 
 def _ordered_apps(meta, app_ids, query):
@@ -378,15 +397,22 @@ class _WorkspacePage:
         self.app_search.set_size_request(150, -1)
         self.app_search.get_accessible().set_name(_("Find application…"))
         grid.attach(self.app_search, 2, 0, 1, 1)
-        # The suggestions sit directly under the chooser row and never open the chooser.
-        # ``no_show_all`` keeps the editor's recursive show_all from resurrecting them.
+        # The bordered group covers the chooser and search columns only, so its rows
+        # line up under the chooser rather than under the leading labels.
+        # ``no_show_all`` keeps the editor's recursive show_all from resurrecting it.
         self.app_suggestions = Gtk.ListBox()
         self.app_suggestions.set_name("workspace-start-app-suggestions")
         self.app_suggestions.set_selection_mode(Gtk.SelectionMode.SINGLE)
         self.app_suggestions.set_activate_on_single_click(True)
-        self.app_suggestions.set_no_show_all(True)
         self.app_suggestions.connect("row-activated", self._suggestion_activated)
-        grid.attach(self.app_suggestions, 0, 1, 3, 1)
+        suggestions_box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL)
+        suggestions_box.set_border_width(4)
+        suggestions_box.pack_start(self.app_suggestions, True, True, 0)
+        self.app_suggestions_frame = Gtk.Frame(label=_("Suggestions"))
+        self.app_suggestions_frame.set_shadow_type(Gtk.ShadowType.IN)
+        self.app_suggestions_frame.set_no_show_all(True)
+        self.app_suggestions_frame.add(suggestions_box)
+        grid.attach(self.app_suggestions_frame, 1, 1, 2, 1)
         self.title_entry = Gtk.Entry()
         self.title_entry.set_name("workspace-start-title")
         self.title_entry.set_max_length(MAX_FIELD)
@@ -498,6 +524,31 @@ class _WorkspacePage:
         self.dialog.refresh_app_combo(self)
         self._refresh_app_suggestions()
 
+    def _app_icon(self, app_id):
+        """A 24px image for ``app_id``; the dialog cache keeps resolved icons."""
+        cache = self.dialog._app_icon_cache
+        if app_id not in cache:
+            cache[app_id] = _desktop_app_icon(app_id)
+        image = Gtk.Image.new_from_gicon(cache[app_id], Gtk.IconSize.LARGE_TOOLBAR)
+        image.set_pixel_size(24)
+        return image
+
+    def _suggestion_row(self, app_id):
+        row = Gtk.ListBoxRow()
+        row.app_id = app_id
+        box = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        if app_id is None:
+            row.set_selectable(False)
+            row.set_activatable(False)
+            box.pack_start(_label(_("No matching applications"), dim=True), False, False, 0)
+        else:
+            box.pack_start(self._app_icon(app_id), False, False, 0)
+            box.pack_start(
+                _label(_app_combo_label(self.dialog._app_meta, app_id)), False, False, 0
+            )
+        row.add(box)
+        return row
+
     def _refresh_app_suggestions(self):
         """Show up to five real matches under the chooser; never touch the recipe."""
         query = self.app_search.get_text()
@@ -505,27 +556,23 @@ class _WorkspacePage:
         if not query.strip():
             return
         matches = _ordered_apps(self.dialog._app_meta, self.dialog._app_order, query)[:5]
-        if matches:
-            for app_id in matches:
-                row = Gtk.ListBoxRow()
-                row.app_id = app_id
-                row.add(_label(_app_combo_label(self.dialog._app_meta, app_id)))
-                self.app_suggestions.add(row)
-        else:
-            row = Gtk.ListBoxRow()
-            row.app_id = None
-            row.set_selectable(False)
-            row.set_activatable(False)
-            row.add(_label(_("No matching applications"), dim=True))
-            self.app_suggestions.add(row)
+        for app_id in matches or [None]:
+            self.app_suggestions.add(self._suggestion_row(app_id))
+        # ``show_all`` stops at the frame's no_show_all flag; show every part by hand.
+        self.app_suggestions_frame.show()
+        caption = self.app_suggestions_frame.get_label_widget()
+        if caption is not None:
+            caption.show()
+        self.app_suggestions.get_parent().show()
+        self.app_suggestions.show()
         for row in self.app_suggestions.get_children():
             row.show_all()
-        self.app_suggestions.show()
 
     def hide_app_suggestions(self):
         for row in self.app_suggestions.get_children():
             self.app_suggestions.remove(row)
         self.app_suggestions.hide()
+        self.app_suggestions_frame.hide()
 
     def _suggestion_rows(self):
         return [
@@ -637,6 +684,8 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         self._app_meta = {}
         self._app_order = []
         self._apps_error = None
+        # Resolved desktop icons, including missing ones, are reused by every page.
+        self._app_icon_cache = {}
         self._load_apps()
 
         self._total = self._desktop_total(count, current)

@@ -3789,6 +3789,10 @@ msgstr "运行已保存的工作区方案"
 msgid "Starting the saved recipe…"
 msgstr "正在运行已保存的方案…"
 
+#: zone_workspace_start_ui.py
+msgid "Suggestions"
+msgstr "建议"
+
 #: zone_workspace_start_live.py
 msgid "Switch to this workspace before starting it."
 msgstr "请先切换到此工作区。"

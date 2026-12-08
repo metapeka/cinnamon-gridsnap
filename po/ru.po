@@ -3881,6 +3881,10 @@ msgstr "Запустить сохранённый сценарий рабоче�
 msgid "Starting the saved recipe…"
 msgstr "Запускаю сохранённый сценарий…"
 
+#: zone_workspace_start_ui.py
+msgid "Suggestions"
+msgstr "Подсказки"
+
 #: zone_workspace_start_live.py
 msgid "Switch to this workspace before starting it."
 msgstr "Сначала переключись на этот рабочий стол."
