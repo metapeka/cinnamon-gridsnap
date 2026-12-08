@@ -133,7 +133,7 @@ from zone_i18n import _  # interface strings; without a catalog — the source t
 import window_backend  # window layer: xprop/xwininfo/xrandr and libX11 — in one place
 import zone_units  # converting GTK logical pixels to physical X ones — in one place
 
-VERSION = "0.3.0"
+VERSION = "0.4.0-rc.1"
 
 # CLI return codes: 0 — success, 1 — runtime error, 2 — argument error,
 # 3 — config error (argparse itself reports argument errors with code 2).

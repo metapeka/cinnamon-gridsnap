@@ -1,16 +1,18 @@
 # Makefile — сборка релизных артефактов GridSnap.
 #
 #   make tarball   # dist/gridsnap-<версия>.tar.gz (код + install.sh)
-#   make deb       # dist/gridsnap_<версия>_all.deb (через dpkg-deb, без debhelper)
-#   make aur       # dist/PKGBUILD для Arch/ AUR (проверка версии + копия)
+#   make deb       # dist/gridsnap_<debian-версия>_all.deb (dpkg-deb, без debhelper)
+#   make aur       # dist/PKGBUILD для Arch/ AUR (только стабильные версии)
 #   make all       # tarball и deb
 #   make version   # только версия из zone-tiler.py
 #   make clean
 #
 # Никаких новых зависимостей: make, tar, dpkg-deb (пакет dpkg), gzip, sh.
-# Версия берётся из VERSION в zone-tiler.py; все файлы, где она объявлена, обязаны
-# совпадать, как и версия в .TH man/gridsnap.1 и pkgver в PKGBUILD — это проверяет
-# `make check-version`.
+# Версия берётся из VERSION в zone-tiler.py; все файлы, где она объявлена, и
+# .TH man/gridsnap.1 обязаны совпадать — это проверяет `make check-version`.
+# Для prerelease (суффикс -rc.N) debian/changelog хранит Debian-написание с
+# «~» и ревизией (`0.4.0~rc.1-1`), а PKGBUILD остаётся на последнем стабильном
+# выпуске: `make aur` для prerelease отказывает, хеш не подделывается.
 
 SHELL  := /bin/sh
 PYTHON ?= python3
@@ -19,6 +21,11 @@ PKG     := gridsnap
 VERSION := $(shell sed -n 's/^VERSION = "\([^"]*\)"/\1/p' zone-tiler.py | head -n1)
 AUR_VERSION := $(shell sed -n 's/^pkgver=//p' PKGBUILD | head -n1)
 MAN_VERSION := $(shell sed -n 's/^\.TH GRIDSNAP 1 "[^"]*" "gridsnap \([^"]*\)".*/\1/p' man/gridsnap.1 | head -n1)
+# Полная Debian-версия из верхней записи changelog, вместе с ревизией.
+DEB_VERSION := $(shell sed -n '1s/^[^(]*(\([^)]*\)).*/\1/p' debian/changelog)
+# Стабильные выпуски сохраняют прежнее имя без ревизии; prerelease берёт
+# проверенную полную версию (`0.4.0~rc.1-1`) из changelog.
+DEB_BUILD_VERSION = $(if $(findstring -,$(VERSION)),$(DEB_VERSION),$(VERSION))
 
 DIST  := dist
 BUILD := build
@@ -115,19 +122,39 @@ check-version:
 			exit 1; }; \
 	done
 	@test -n "$(AUR_VERSION)" || { echo "make: в PKGBUILD нет pkgver" >&2; exit 1; }
-	@test "$(AUR_VERSION)" = "$(VERSION)" || { \
-		echo "make: PKGBUILD pkgver=$(AUR_VERSION) не совпадает с VERSION=$(VERSION)" >&2; \
-		exit 1; }
+	@case "$(VERSION)" in \
+		*-*) \
+			test "$(AUR_VERSION)" != "$(VERSION)" || { \
+				echo "make: PKGBUILD pkgver=$(AUR_VERSION) не может совпадать с prerelease VERSION=$(VERSION)" >&2; \
+				exit 1; }; \
+			last=$$(printf '%s\n%s\n' "$(AUR_VERSION)" "$(VERSION)" | sort -V | tail -n1); \
+			test "$$last" = "$(VERSION)" || { \
+				echo "make: PKGBUILD pkgver=$(AUR_VERSION) не старее VERSION=$(VERSION); для prerelease AUR остаётся на последнем стабильном" >&2; \
+				exit 1; } ;; \
+		*) \
+			test "$(AUR_VERSION)" = "$(VERSION)" || { \
+				echo "make: PKGBUILD pkgver=$(AUR_VERSION) не совпадает с VERSION=$(VERSION)" >&2; \
+				exit 1; } ;; \
+	esac
 	@test -n "$(MAN_VERSION)" || { \
 		echo "make: в .TH man/gridsnap.1 нет версии вида \"gridsnap $(VERSION)\"" >&2; \
 		exit 1; }
 	@test "$(MAN_VERSION)" = "$(VERSION)" || { \
 		echo "make: man/gridsnap.1: версия $(MAN_VERSION) не совпадает с VERSION=$(VERSION)" >&2; \
 		exit 1; }
-	@v=$$(sed -n '1s/^[^(]*(*\([^-]*\)-.*/\1/p' debian/changelog); \
-		test -n "$$v" || { echo "make: в debian/changelog нет версии" >&2; exit 1; }; \
-		test "$$v" = "$(VERSION)" || { \
-			echo "make: debian/changelog: версия $$v не совпадает с VERSION=$(VERSION)" >&2; \
+	@deb=$$(sed -n '1s/^[^(]*(\([^)]*\)).*/\1/p' debian/changelog); \
+		test -n "$$deb" || { echo "make: в debian/changelog нет версии" >&2; exit 1; }; \
+		case "$$deb" in \
+			*-*) ;; \
+			*) echo "make: debian/changelog: у $$deb нет Debian-ревизии" >&2; exit 1 ;; \
+		esac; \
+		deb_up=$${deb%-*}; deb_rev=$${deb##*-}; \
+		test -n "$$deb_up" -a -n "$$deb_rev" || { \
+			echo "make: debian/changelog: не разобрать версию $$deb" >&2; exit 1; }; \
+		expected_up="$(VERSION)"; \
+		case "$(VERSION)" in *-*) expected_up=$$(printf '%s' "$(VERSION)" | sed 's/-/~/g') ;; esac; \
+		test "$$deb_up" = "$$expected_up" || { \
+			echo "make: debian/changelog: upstream $$deb_up не совпадает с ожидаемым $$expected_up (VERSION=$(VERSION))" >&2; \
 			exit 1; }
 
 version:
@@ -283,7 +310,7 @@ deb: check-version mo man
 		"$(DEBROOT)/usr/share/applications/$(PKG).desktop"
 
 	@echo 'Package: $(PKG)'                                                                       >  "$(DEBROOT)/DEBIAN/control"
-	@echo 'Version: $(VERSION)'                                                                   >> "$(DEBROOT)/DEBIAN/control"
+	@echo 'Version: $(DEB_BUILD_VERSION)'                                                         >> "$(DEBROOT)/DEBIAN/control"
 	@echo 'Section: utils'                                                                        >> "$(DEBROOT)/DEBIAN/control"
 	@echo 'Priority: optional'                                                                    >> "$(DEBROOT)/DEBIAN/control"
 	@echo 'Architecture: all'                                                                     >> "$(DEBROOT)/DEBIAN/control"
@@ -314,12 +341,17 @@ deb: check-version mo man
 	@cd "$(DEBROOT)" && find usr -type f -print0 | LC_ALL=C sort -z | xargs -0 md5sum > DEBIAN/md5sums
 
 	@mkdir -p "$(DIST)"
-	@dpkg-deb --build --root-owner-group "$(DEBROOT)" "$(DIST)/$(PKG)_$(VERSION)_all.deb" >/dev/null
-	@echo "собран $(DIST)/$(PKG)_$(VERSION)_all.deb"
+	@dpkg-deb --build --root-owner-group "$(DEBROOT)" "$(DIST)/$(PKG)_$(DEB_BUILD_VERSION)_all.deb" >/dev/null
+	@echo "собран $(DIST)/$(PKG)_$(DEB_BUILD_VERSION)_all.deb"
 
 # --------------------------------------------------------------- AUR
 
 aur: check-version
+	@case "$(VERSION)" in \
+		*-*) \
+			echo "make: $(VERSION) — prerelease; PKGBUILD не обновляется и остаётся на стабильной $(AUR_VERSION). AUR получает только финальный выпуск." >&2; \
+			exit 1 ;; \
+	esac
 	@mkdir -p "$(DIST)"
 	@bash -n PKGBUILD
 	@cp PKGBUILD "$(DIST)/PKGBUILD"

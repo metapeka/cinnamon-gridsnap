@@ -1,3 +1,16 @@
+gridsnap (0.4.0~rc.1-1) unstable; urgency=medium
+
+  * Show the saved grid over the live desktop, with one pinned process per
+    desktop and refusal when no compositor is available.
+  * Share one palette between the editor, picker, HUD and tab strip; derive it
+    from the wallpaper and generate a matching GTK controls theme.
+  * Edit a saved startup recipe for any Cinnamon workspace without switching
+    to it, keeping Start and Restore limited to the active workspace.
+  * Assign installed applications to zones, including icons, search, and
+    Remember this desk for the active workspace.
+
+ -- metapeka <188594035+metapeka@users.noreply.github.com>  Tue, 08 Dec 2026 12:00:00 +0300
+
 gridsnap (0.3.0-1) unstable; urgency=medium
 
   * Give every surface one optional palette: `theme.conf` next to `zones.conf`

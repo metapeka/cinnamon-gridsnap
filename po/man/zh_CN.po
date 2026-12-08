@@ -4,7 +4,7 @@
 msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap\n"
-"POT-Creation-Date: 2026-11-28 03:35+0300\n"
+"POT-Creation-Date: 2026-12-08 14:04+0300\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: машинный перевод, носителем не вычитано\n"
 "Language-Team: Chinese\n"
@@ -22,14 +22,14 @@ msgstr "GRIDSNAP"
 #. type: TH
 #: man/gridsnap.1:9
 #, no-wrap
-msgid "2026-11-26"
-msgstr "2026-11-26"
+msgid "2026-12-08"
+msgstr "2026-12-08"
 
 #. type: TH
 #: man/gridsnap.1:9
 #, no-wrap
-msgid "gridsnap 0.3.0"
-msgstr "gridsnap 0.3.0"
+msgid "gridsnap 0.4.0-rc.1"
+msgstr "gridsnap 0.4.0-rc.1"
 
 #. type: TH
 #: man/gridsnap.1:9
@@ -967,8 +967,8 @@ msgid ""
 "end of file or B<SIGTERM>. It takes no focus and no input."
 msgstr ""
 "B<--hud> 是拖拽监视器的被动网格：B<--at> I<X,Y> 标记一个点后退出，B<--"
-"follow> 从标准输入读取 I<X Y> 行，直到文件结束或 B<SIGTERM>。它不获取焦点，"
-"也不接收输入。"
+"follow> 从标准输入读取 I<X Y> 行，直到文件结束或 B<SIGTERM>。它不获取焦点，也"
+"不接收输入。"
 
 #. type: Plain text
 #: man/gridsnap.1:376
@@ -984,10 +984,10 @@ msgid ""
 "from B<[overlay]>."
 msgstr ""
 "B<--grid> 把区域网格留在活动桌面上：边框和标牌画在任何已打开的窗口之上，因此"
-"桌面和窗口仍然可见；只有指针下的区域带强调色。窗口不接收输入，也不会放置任何东"
-"西。需要合成窗口管理器——没有它窗口没有 alpha 通道，会遮住桌面，因此命令以代码 "
-"1 拒绝执行。B<--toggle> 显示该网格，若此桌面已显示则再次隐藏；其他桌面的网格不"
-"受影响。B<setup-hotkeys> 把切换键绑定到 B<[overlay]> 中的组合。"
+"桌面和窗口仍然可见；只有指针下的区域带强调色。窗口不接收输入，也不会放置任何"
+"东西。需要合成窗口管理器——没有它窗口没有 alpha 通道，会遮住桌面，因此命令以代"
+"码 1 拒绝执行。B<--toggle> 显示该网格，若此桌面已显示则再次隐藏；其他桌面的网"
+"格不受影响。B<setup-hotkeys> 把切换键绑定到 B<[overlay]> 中的组合。"
 
 #. type: Plain text
 #: man/gridsnap.1:379
@@ -1403,8 +1403,8 @@ msgstr "B<--version>"
 
 #. type: Plain text
 #: man/gridsnap.1:513
-msgid "Prints I<zone-tiler 0.3.0> and exits."
-msgstr "打印 I<zone-tiler 0.3.0> 并退出。"
+msgid "Prints I<zone-tiler 0.4.0-rc.1> and exits."
+msgstr "打印 I<zone-tiler 0.4.0-rc.1> 并退出。"
 
 #. type: Plain text
 #: man/gridsnap.1:516
@@ -1648,11 +1648,11 @@ msgid ""
 "desktop grid\") and by the editor verbatim; it is not part of layout "
 "profiles."
 msgstr ""
-"该段可选。B<key>——在活动桌面上显示区域网格并再次隐藏它的 Cinnamon 组合键（命令 "
-"B<gridsnap-picker --toggle>）。没有该段时注册默认的 I<E<lt>SuperE<gt>g>；空值"
-"关闭快捷键，网格仍可手动显示。段中未知的键是配置错误（返回码 3）。这一段由 "
-"B<setup-hotkeys>（名称「zone-tiler: desktop grid」）和编辑器按原样搬运；它不进入"
-"布局方案。"
+"该段可选。B<key>——在活动桌面上显示区域网格并再次隐藏它的 Cinnamon 组合键（命"
+"令 B<gridsnap-picker --toggle>）。没有该段时注册默认的 I<E<lt>SuperE<gt>g>；"
+"空值关闭快捷键，网格仍可手动显示。段中未知的键是配置错误（返回码 3）。这一段"
+"由 B<setup-hotkeys>（名称「zone-tiler: desktop grid」）和编辑器按原样搬运；它"
+"不进入布局方案。"
 
 #. type: SS
 #: man/gridsnap.1:593
@@ -2028,9 +2028,9 @@ msgid ""
 "tiler: desktop grid\"; without the section the default I<E<lt>SuperE<gt>g> "
 "is registered. The same key hides the grid again."
 msgstr ""
-"可选的 B<[overlay]> 段给出在活动桌面上显示区域网格的组合键"
-"（B<gridsnap-picker --toggle>），名称为「zone-tiler: desktop grid」；"
-"没有该段时注册默认的 I<E<lt>SuperE<gt>g>。同一组合键再次隐藏网格。"
+"可选的 B<[overlay]> 段给出在活动桌面上显示区域网格的组合键（B<gridsnap-"
+"picker --toggle>），名称为「zone-tiler: desktop grid」；没有该段时注册默认的 "
+"I<E<lt>SuperE<gt>g>。同一组合键再次隐藏网格。"
 
 #. type: Plain text
 #: man/gridsnap.1:739
