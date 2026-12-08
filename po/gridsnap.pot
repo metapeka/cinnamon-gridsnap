@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 10:11+0300\n"
+"POT-Creation-Date: 2026-12-08 10:25+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1435,6 +1435,34 @@ msgid "Save to zones.conf (Ctrl+S)"
 msgstr ""
 
 #: zone-editor.py
+msgid "Shared layout"
+msgstr ""
+
+#: zone-editor.py
+msgid "Workspace {}"
+msgstr ""
+
+#: zone-editor.py
+msgid "The workspace whose layout is on the canvas; the desktop does not change"
+msgstr ""
+
+#: zone-editor.py
+msgid "Save changes before switching workspaces."
+msgstr ""
+
+#: zone-editor.py
+msgid "Workspace layout not read: {}"
+msgstr ""
+
+#: zone-editor.py
+msgid "{} keeps its own zones on workspace {}."
+msgstr ""
+
+#: zone-editor.py
+msgid "Workspace {} layout; the desktop is not switched."
+msgstr ""
+
+#: zone-editor.py
 msgid "This workspace"
 msgstr ""
 
@@ -1959,10 +1987,6 @@ msgid "A profile gives a workspace its zone grid; \"default set\" - a workspace 
 msgstr ""
 
 #: zone-editor.py
-msgid "Workspace {}"
-msgstr ""
-
-#: zone-editor.py
 msgid "workspace profiles not saved: {}"
 msgstr ""
 
@@ -2020,6 +2044,18 @@ msgstr ""
 
 #: zone-editor.py
 msgid "saved: {} - [zones]: {} zones, own sets: {}. Hotkeys are applied with the \"hotkeys\" button."
+msgstr ""
+
+#: zone-editor.py
+msgid "this workspace has no zones - add a zone before saving"
+msgstr ""
+
+#: zone-editor.py
+msgid "workspace layout not saved: {}"
+msgstr ""
+
+#: zone-editor.py
+msgid "Workspace {} saved: {}"
 msgstr ""
 
 #: zone-editor.py
@@ -2289,6 +2325,58 @@ msgstr ""
 #: zone_config.py
 #, python-brace-format
 msgid "no profile \"{name}\""
+msgstr ""
+
+#: zone_config.py
+msgid "workspace must be a nonnegative integer: {value!r}"
+msgstr ""
+
+#: zone_config.py
+msgid "extra sections must be a dictionary: {value!r}"
+msgstr ""
+
+#: zone_config.py
+msgid "unexpected section in extra: {name!r}"
+msgstr ""
+
+#: zone_config.py
+#, python-brace-format
+msgid "section [{name}] must be a list of lines"
+msgstr ""
+
+#: zone_config.py
+#, python-brace-format
+msgid "empty zone set: {label}"
+msgstr ""
+
+#: zone_config.py
+#, python-brace-format
+msgid "zone in {label} has an empty name"
+msgstr ""
+
+#: zone_config.py
+msgid "zone {name!r} is repeated in {label}"
+msgstr ""
+
+#: zone_config.py
+msgid "zone {name!r} in {label} has malformed geometry"
+msgstr ""
+
+#: zone_config.py
+msgid "zone {name!r} in {label} has geometry outside the work area"
+msgstr ""
+
+#: zone_config.py
+msgid "monitor sets must be a dictionary: {value!r}"
+msgstr ""
+
+#: zone_config.py
+msgid "zones.conf changed while saving: nothing was written"
+msgstr ""
+
+#: zone_config.py
+#, python-brace-format
+msgid "rules point at missing zones: {pairs}"
 msgstr ""
 
 #: zone_config.py

@@ -486,7 +486,7 @@ class _WorkspacePage:
 class _WorkspaceStartDialog(Gtk.Dialog):
     """The modal editor; one page per live workspace, Save/Run/Restore at the bottom."""
 
-    def __init__(self, parent, backend, count, current):
+    def __init__(self, parent, backend, count, current, initial_workspace=None):
         super().__init__(
             title=_("Workspace startup"), transient_for=parent, modal=True,
         )
@@ -514,7 +514,6 @@ class _WorkspaceStartDialog(Gtk.Dialog):
 
         self._total = self._desktop_total(count, current)
         self._initial_current = current
-
         content = self.get_content_area()
         content.set_spacing(8)
         content.set_border_width(8)
@@ -575,7 +574,9 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         content.pack_start(bottom, False, False, 0)
 
         self.add_button(_("Close"), Gtk.ResponseType.CLOSE)
-        self.notebook.set_current_page(self._initial_page(current))
+        self.notebook.set_current_page(
+            self._initial_page(current, initial_workspace)
+        )
         self.notebook.connect_after("switch-page", self._page_switched)
         self.connect("delete-event", self._delete_event)
         self.connect("destroy", self._destroyed_signal)
@@ -599,10 +600,12 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             total = current + 1
         return total
 
-    def _initial_page(self, current):
-        if isinstance(current, int) and not isinstance(current, bool):
-            if 0 <= current < self._total:
-                return current
+    def _initial_page(self, current, initial_workspace=None):
+        """The opened tab: the editor's selected workspace, else the active one."""
+        for workspace in (initial_workspace, current):
+            if isinstance(workspace, int) and not isinstance(workspace, bool):
+                if 0 <= workspace < self._total:
+                    return workspace
         return 0
 
     def _delete_event(self, *_args):
@@ -1444,8 +1447,10 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         return answer
 
 
-def show(parent, backend, count, current):
+def show(parent, backend, count, current, initial_workspace=None):
     """Show a GTK dialog using a zero-based number of current workspace and count.
+    ``initial_workspace`` only chooses the opened tab (the editor's selected layout);
+    Start and Restore still read ``current()`` and act on the active workspace alone.
     Backend methods: load(), save(recipes), outputs(workspace) (dict[output, dict[zone, (x,y,w,h)]]),
     apps() (sorted list of (desktop ID, localized name, StartupWMClass)),
     open_windows(workspace) (list[Window]), preview(workspace, slots) (list of status codes),
@@ -1453,7 +1458,9 @@ def show(parent, backend, count, current):
     calls on_done(list of status codes, error string or None)), current() (int or None).
     """
     try:
-        dialog = _WorkspaceStartDialog(parent, backend, count, current)
+        dialog = _WorkspaceStartDialog(
+            parent, backend, count, current, initial_workspace=initial_workspace
+        )
     except Exception as exc:
         error = Gtk.MessageDialog(
             transient_for=parent, modal=True, buttons=Gtk.ButtonsType.CLOSE,

@@ -4084,3 +4084,39 @@ msgstr "保存的文件或文件夹不可用"
 #: zone_workspace_start_ui.py
 msgid "print the --list plan as one JSON object"
 msgstr "将 --list 计划输出为一个 JSON 对象"
+
+#: zone-editor.py
+msgid "Shared layout"
+msgstr "共享布局"
+
+#: zone-editor.py
+msgid "The workspace whose layout is on the canvas; the desktop does not change"
+msgstr "画布上显示其布局的工作区；桌面不会切换"
+
+#: zone-editor.py
+msgid "Save changes before switching workspaces."
+msgstr "切换工作区前请保存更改。"
+
+#: zone-editor.py
+msgid "Workspace layout not read: {}"
+msgstr "无法读取工作区布局：{}"
+
+#: zone-editor.py
+msgid "Workspace {} layout; the desktop is not switched."
+msgstr "工作区 {} 的布局；桌面不会切换。"
+
+#: zone-editor.py
+msgid "{} keeps its own zones on workspace {}."
+msgstr "{} 在工作区 {} 中保留自己的区域。"
+
+#: zone-editor.py
+msgid "this workspace has no zones - add a zone before saving"
+msgstr "此工作区没有区域 — 保存前请添加区域"
+
+#: zone-editor.py
+msgid "workspace layout not saved: {}"
+msgstr "工作区布局未保存：{}"
+
+#: zone-editor.py
+msgid "Workspace {} saved: {}"
+msgstr "工作区 {} 已保存：{}"

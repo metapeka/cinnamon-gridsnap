@@ -4176,3 +4176,39 @@ msgstr "Сохранённый файл или папка недоступны"
 #: zone_workspace_start_ui.py
 msgid "print the --list plan as one JSON object"
 msgstr "вывести план --list одним объектом JSON"
+
+#: zone-editor.py
+msgid "Shared layout"
+msgstr "Общая раскладка"
+
+#: zone-editor.py
+msgid "The workspace whose layout is on the canvas; the desktop does not change"
+msgstr "Рабочая область, чья раскладка на холсте; рабочий стол не переключается"
+
+#: zone-editor.py
+msgid "Save changes before switching workspaces."
+msgstr "Сохраните изменения перед сменой рабочей области."
+
+#: zone-editor.py
+msgid "Workspace layout not read: {}"
+msgstr "раскладка рабочей области не прочитана: {}"
+
+#: zone-editor.py
+msgid "Workspace {} layout; the desktop is not switched."
+msgstr "Раскладка рабочей области {}; рабочий стол не переключается."
+
+#: zone-editor.py
+msgid "{} keeps its own zones on workspace {}."
+msgstr "{} сохраняет свои зоны в рабочей области {}."
+
+#: zone-editor.py
+msgid "this workspace has no zones - add a zone before saving"
+msgstr "в этой рабочей области нет зон — добавьте зону перед сохранением"
+
+#: zone-editor.py
+msgid "workspace layout not saved: {}"
+msgstr "раскладка рабочей области не сохранена: {}"
+
+#: zone-editor.py
+msgid "Workspace {} saved: {}"
+msgstr "Рабочая область {} сохранена: {}"

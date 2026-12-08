@@ -20,6 +20,7 @@ import io
 import json
 import os
 import re
+import tempfile
 
 import zone_actions
 import zone_tabs
@@ -1659,6 +1660,249 @@ def read_profile_sets(name, conf_path=None):
     default, monitors = _zone_sets(path)
     extra = load_extra_sections(path, sections=["rules", "ignore"])
     return (default or []), extra.get("rules") or [], monitors, extra.get("ignore") or []
+
+
+# ------------------------------------------------ the workspace editor without switching
+
+
+_EDITOR_EXTRA_SECTIONS = ("rules", "ignore")
+
+
+def _editor_workspace(value):
+    """The EWMH workspace number of the editor: zero-based, without ``bool``."""
+    if isinstance(value, bool) or not isinstance(value, int) or value < 0:
+        raise ValueError(
+            _("workspace must be a nonnegative integer: {value!r}").format(value=value)
+        )
+    return value
+
+
+def _editor_extra(extra):
+    """Only ``[rules]``/``[ignore]``, as fresh line lists — the editor's contract."""
+    if extra is None:
+        return {}
+    if not isinstance(extra, dict):
+        raise ValueError(_("extra sections must be a dictionary: {value!r}").format(value=extra))
+    result = {}
+    for key, body in extra.items():
+        name = str(key).strip().lower()
+        if name not in _EDITOR_EXTRA_SECTIONS:
+            raise ValueError(
+                _("unexpected section in extra: {name!r}").format(name=key)
+            )
+        if body is None:
+            body = []
+        if not isinstance(body, (list, tuple)):
+            raise ValueError(
+                _("section [{name}] must be a list of lines").format(name=name)
+            )
+        result[name] = list(body)
+    return result
+
+
+def _validate_editor_zone_set(zones, label):
+    """Reject a set the tiler could not read back: no zones, bad geometry, repeated names."""
+    try:
+        empty = not zones
+    except TypeError:
+        empty = False
+    if empty:
+        raise ValueError(_("empty zone set: {label}").format(label=label))
+    seen = set()
+    for zone in zones:
+        name = getattr(zone, "name", None)
+        if not isinstance(name, str) or not name.strip():
+            raise ValueError(
+                _("zone in {label} has an empty name").format(label=label)
+            )
+        key = name.strip().casefold()
+        if key in seen:
+            raise ValueError(
+                _("zone {name!r} is repeated in {label}").format(name=name, label=label)
+            )
+        seen.add(key)
+        try:
+            x, y, w, h = (
+                float(getattr(zone, field)) for field in ("x", "y", "w", "h")
+            )
+        except (AttributeError, TypeError, ValueError):
+            raise ValueError(
+                _("zone {name!r} in {label} has malformed geometry").format(
+                    name=name, label=label
+                )
+            ) from None
+        # The same bounds as `zone-tiler.Grid._parse_zone`: a negative size or a
+        # rectangle beyond the work area is not representable in zones.conf.
+        if not (
+            0 <= x < 1
+            and 0 <= y < 1
+            and w > 0
+            and h > 0
+            and x + w <= 1.0001
+            and y + h <= 1.0001
+        ):
+            raise ValueError(
+                _("zone {name!r} in {label} has geometry outside the work area").format(
+                    name=name, label=label
+                )
+            )
+
+
+def _editor_monitor_sets(monitor_sets):
+    """``{output: [Zone]}`` with validated, non-empty sets; ``None`` — no monitor sets."""
+    if monitor_sets is None:
+        return {}
+    if not isinstance(monitor_sets, dict):
+        raise ValueError(
+            _("monitor sets must be a dictionary: {value!r}").format(value=monitor_sets)
+        )
+    result = {}
+    for output, zones in monitor_sets.items():
+        name = _clean_monitor(output)
+        if name is None:
+            raise ValueError(_("empty output name: {output!r}").format(output=output))
+        _validate_editor_zone_set(zones, name)
+        result[name] = zones
+    return result
+
+
+def _editor_monitor_overrides(conf_path):
+    """Casefolded outputs whose ``[monitors]`` profile is an existing file."""
+    result = set()
+    for output, name in load_monitor_map(conf_path).items():
+        if _saved_profile_path(name, conf_path):
+            result.add(str(output).strip().casefold())
+    return result
+
+
+def load_workspace_editor_state(conf_path, workspace):
+    """The editor state of one workspace, without switching the real desktop.
+
+    ``workspace`` is the zero-based EWMH number (``bool`` is not a number here).
+    Returns ``(sets, extra, profile, monitor_overrides)``:
+
+    * ``sets`` — ``{None | output: [Zone]}`` from the workspace profile if its file
+      exists, otherwise the shared ``zones.conf`` via :func:`load_zone_sets`; a
+      monitor-bound profile never supplies these zones (see ``monitor_overrides``);
+    * ``extra`` — only ``[rules]`` and ``[ignore]``, as fresh line lists;
+    * ``profile`` — the effective profile name, or ``None`` for the shared config;
+    * ``monitor_overrides`` — casefolded outputs with an existing monitor profile.
+
+    Every call parses the files again, so lists and ``Zone`` objects are independent;
+    nothing is written.
+    """
+    workspace = _editor_workspace(workspace)
+    name = load_workspace_map(conf_path).get(workspace + 1)
+    path = _saved_profile_path(name, conf_path) if name else None
+    if path is not None:
+        default, monitors = _zone_sets(path)
+        sets = {}
+        if default is not None:
+            sets[None] = default
+        sets.update(monitors)
+        extra = load_extra_sections(path, sections=list(_EDITOR_EXTRA_SECTIONS))
+        profile = sanitize_profile_name(name)
+    else:
+        # The legacy fallback of the tiler: no (or a missing) workspace profile means
+        # the shared config; a missing file is not a reason to fail the editor.
+        sets = load_zone_sets(conf_path)
+        extra = load_extra_sections(conf_path, sections=list(_EDITOR_EXTRA_SECTIONS))
+        profile = None
+    return sets, extra, profile, _editor_monitor_overrides(conf_path)
+
+
+def _new_editor_profile_name(conf_path, workspace):
+    """A private, collision-safe profile name for a workspace snapshot.
+
+    The file and every binding in ``[workspaces]``/``[monitors]`` are taken into
+    account: creating a name that another binding points at would silently change
+    that workspace or screen.
+    """
+    taken = {sanitize_profile_name(n) for n in load_workspace_map(conf_path).values()}
+    taken.update(sanitize_profile_name(n) for n in load_monitor_map(conf_path).values())
+    taken.discard("")
+    base = f"workspace-{workspace + 1}"
+    name, index = base, 2
+    while name in taken or os.path.exists(profile_path(name, conf_path)):
+        name = f"{base}-{index}"
+        index += 1
+    return name
+
+
+def _commit_workspace_binding(conf_path, workspace, profile_name):
+    """Point ``[workspaces]`` at ``profile_name`` atomically, preserving all other lines.
+
+    The section is edited on a same-directory copy of the original bytes, and the
+    original is compared again right before ``os.replace``: a concurrent edit is
+    reported instead of being clobbered. The copy keeps the original mode.
+    """
+    directory = os.path.dirname(os.path.abspath(conf_path))
+    if directory:
+        os.makedirs(directory, exist_ok=True)
+    try:
+        with open(conf_path, "rb") as fh:
+            original = fh.read()
+        mode = os.stat(conf_path).st_mode & 0o7777
+    except FileNotFoundError:
+        original = None
+        mode = 0o644
+    handle, draft = tempfile.mkstemp(prefix=".zones-", suffix=".tmp", dir=directory or ".")
+    try:
+        with os.fdopen(handle, "wb") as fh:
+            if original is not None:
+                fh.write(original)
+        os.chmod(draft, mode)
+        mapping = load_workspace_map(draft)
+        mapping[workspace + 1] = profile_name
+        save_workspace_map(draft, mapping)
+        try:
+            with open(conf_path, "rb") as fh:
+                current = fh.read()
+        except FileNotFoundError:
+            current = None
+        if current != original:
+            raise RuntimeError(
+                _("zones.conf changed while saving: nothing was written")
+            )
+        os.replace(draft, conf_path)
+    except BaseException:
+        with contextlib.suppress(OSError):
+            os.unlink(draft)
+        raise
+
+
+def save_workspace_editor_state(conf_path, workspace, default_zones, monitor_sets, extra):
+    """Save one workspace's layout as a fresh private profile and bind it there.
+
+    The zones, rules and ignore entries are validated first: empty or malformed
+    geometry, repeated zone names and rules pointing at absent zones are
+    ``ValueError`` before anything is written. The new profile is a snapshot, so
+    a profile shared by several workspaces (or a monitor profile) is never
+    overwritten; the name is collision-safe with every existing binding and file.
+    Only ``[workspaces]`` changes in ``conf_path``, via a staged atomic replace
+    that preserves the other sections byte for byte.
+
+    Returns the new profile name. If the map commit fails, the already written
+    profile is left unreferenced on purpose: it is a safety backup, not reused.
+    """
+    workspace = _editor_workspace(workspace)
+    monitors = _editor_monitor_sets(monitor_sets)
+    _validate_editor_zone_set(default_zones, _("default set"))
+    extra = _editor_extra(extra)
+    targets = list(default_zones)
+    for zones in monitors.values():
+        targets.extend(zones)
+    dangling = missing_rule_targets(extra, targets)
+    if dangling:
+        raise ValueError(
+            _("rules point at missing zones: {pairs}").format(
+                pairs=", ".join(f"{sel} = {zone}" for sel, zone in dangling)
+            )
+        )
+    name = _new_editor_profile_name(conf_path, workspace)
+    save_zone_sets(profile_path(name, conf_path), default_zones, monitors, extra)
+    _commit_workspace_binding(conf_path, workspace, name)
+    return name
 
 
 def read_profile(name, conf_path=None):

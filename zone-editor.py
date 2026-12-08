@@ -804,6 +804,12 @@ class Editor(Gtk.Window):
         self._this_desk_resetting = False
         self._this_desk_backend_value = None
         self._this_desk_names = None
+        # Workspace editing: the header combo swaps the canvas between the shared layout
+        # and the separate layout of one workspace. The desktop itself never changes.
+        self.edit_workspace = None
+        self.workspace_edit_count = desktops_count() or 1
+        self.workspace_monitor_overrides = frozenset()
+        self._shared_canvas_state = None
         self.set_default_size(1120, 700)
         self.set_border_width(10)
         self.connect("key-press-event", self.on_key)
@@ -999,7 +1005,9 @@ class Editor(Gtk.Window):
     def _own_set_row(self):
         """The first row of Profiles: the file's own set for this monitor — the way back."""
         name = self.current_monitor
-        if name is None:
+        if name is None or self.edit_workspace is not None:
+            # A workspace layout has no shared "own set": the monitor sections are loaded
+            # with the workspace itself and Save writes this workspace only.
             return None
         try:
             zones = load_zones(self.conf_path, monitor=name)
@@ -1056,6 +1064,7 @@ class Editor(Gtk.Window):
         title = Gtk.Label(label=_("Layout"), xalign=0)
         title.get_style_context().add_class("editor-heading")
         bar.pack_start(title, False, False, 0)
+        bar.pack_start(self._build_workspace_edit_combo(), False, False, 0)
 
         self.mon_combo = Gtk.ComboBoxText()
         for name, rect in self.combo_entries:
@@ -1083,6 +1092,149 @@ class Editor(Gtk.Window):
 
         bar.pack_start(self.build_more_menu(), False, False, 0)
         return bar
+
+    # ---- workspace editing: the same canvas, one saved workspace layout at a time
+
+    def _build_workspace_edit_combo(self):
+        """The Shared/Workspace switch: it changes the canvas only, never the desktop."""
+        self.workspace_edit_combo = Gtk.ComboBoxText()
+        self.workspace_edit_combo.append_text(_("Shared layout"))
+        for number in range(self.workspace_edit_count):
+            self.workspace_edit_combo.append_text(_("Workspace {}").format(number + 1))
+        self.workspace_edit_combo.set_active(0)
+        self.workspace_edit_combo.set_tooltip_text(
+            _("The workspace whose layout is on the canvas; the desktop does not change")
+        )
+        self.workspace_edit_combo.connect("changed", self.on_edit_workspace_changed)
+        return self.workspace_edit_combo
+
+    def on_edit_workspace_changed(self, combo):
+        if self._loading:
+            return
+        index = combo.get_active()
+        workspace = None if index <= 0 else index - 1
+        if not self.select_edit_workspace(workspace):
+            self._sync_workspace_edit_combo()
+
+    def _sync_workspace_edit_combo(self):
+        combo = getattr(self, "workspace_edit_combo", None)
+        if combo is None:
+            return
+        self._loading = True
+        try:
+            combo.set_active(0 if self.edit_workspace is None else self.edit_workspace + 1)
+        finally:
+            self._loading = False
+
+    def select_edit_workspace(self, workspace):
+        """Put one workspace's layout on the canvas (``None`` — the shared layout).
+
+        Returns ``False`` when the switch was refused: a dirty draft has to be saved
+        first, and an unreadable workspace layout leaves the canvas as it was.
+        """
+        if workspace is not None and (
+            isinstance(workspace, bool)
+            or not isinstance(workspace, int)
+            or not 0 <= workspace < self.workspace_edit_count
+        ):
+            return False
+        if workspace == self.edit_workspace:
+            return True
+        if getattr(self.canvas, "drag", None) is not None:
+            self.canvas.end_drag()
+        if self.dirty:
+            self.set_status(_("Save changes before switching workspaces."))
+            return False
+        profile = None
+        state = self._shared_canvas_state if workspace is None else None
+        if state is not None:
+            self._restore_canvas_state(state)
+            profile = state["profile_source"]
+            self._shared_canvas_state = None
+            self.workspace_monitor_overrides = frozenset()
+        else:
+            try:
+                from zone_config import load_workspace_editor_state
+
+                sets, extra, profile, overrides = load_workspace_editor_state(
+                    self.conf_path, workspace
+                )
+            except (ImportError, AttributeError, SystemExit, ValueError, OSError) as exc:
+                self.set_status(_("Workspace layout not read: {}").format(exc))
+                return False
+            if self._shared_canvas_state is None:
+                # Only a loaded workspace switches the canvas: a failed read leaves the
+                # Shared state untouched, so it stays the one to keep aside.
+                self._shared_canvas_state = self._canvas_state()
+            sets = dict(sets or {})
+            self.default_zones = [zone.copy() for zone in sets.pop(None, [])]
+            self.sets = {
+                name: [zone.copy() for zone in zones] for name, zones in sets.items()
+            }
+            self.file_own = set(self.sets)
+            self.extra_sections = {
+                name: list(lines) for name, lines in (extra or {}).items()
+            }
+            self.edited = set()
+            self.workspace_monitor_overrides = frozenset(overrides or ())
+            own = {str(name).casefold() for name in (overrides or ())}
+            own |= {name.casefold() for name in self.sets}
+            self.default_monitor = next(
+                (name for name, _rect in self.combo_entries if name.casefold() not in own),
+                None,
+            )
+        self.edit_workspace = workspace
+        self.close_desktop_edit()
+        self._this_desk_clear_preview()
+        self.selected = None
+        if self.combo_entries:
+            self.show_monitor(self.current_monitor or self.combo_entries[0][0])
+        else:
+            self.zones = self.default_zones
+            self.refresh_panel()
+        self.profile_source = profile
+        self.set_dirty(False)
+        self._update_edit_mode_controls()
+        self._this_desk_sync()
+        self._sync_workspace_edit_combo()
+        if workspace is None:
+            self.set_status(_("Shared layout"))
+        else:
+            name = self.current_monitor
+            notice = None
+            if name is not None and name.casefold() in self.workspace_monitor_overrides:
+                notice = _("{} keeps its own zones on workspace {}.").format(
+                    name, workspace + 1
+                )
+            self.set_status(
+                notice
+                or _("Workspace {} layout; the desktop is not switched.").format(
+                    workspace + 1
+                )
+            )
+        return True
+
+    _CANVAS_KEYS = (
+        "default_zones", "sets", "file_own", "extra_sections",
+        "edited", "profile_source", "default_monitor",
+    )
+
+    def _canvas_state(self):
+        """The Shared canvas, kept aside while another workspace's layout is shown."""
+        return {key: getattr(self, key) for key in self._CANVAS_KEYS}
+
+    def _restore_canvas_state(self, state):
+        for key, value in state.items():
+            setattr(self, key, value)
+
+    def _update_edit_mode_controls(self):
+        """Live-desktop actions are off while a workspace layout is on the canvas."""
+        editing = self.edit_workspace is not None
+        for name in ("desktop_grid_item", "desktop_edit_item", "target_item",
+                     "test_item", "hotkeys_item"):
+            widget = getattr(self, name, None)
+            if widget is not None:
+                widget.set_sensitive(not editing)
 
     # ---- the "This workspace" surface: the active workspace, its saved apps, preview, start
 
@@ -1156,12 +1308,14 @@ class Editor(Gtk.Window):
         return backend
 
     def _this_desk_context(self):
-        """Read the active workspace and its saved recipe; never guess either."""
+        """Read the workspace whose recipe is on the canvas and its saved apps."""
         backend = self._this_desk_backend()
-        try:
-            workspace = backend.current()
-        except Exception:
-            workspace = None
+        workspace = self.edit_workspace
+        if workspace is None:
+            try:
+                workspace = backend.current()
+            except Exception:
+                workspace = None
         if isinstance(workspace, bool) or not isinstance(workspace, int) or workspace < 0:
             workspace = None
         error = None
@@ -1223,7 +1377,9 @@ class Editor(Gtk.Window):
         if getattr(self, "this_desk_preview_btn", None) is not None:
             self.this_desk_preview_btn.set_sensitive(ready)
         if getattr(self, "this_desk_start_btn", None) is not None:
-            self.this_desk_start_btn.set_sensitive(ready and not self.this_desk_running)
+            self.this_desk_start_btn.set_sensitive(
+                ready and not self.this_desk_running and self.edit_workspace is None
+            )
         if not ready:
             self._this_desk_clear_preview()
 
@@ -1367,6 +1523,9 @@ class Editor(Gtk.Window):
         """Explicit Start of the saved recipe, off the UI thread, with its report."""
         if self.this_desk_running:
             return
+        if self.edit_workspace is not None:
+            self.set_status(_("Switch to this workspace before starting it."))
+            return
         self._this_desk_sync()
         workspace = self.this_desk_workspace
         if not self._this_desk_ready() or workspace is None:
@@ -1488,14 +1647,17 @@ class Editor(Gtk.Window):
         self.desktop_btn.set_popover(self.desktop_pop)
         box = Gtk.Box(orientation=Gtk.Orientation.VERTICAL, spacing=4)
         box.set_border_width(6)
-        for label, callback in (
-            (_("Show the saved desktop grid"), self.on_show_grid),
-            (_("Edit the draft on the desktop"), self.on_edit_desktop),
-            (_("Workspace startup…"), self.on_workspace_start),
-        ):
-            box.pack_start(self._menu_item(
-                label, lambda action=callback: self._from_popover(self.desktop_pop, action),
-            ), False, False, 0)
+
+        def item(label, callback):
+            row = self._menu_item(
+                label, lambda: self._from_popover(self.desktop_pop, callback),
+            )
+            box.pack_start(row, False, False, 0)
+            return row
+
+        self.desktop_grid_item = item(_("Show the saved desktop grid"), self.on_show_grid)
+        self.desktop_edit_item = item(_("Edit the draft on the desktop"), self.on_edit_desktop)
+        item(_("Workspace startup…"), self.on_workspace_start)
         self.desktop_pop.add(box)
         box.show_all()
         return self.desktop_btn
@@ -1516,7 +1678,7 @@ class Editor(Gtk.Window):
             dialog.run()
             dialog.destroy()
             return
-        show(self, backend, count, current)
+        show(self, backend, count, current, initial_workspace=self.edit_workspace)
 
     def build_more_menu(self):
         """Everything off the common path, grouped by what it does, the destructive item apart."""
@@ -1555,10 +1717,14 @@ class Editor(Gtk.Window):
         item(_("Reload theme.conf"), self.on_theme_reload)
         box.pack_start(Gtk.Separator(), False, False, 4)
         heading(_("Placement"))
-        item(_("Place the window on another monitor…"), self.open_target_menu)
-        item(_("Place the active window into the selected zone"), self.on_test)
+        self.target_item = item(
+            _("Place the window on another monitor…"), self.open_target_menu
+        )
+        self.test_item = item(
+            _("Place the active window into the selected zone"), self.on_test
+        )
         heading(_("Shortcuts"))
-        item(_("Apply hotkeys in Cinnamon"), self.on_hotkeys)
+        self.hotkeys_item = item(_("Apply hotkeys in Cinnamon"), self.on_hotkeys)
         item(_("Overview of saved shortcuts…"), self.show_shortcuts_overview)
         # The one irreversible row: its own gap and a warning icon, never under the pointer
         # that was aiming at the last harmless item.
@@ -2074,6 +2240,10 @@ class Editor(Gtk.Window):
         self._loading = False
         self.refresh_panel()
         self.refresh_workspace_hint()
+        if self.edit_workspace is not None and name.casefold() in self.workspace_monitor_overrides:
+            self.set_status(_("{} keeps its own zones on workspace {}.").format(
+                name, self.edit_workspace + 1
+            ))
         self.repaint_canvases()
 
     def set_zones(self, zones):
@@ -2978,6 +3148,8 @@ class Editor(Gtk.Window):
 
         ``False`` — the config was not written (rules refer to missing zones).
         """
+        if self.edit_workspace is not None:
+            return self._save_workspace()
         if not self.default_zones:
             self.set_status(_(
                 "the default set [zones] has no zones - add a zone on a monitor that inherits it (or in its sections)"
@@ -3009,6 +3181,63 @@ class Editor(Gtk.Window):
             ).format(self.conf_path, len(self.default_zones), len(write))
         )
         return True
+
+    def _save_workspace(self):
+        """Write this workspace's sets, rules and exclusions; explicitly and only on Save."""
+        if not self.default_zones:
+            self.set_status(_("this workspace has no zones - add a zone before saving"))
+            return False
+        dangling = missing_rule_targets(self.extra_sections, self._all_zone_names())
+        if dangling:
+            self.set_status(_dangling_rules_status(dangling))
+            return False
+        monitor_sets = {
+            name: zones
+            for name, zones in self.sets.items()
+            if name != self.default_monitor
+            and (name in self.file_own or name in self.edited)
+        }
+        workspace = self.edit_workspace
+        try:
+            from zone_config import save_workspace_editor_state
+
+            name = save_workspace_editor_state(
+                self.conf_path,
+                workspace,
+                self.default_zones,
+                monitor_sets,
+                self.extra_sections,
+            )
+        except (ImportError, AttributeError, SystemExit, ValueError, OSError, RuntimeError) as exc:
+            self.set_status(_("workspace layout not saved: {}").format(exc))
+            return False
+        self.file_own = set(monitor_sets)
+        self.edited.clear()
+        self.set_dirty(False)
+        self._refresh_shared_workspace_map()
+        self.refresh_workspace_hint()
+        self.set_status(_("Workspace {} saved: {}").format(workspace + 1, name))
+        return True
+
+    def _refresh_shared_workspace_map(self):
+        """Re-read [workspaces] so a later Shared save cannot write the old map over it."""
+        target = None
+        if self._shared_canvas_state is not None:
+            target = self._shared_canvas_state["extra_sections"]
+        elif self.edit_workspace is None:
+            target = self.extra_sections
+        if target is None:
+            return
+        try:
+            lines = load_extra_sections(
+                self.conf_path, sections=["workspaces"]
+            ).get("workspaces")
+        except (SystemExit, ValueError, OSError):
+            return
+        if lines:
+            target["workspaces"] = lines
+        else:
+            target.pop("workspaces", None)
 
     def on_hotkeys(self):
         if not self.on_save():
