@@ -3621,7 +3621,7 @@ def main():
     )
     ap.add_argument("--monitor", type=int, default=0)
     args = ap.parse_args()
-    theme = zone_theme.load(args.conf)
+    theme = zone_theme.load_editor_theme(args.conf)
 
     if args.shot:
         win = Gtk.OffscreenWindow()
