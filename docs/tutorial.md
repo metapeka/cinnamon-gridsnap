@@ -157,7 +157,7 @@ python3 zone-tiler.py apply main --verify    # does the real frame match?
 below the 5% minimum, or no normal window is active. A key that does nothing: run
 `python3 setup-hotkeys.py --list`, re-run the installer after a config edit, and check that Cinnamon
 owns the combination. Stop the daemon before `undo` or `arrange`, which are not coordinated with
-it — see [README §11](../README.md#11-if-a-window-does-not-land-where-it-should).
+it — see [window placement troubleshooting](reference.md#troubleshooting).
 
 For workspace startup **[candidate]**, the last run reports every assignment in one of three
 categories: **Placed**, **Already open; left in place**, or a failure row whose reason is in the
