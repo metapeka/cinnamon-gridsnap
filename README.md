@@ -1,4 +1,4 @@
-# GridSnap for Cinnamon
+# <img src="icons/gridsnap-256.png" width="64" height="64" alt=""> GridSnap for Cinnamon
 
 [**English**](README.md) · [简体中文](README.zh.md) · [Русский](README.ru.md)
 

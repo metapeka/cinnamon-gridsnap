@@ -1,4 +1,4 @@
-# GridSnap：Cinnamon 窗口网格
+# <img src="icons/gridsnap-256.png" width="64" height="64" alt=""> GridSnap：Cinnamon 窗口网格
 
 [English](README.md) · **简体中文** · [Русский](README.ru.md)
 
