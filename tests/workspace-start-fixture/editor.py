@@ -156,10 +156,11 @@ class VisualGate(unittest.TestCase):
         first, second = (d.notebook.get_tab_label(d.notebook.get_nth_page(i)) for i in (0,1))
         labels = [lookup(first,"workspace-start-tab-0"),lookup(second,"workspace-start-tab-1")]
         self.assertTrue(all(labels))
-        self.assertIn("active", labels[0].get_text().lower())
-        self.assertIn("1", labels[0].get_text())
-        self.assertNotIn("active", labels[1].get_text().lower())
-        self.assertIn("0", labels[1].get_text())
+        self.assertEqual([label.get_text() for label in labels],["Workspace 1","Workspace 2"])
+        self.assertEqual([d._pages[i].tab_now_label.get_visible() for i in (0,1)],[True,False])
+        counts = [d._pages[i].tab_count_label for i in (0,1)]
+        self.assertEqual([count.get_visible() for count in counts],[True,False])
+        self.assertEqual([count.get_text() for count in counts],["1",""])
         self.assertTrue(d.run_btn.get_style_context().has_class("suggested-action"))
         self.assertFalse(d.restore_btn.get_style_context().has_class("suggested-action"))
         old_page = d.notebook.get_nth_page(1)
@@ -167,18 +168,18 @@ class VisualGate(unittest.TestCase):
         page = d._pages[1]
         d.select_zone(page,"main")
         page.app_combo.set_active_id("browser.desktop")
-        self.assertNotIn("0",labels[1].get_text())
-        self.assertIn("1",labels[1].get_text())
+        self.assertTrue(counts[1].get_visible())
+        self.assertEqual(counts[1].get_text(),"1")
         self.assertFalse(d.run_btn.get_sensitive())
         b.current = lambda: 1
         d._poll()
-        self.assertNotIn("active",labels[0].get_text().lower())
-        self.assertIn("active",labels[1].get_text().lower())
+        self.assertEqual([d._pages[i].tab_now_label.get_visible() for i in (0,1)],[False,True])
         self.assertIs(d.notebook.get_nth_page(1),old_page)
         self.assertEqual(d.notebook.get_current_page(),1)
         self.assertTrue(labels[1].get_tooltip_text())
         d.clear_selected(page)
-        self.assertIn("0",labels[1].get_text())
+        self.assertFalse(counts[1].get_visible())
+        self.assertEqual(counts[1].get_text(),"")
         self.assertFalse(b.writes)
 
 if __name__ == "__main__":

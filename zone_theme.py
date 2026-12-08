@@ -495,7 +495,8 @@ class Theme:
                 % (colors["bg_hover"], colors["fg"], colors["accent"]),
             ),
             (
-                ".editor-header button.suggested-action:disabled",
+                ".editor-header button.suggested-action:disabled, "
+                "#workspace-start-dialog button.suggested-action:disabled",
                 "background-color: %s; color: %s; border-color: %s;"
                 % (colors["bg_card"], colors["fg_muted"], colors["border"]),
             ),
