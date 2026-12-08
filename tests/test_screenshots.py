@@ -13,7 +13,8 @@ So what is checked is the pair of files and the script that produces them:
   decoded to their real size in the header — a screenshot, not a placeholder of the right name;
 * the editor is at least 1000×600 and the picker exactly the 1280×800 work area it renders: a
   picture shrunk below that stops being readable in a README;
-* both are referenced by all three READMEs and all three site pages: an image nothing shows is a
+* each overview shows the editor, each reference shows the picker, and the site pages show both.
+  An image nothing shows is a
   file that rots unnoticed (the link checks in `test_docs_languages`/`test_site_pages` prove the
   references resolve, this proves the images are the ones those references carry);
 * `tools/shoot-screens.sh` is executable and names both files: re-rendering is one command, not
@@ -51,6 +52,7 @@ PICKER_SIZE = (1280, 800)
 
 IMAGES = ("editor.png", "picker.png")
 SOURCES = ("README.md", "README.zh.md", "README.ru.md")
+REFERENCES = ("docs/reference.md", "docs/reference.zh.md", "docs/reference.ru.md")
 PAGES = ("index.html", "index.zh.html", "index.ru.html")
 
 
@@ -96,13 +98,10 @@ class ScreenshotsTest(unittest.TestCase):
             "picker.png is not the 1280×800 work area tools/shoot-screens.sh renders",
         )
 
-    def test_every_readme_shows_both_images(self):
-        for name in SOURCES:
-            text = read(name)
-            for image in IMAGES:
-                self.assertIn(
-                    f"site/assets/{image}", text, f"{name} does not show site/assets/{image}"
-                )
+    def test_every_readme_shows_editor_and_reference_shows_picker(self):
+        for overview, reference in zip(SOURCES, REFERENCES):
+            self.assertIn("](site/assets/editor.png)", read(overview), overview)
+            self.assertIn("](../site/assets/picker.png)", read(reference), reference)
 
     def test_every_page_shows_both_images(self):
         for name in PAGES:

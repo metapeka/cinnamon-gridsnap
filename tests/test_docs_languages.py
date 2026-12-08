@@ -1,24 +1,12 @@
 #!/usr/bin/env python3
 # -*- coding: utf-8 -*-
-"""Tests for the three language versions of the README: the structure and the links do not drift apart.
-
-The README exists in English (`README.md` — the main page of the repository),
-simplified Chinese (`README.zh.md`) and Russian (`README.ru.md`). The translations
-are made separately from each other, so what diverges first is checked:
-
-* the file `README.en.md` is removed: `README.md` took over its role, and a second English
-  version next to it would fall behind again (as happened with the former `README.en.md`);
-* the section keys (`<!-- section: <slug> -->`) are the same in all three and go in
-  one order — they show that a translation neither lost nor added a section;
-* every version has a language switcher with links to the two others;
-* the images that the READMEs link to exist.
-
-Running: `python3 -m unittest discover -s tests` or `python3 tests/test_docs_languages.py`.
-"""
+"""Check language parity and navigation in the GridSnap overview and reference."""
 
 import os
 import re
 import unittest
+from pathlib import Path
+from urllib.parse import unquote, urlsplit
 
 
 try:
@@ -31,6 +19,7 @@ ROOT = os.path.dirname(HERE)
 
 # The main one is English: the language order is en → zh → ru.
 SOURCES = ("README.md", "README.zh.md", "README.ru.md")
+REFERENCES = ("docs/reference.md", "docs/reference.zh.md", "docs/reference.ru.md")
 SECTION_RE = re.compile(r"<!--\s*section:\s*([a-z0-9-]+)\s*-->")
 IMAGE_RE = re.compile(r"!\[[^\]]*\]\(([^)\s]+)")
 
@@ -49,15 +38,36 @@ class ReadmeLanguagesTest(unittest.TestCase):
             "README.en.md остался: английская версия должна быть одна (README.md)",
         )
 
-    def test_section_keys_are_the_same_everywhere(self):
-        keys = {name: SECTION_RE.findall(read(name)) for name in SOURCES}
-        main = keys[SOURCES[0]]
-        self.assertGreater(len(main), 20, "в README почти нет ключей разделов")
-        for name, found in keys.items():
-            self.assertEqual(found, main, f"разделы {name} разошлись с README.md")
-            self.assertEqual(
-                len(set(found)), len(found), f"в {name} ключ раздела повторяется"
-            )
+    def test_section_keys_match_for_each_document(self):
+        for sources, minimum in ((SOURCES, 4), (REFERENCES, 21)):
+            keys = {name: SECTION_RE.findall(read(name)) for name in sources}
+            main = keys[sources[0]]
+            self.assertGreaterEqual(len(main), minimum, f"Missing sections in {sources[0]}")
+            for name, found in keys.items():
+                self.assertEqual(found, main, f"Sections in {name} differ from {sources[0]}")
+                self.assertEqual(len(set(found)), len(found), f"Duplicate section in {name}")
+
+    def test_readme_stays_short_and_links_to_its_reference(self):
+        for name, reference in zip(SOURCES, REFERENCES):
+            text = read(name)
+            self.assertLessEqual(len(text.splitlines()), 100, name)
+            self.assertIn(f"]({reference}", text, name)
+            self.assertIn(f"](../{name})", read(reference), reference)
+            self.assertEqual(len(IMAGE_RE.findall(text)), 1, name)
+            self.assertLessEqual(text.count("<details>"), 2, name)
+            self.assertEqual(text.count("<details>"), text.count("</details>"), name)
+
+    def test_overview_and_reference_file_links_exist(self):
+        link = re.compile(r"\]\(([^)\s]+)\)")
+        for name in (*SOURCES, *REFERENCES):
+            text = re.sub(r"^\x60{3,}[^\n]*\n.*?^\x60{3,}[^\n]*$", "", read(name),
+                          flags=re.MULTILINE | re.DOTALL)
+            for target in link.findall(text):
+                uri = urlsplit(target)
+                if uri.scheme or uri.netloc or not uri.path:
+                    continue
+                path = Path(ROOT) / Path(name).parent / unquote(uri.path)
+                self.assertTrue(path.exists(), f"{name}: missing {target}")
 
     def test_language_switcher_links_the_other_two(self):
         for name in SOURCES:
