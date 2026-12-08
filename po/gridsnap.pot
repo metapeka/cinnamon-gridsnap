@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 13:35+0300\n"
+"POT-Creation-Date: 2026-12-08 13:55+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -3248,6 +3248,10 @@ msgid "Application unavailable"
 msgstr ""
 
 #: zone_workspace_start_live.py
+msgid "Needs a window class"
+msgstr ""
+
+#: zone_workspace_start_live.py
 msgid "Resource is not a safe local file, directory, or HTTP(S) URL"
 msgstr ""
 
@@ -3342,6 +3346,10 @@ msgstr ""
 
 #: zone_workspace_start_ui.py
 msgid "Open the assigned app on this workspace."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Enter or copy the window class."
 msgstr ""
 
 #: zone_workspace_start_ui.py
@@ -3562,11 +3570,7 @@ msgid "Zone {}: no application assigned"
 msgstr ""
 
 #: zone_workspace_start_ui.py
-msgid "Cancel application selection"
-msgstr ""
-
-#: zone_workspace_start_ui.py
-msgid "Enter a window class for this application or copy it from an open window."
+msgid "Needs a window class: copy one from an open window or enter it and apply."
 msgstr ""
 
 #: zone_workspace_start_ui.py
@@ -3688,10 +3692,6 @@ msgstr ""
 
 #: zone_workspace_start_ui.py
 msgid "Start and Restore work on the active workspace only."
-msgstr ""
-
-#: zone_workspace_start_ui.py
-msgid "Apply the window class or cancel this selection first."
 msgstr ""
 
 #: zone_workspace_start_ui.py

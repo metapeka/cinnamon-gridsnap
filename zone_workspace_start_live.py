@@ -25,6 +25,7 @@ STATUS = {
     "existing": _("Already open; left in place"),
     "no-target": _("Monitor or zone unavailable"),
     "no-app": _("Application unavailable"),
+    "pending-class": _("Needs a window class"),
     "invalid-resource": _("Resource is not a safe local file, directory, or HTTP(S) URL"),
     "unsupported-resource": _("The selected application does not accept this kind of resource"),
     "missing-resource": _("The saved file or folder is unavailable"),

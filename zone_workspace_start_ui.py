@@ -39,6 +39,7 @@ STATUS_COLOURS = {
     "existing": (0.38, 0.72, 0.83, 0.50),
     "no-target": (0.55, 0.55, 0.55, 0.80),
     "no-app": (0.85, 0.55, 0.24, 0.90),
+    "pending-class": (0.85, 0.55, 0.24, 0.90),
     "invalid-resource": (0.85, 0.55, 0.24, 0.90),
     "unsupported-resource": (0.85, 0.55, 0.24, 0.90),
     "missing-resource": (0.85, 0.55, 0.24, 0.90),
@@ -79,6 +80,7 @@ def _next_action_text(key):
         "match": _("Narrow the window title filter."),
         "workspace": _("Return to the saved workspace."),
         "open": _("Open the assigned app on this workspace."),
+        "class": _("Enter or copy the window class."),
         "missing-monitor": _("Reconnect the assigned monitor."),
         "missing-zone": _("Choose a zone that still exists."),
     }.get(key)
@@ -343,7 +345,7 @@ class _WorkspacePage:
         self.outputs = {}
         self.zones = {}
         self.selected = None
-        self.draft_app = None
+        self.class_for = None
         self.status_by_slot = {}
         self.zone_status = {}
         self.output_error = None
@@ -955,8 +957,6 @@ class _WorkspaceStartDialog(Gtk.Dialog):
 
     def _page_app_id(self, page):
         """The application the editor is pinned to, independent of a filtered chooser."""
-        if page.draft_app is not None:
-            return page.draft_app
         slot = self._find_slot(page, page.selected) if page.selected is not None else None
         return slot.app if slot is not None else NO_APP
 
@@ -1059,7 +1059,6 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             page.outputs = outputs
             names = [name for name in outputs if isinstance(name, str)]
             if page.output not in names:
-                page.draft_app = None
                 page.output = names[0] if names else None
 
             combo = page.output_combo
@@ -1073,8 +1072,6 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             page.zones = dict(outputs.get(page.output, {})) if page.output is not None else {}
             if not keep_selection or page.selected not in page.zones:
                 page.selected = None
-            if page.selected is None:
-                page.draft_app = None
 
             page.zone_combo.remove_all()
             for zone in page.zones:
@@ -1096,7 +1093,6 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         page.output = output if output in page.outputs else None
         page.zones = dict(page.outputs.get(page.output, {})) if page.output is not None else {}
         page.selected = None
-        page.draft_app = None
         page.updating = True
         try:
             page.zone_combo.remove_all()
@@ -1118,7 +1114,6 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             self._update_editor(page)
             return
         page.selected = zone
-        page.draft_app = None
         page.updating = True
         try:
             if zone is None:
@@ -1144,7 +1139,6 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             page.output = output
             page.zones = dict(page.outputs.get(output, {}))
             page.selected = None
-            page.draft_app = None
             page.updating = True
             try:
                 page.output_combo.set_active(list(page.outputs).index(output))
@@ -1173,6 +1167,10 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         page.status_by_slot = {}
         for index, slot in enumerate(slots):
             code = statuses[index] if index < len(statuses) and isinstance(statuses[index], str) else ""
+            # An incomplete assignment is pending whatever a backend says; it
+            # must read as such in the canvas, the list and the run report.
+            if workspace_start.needs_class(slot):
+                code = "pending-class"
             page.status_by_slot[(slot.output.casefold(), slot.zone)] = code
 
         page.zone_status = {}
@@ -1284,16 +1282,19 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             self._recipes.pop(page.workspace, None)
 
     def _update_editor(self, page):
-        drafting = page.draft_app is not None
-        page.class_row.set_visible(drafting)
-        if not drafting and page.class_entry.get_text():
-            page.class_entry.set_text("")
+        slot = self._find_slot(page, page.selected) if page.selected is not None else None
+        pending = slot is not None and workspace_start.needs_class(slot)
+        page.class_row.set_visible(pending)
+        class_key = (slot.output.casefold(), slot.zone) if pending else None
+        if page.class_for != class_key:
+            page.class_for = class_key
+            if page.class_entry.get_text():
+                page.class_entry.set_text("")
         if page.selected is None:
             page.editor.hide()
             page.zone_status_label.set_text(_("Select a zone to edit its application."))
             return
 
-        slot = self._find_slot(page, page.selected)
         code = page.zone_status.get(page.selected, "")
         if slot is not None:
             page.zone_status_label.set_text(
@@ -1310,26 +1311,25 @@ class _WorkspaceStartDialog(Gtk.Dialog):
 
         page.updating = True
         try:
-            app_id = page.draft_app if drafting else (slot.app if slot is not None else None)
-            self._select_app(page, app_id)
+            self._select_app(page, slot.app if slot is not None else None)
 
-            title = slot.title if slot is not None and not drafting else ""
+            title = slot.title if slot is not None else ""
             if page.title_entry.get_text() != title:
                 page.title_entry.set_text(title)
-            resource = slot.resource if slot is not None and not drafting else ""
+            resource = slot.resource if slot is not None else ""
             if page.resource_entry.get_text() != resource:
                 page.resource_entry.set_text(resource)
         finally:
             page.updating = False
 
-        page.title_entry.set_sensitive(slot is not None and not drafting)
-        page.resource_entry.set_sensitive(slot is not None and not drafting)
-        page.use_window_btn.set_sensitive(slot is not None or drafting)
-        page.clear_btn.set_sensitive(slot is not None or drafting)
-        page.clear_btn.set_label(_("Cancel application selection") if drafting else _("Clear assignment"))
-        if drafting:
+        page.title_entry.set_sensitive(slot is not None)
+        page.resource_entry.set_sensitive(slot is not None)
+        page.use_window_btn.set_sensitive(slot is not None)
+        page.clear_btn.set_sensitive(slot is not None)
+        page.clear_btn.set_label(_("Clear assignment"))
+        if pending:
             page.editor_note.set_text(
-                _("Enter a window class for this application or copy it from an open window.")
+                _("Needs a window class: copy one from an open window or enter it and apply.")
             )
         elif slot is not None and slot.title:
             page.editor_note.set_text(
@@ -1366,36 +1366,32 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         _name, startup_class, _installed = entry
         slot = self._find_slot(page, page.selected)
         if slot is not None and slot.app == app_id:
-            page.draft_app = None
             self._update_editor(page)
             self._update_actions()
             return
         startup_class = startup_class.strip()
-        if startup_class and len(startup_class) <= MAX_FIELD:
-            page.draft_app = None
-            self._replace_slot(
-                page,
-                workspace_start.Slot(
-                    page.output, page.selected, app_id, startup_class.strip(), "",
-                ),
-            )
-            self._after_change(page)
-        else:
-            if page.draft_app != app_id:
-                page.class_entry.set_text("")
-            page.draft_app = app_id
-            self._update_editor(page)
-            self._update_actions()
+        if len(startup_class) > MAX_FIELD:
+            startup_class = ""
+        # An application without StartupWMClass still gets a real, savable
+        # assignment at once; an empty class marks it as needing one.
+        self._replace_slot(
+            page,
+            workspace_start.Slot(page.output, page.selected, app_id, startup_class),
+        )
+        self._after_change(page)
 
     def apply_manual_class(self, page):
-        if page.selected is None or page.draft_app is None:
+        if page.selected is None:
+            return
+        slot = self._find_slot(page, page.selected)
+        if slot is None or not workspace_start.needs_class(slot):
             return
         wm_class = page.class_entry.get_text().strip()
         if wm_class:
-            self._confirm_class(page, page.draft_app, wm_class)
+            self._confirm_class(page, slot.app, wm_class, slot)
 
     def details_changed(self, page):
-        if page.selected is None or page.draft_app is not None:
+        if page.selected is None:
             return
         slot = self._find_slot(page, page.selected)
         if slot is None:
@@ -1413,11 +1409,6 @@ class _WorkspaceStartDialog(Gtk.Dialog):
     def _remove_selected(self, page):
         if page.selected is None:
             return
-        if page.draft_app is not None:
-            page.draft_app = None
-            self._update_editor(page)
-            self._update_actions()
-            return
         slot = self._find_slot(page, page.selected)
         if slot is not None:
             self._remove_slot(page, slot)
@@ -1425,19 +1416,15 @@ class _WorkspaceStartDialog(Gtk.Dialog):
 
     def clear_slot(self, page, slot):
         self._remove_slot(page, slot)
-        if page.selected is not None and page.selected == slot.zone \
-                and page.output is not None \
-                and page.output.casefold() == slot.output.casefold():
-            page.draft_app = None
         self._after_change(page)
 
     def use_open_window(self, page):
         if page.selected is None:
             return
-        slot = None if page.draft_app is not None else self._find_slot(page, page.selected)
-        app_id = slot.app if slot is not None else page.draft_app
-        if not app_id:
+        slot = self._find_slot(page, page.selected)
+        if slot is None:
             return
+        app_id = slot.app
         try:
             windows = list(self.backend.open_windows(page.workspace) or [])
         except Exception as exc:
@@ -1451,7 +1438,7 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         if not windows:
             page.set_result(_("No open windows with a window class on this workspace."))
             return
-        preferred = slot.wm_class if slot is not None else self._app_meta[app_id][1]
+        preferred = slot.wm_class or self._app_meta[app_id][1]
         chosen = self._choose_window(windows, preferred)
         if chosen is None:
             return
@@ -1462,7 +1449,6 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         self._confirm_class(page, app_id, wm_class, slot)
 
     def _confirm_class(self, page, app_id, wm_class, slot=None):
-        page.draft_app = None
         self._replace_slot(
             page,
             workspace_start.Slot(
@@ -1720,8 +1706,6 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         page = self._current_page()
         if page is None:
             return
-        if page.draft_app is not None:
-            return
         if self._current_workspace() != page.workspace:
             page.set_result(_("Switch to this workspace before starting it."))
             return
@@ -1827,7 +1811,7 @@ class _WorkspaceStartDialog(Gtk.Dialog):
     def _retry_ready(self, page, slot, current):
         if self._destroyed or self._running or self._dirty or self._retrying is not None:
             return False
-        if page.draft_app is not None or current != page.workspace:
+        if current != page.workspace or workspace_start.needs_class(slot):
             return False
         record = self._last_run.get(page.workspace)
         if record is None or self._recipes.get(page.workspace, []) != record["slots"]:
@@ -1897,10 +1881,9 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         self._update_tab_labels(current)
         active = page is not None and current is not None and current == page.workspace
         has_slots = bool(page is not None and self._recipes.get(page.workspace))
-        pending = page is not None and page.draft_app is not None
         enabled = bool(
             active and not dirty and has_slots and not self._running
-            and not self._capturing and not pending
+            and not self._capturing
         )
         self.run_btn.set_sensitive(enabled)
         self.restore_btn.set_sensitive(enabled)
@@ -1913,8 +1896,6 @@ class _WorkspaceStartDialog(Gtk.Dialog):
             hint = _("Reading the windows on this desk…")
         elif not active:
             hint = _("Start and Restore work on the active workspace only.")
-        elif pending:
-            hint = _("Apply the window class or cancel this selection first.")
         elif dirty:
             hint = _("Save the recipe before starting or restoring.")
         elif not has_slots:

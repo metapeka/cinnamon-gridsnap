@@ -452,6 +452,7 @@ class Canvas(Gtk.DrawingArea):
 
         zones = self.editor.zones
         selected = self.editor.selected
+        apps = self.zone_apps()
         # large zones are drawn first, small ones on top — so the labels are not lost
         order = sorted(range(len(zones)), key=lambda i: zones[i].w * zones[i].h, reverse=True)
         for i in order:
@@ -474,7 +475,7 @@ class Canvas(Gtk.DrawingArea):
             cr.save()
             cr.rectangle(x + 2, y + 2, max(1, w - 4), max(1, h - 4))
             cr.clip()
-            self.draw_label(cr, z, x, y, w, h)
+            self.draw_label(cr, z, x, y, w, h, apps.get(z.name))
             cr.restore()
 
         # the work area frame
@@ -545,27 +546,45 @@ class Canvas(Gtk.DrawingArea):
             PangoCairo.show_layout(cr, layout)
         cr.restore()
 
-    def draw_label(self, cr, z, x, y, w, h):
+    def zone_apps(self):
+        """Zone name -> saved app label for this canvas.
+
+        The saved assignments are always visible, so the canvas needs no Preview
+        click. Preview, when on, replaces the same entries with its more detailed
+        map; the desktop edit overlay never gets app labels.
+        """
+        if self.desktop:
+            return {}
+        labels = {}
+        resolve = getattr(self.editor, "this_desk_assignment_labels", None)
+        if resolve is not None:
+            labels = dict(resolve() or {})
+        preview = getattr(self.editor, "this_desk_preview", None) or {}
+        if preview:
+            labels.update(preview)
+        return labels
+
+    def draw_label(self, cr, z, x, y, w, h, app=None):
         if w < 34 or h < 22:
             return
         theme = self.editor.theme
-        pad = 9
-        inner = max(10, w - 2 * pad)
+        narrow = w < 64
+        pad = 6 if narrow else 9
+        inner = max(8, w - 2 * pad)
         layout = self.create_pango_layout("")
         layout.set_width(int(inner * Pango.SCALE))
         layout.set_ellipsize(Pango.EllipsizeMode.END)
-        layout.set_font_description(Pango.FontDescription(theme.font_desc(11, bold=True)))
+        layout.set_font_description(
+            Pango.FontDescription(theme.font_desc(10 if narrow else 11, bold=True))
+        )
         layout.set_text(z.name, -1)
         cr.set_source_rgba(*theme.rgb("fg"), 0.92)
         cr.move_to(x + pad, y + pad - 2)
         PangoCairo.show_layout(cr, layout)
 
-        # The saved app of the zone, only on the main canvas and only while Preview is on.
-        preview = getattr(self.editor, "this_desk_preview", None) or {}
-        if self.desktop:
-            preview = {}
-        app = preview.get(z.name)
-        row = pad + 16
+        # The saved app of the zone, always on the main canvas (Preview supplies
+        # its own map); a narrow zone keeps the row but shortens the text.
+        row = pad + (14 if narrow else 16)
         app_shown = False
         if app and h >= row + 12:
             layout2 = self.create_pango_layout("")
@@ -802,6 +821,7 @@ class Editor(Gtk.Window):
         self._desktop_screen_handler = None
         # "This workspace" surface: the active workspace read from the existing backend,
         # its saved recipe, and the preview labels of the selected monitor's zones.
+        # The saved assignment labels themselves are derived from the slots on draw.
         self.this_desk_preview = {}
         self.this_desk_workspace = None
         self.this_desk_slots = []
@@ -1369,6 +1389,9 @@ class Editor(Gtk.Window):
         self.this_desk_recipe_error = error
         if changed or workspace is None or error is not None or not slots:
             self._this_desk_clear_preview()
+        if changed and getattr(self, "canvas", None) is not None:
+            # The canvas labels come from the slots; repaint even when Preview is off.
+            self.repaint_canvases()
         self._this_desk_update_header()
         self._this_desk_update_actions()
         return changed
@@ -1450,6 +1473,29 @@ class Editor(Gtk.Window):
             return {}
         self._this_desk_names = names
         return names
+
+    def this_desk_assignment_labels(self):
+        """Zone name -> localized saved app for the canvas workspace and monitor.
+
+        Only slots already read by ``_this_desk_sync`` count, and only where the
+        draft canvas still has that zone name: no X11 call and no labels from
+        another desk or output.
+        """
+        monitor = self.current_monitor
+        if monitor is None or not self.this_desk_slots:
+            return {}
+        zone_names = {zone.name for zone in self.zones}
+        if not zone_names:
+            return {}
+        wanted = monitor.casefold()
+        slots = [
+            slot for slot in self.this_desk_slots
+            if slot.output.casefold() == wanted and slot.zone in zone_names
+        ]
+        if not slots:
+            return {}
+        names = self._this_desk_app_names()
+        return {slot.zone: names.get(slot.app, slot.app) for slot in slots}
 
     def _this_desk_preview_toggled(self, button):
         if self._this_desk_resetting:

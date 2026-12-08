@@ -3246,6 +3246,10 @@ msgid "Application unavailable"
 msgstr "应用不可用"
 
 #: zone_workspace_start_live.py
+msgid "Needs a window class"
+msgstr "需要窗口类"
+
+#: zone_workspace_start_live.py
 msgid "Resource is not a safe local file, directory, or HTTP(S) URL"
 msgstr "需要安全的本地文件、目录或 HTTP(S) URL"
 
@@ -3341,6 +3345,10 @@ msgstr "请返回已保存的工作区。"
 #: zone_workspace_start_ui.py
 msgid "Open the assigned app on this workspace."
 msgstr "请在此工作区打开已分配的应用。"
+
+#: zone_workspace_start_ui.py
+msgid "Enter or copy the window class."
+msgstr "请输入或复制窗口类。"
 
 #: zone_workspace_start_ui.py
 msgid "Reconnect the assigned monitor."
@@ -3560,12 +3568,8 @@ msgid "Zone {}: no application assigned"
 msgstr "区域 {}：未指定应用"
 
 #: zone_workspace_start_ui.py
-msgid "Cancel application selection"
-msgstr "取消选择应用"
-
-#: zone_workspace_start_ui.py
-msgid "Enter a window class for this application or copy it from an open window."
-msgstr "请输入此应用的窗口类，或从已打开的窗口复制。"
+msgid "Needs a window class: copy one from an open window or enter it and apply."
+msgstr "需要窗口类：请从已打开的窗口复制，或输入后应用。"
 
 #: zone_workspace_start_ui.py
 msgid "Only windows whose title contains this text may be reused."
@@ -3687,10 +3691,6 @@ msgstr "工作区方案正在运行…"
 #: zone_workspace_start_ui.py
 msgid "Start and Restore work on the active workspace only."
 msgstr "启动和恢复仅在活动工作区可用。"
-
-#: zone_workspace_start_ui.py
-msgid "Apply the window class or cancel this selection first."
-msgstr "请先应用窗口类或取消本次选择。"
 
 #: zone_workspace_start_ui.py
 msgid "Save the recipe before starting or restoring."

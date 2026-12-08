@@ -40,9 +40,19 @@ class Slot:
     output: str
     zone: str
     app: str        # Desktop application ID, not a path or command.
-    wm_class: str   # Exact class, case-insensitive.
+    wm_class: str   # Exact class, case-insensitive; blank means the class is pending.
     title: str = "" # Optional case-insensitive title substring to disambiguate.
     resource: str = ""  # Optional absolute path or URL, as entered.
+
+
+def needs_class(slot):
+    """Whether this assignment still needs a window class before it can match.
+
+    An empty (or whitespace-only) class is a saved but incomplete assignment: it
+    can be edited and saved, but must never be launched, matched, moved or retried.
+    """
+    wm_class = getattr(slot, "wm_class", "")
+    return not (isinstance(wm_class, str) and wm_class.strip())
 
 
 @dataclass(frozen=True)
@@ -229,7 +239,8 @@ def _slot_values(raw, *, check_local=False):
     output = _text(output, "output")
     zone = _text(zone, "zone")
     app = _desktop_id(app)
-    wm_class = _text(wm_class, "wm_class")
+    # A blank class is a valid pending assignment, not a malformed one.
+    wm_class = _text(wm_class, "wm_class", allow_blank=True)
     title = _text(title, "title", allow_blank=True)
     resource = raw.get("resource", "")
     resource_uri(resource, check_local=check_local)
@@ -548,9 +559,15 @@ def _shared_indices(candidate_sets):
 
 
 def _resource_groups(slots):
-    """Group same-app assignments where class alone cannot identify a resource."""
+    """Group same-app assignments where class alone cannot identify a resource.
+
+    Pending assignments are not part of any group: they cannot own or claim a
+    window until a class is applied.
+    """
     per_app = {}
     for index, slot in enumerate(slots):
+        if needs_class(slot):
+            continue
         per_app.setdefault(getattr(slot, "app", ""), []).append(index)
     return {app: indices for app, indices in per_app.items()
             if len(indices) > 1 and any(getattr(slots[i], "resource", "") for i in indices)}
@@ -571,6 +588,9 @@ def _plan(workspace, slots, targets, windows, available, supports_resource, grou
     resource_indices = {index for indices in groups.values() for index in indices}
 
     for index, slot in enumerate(slots):
+        if needs_class(slot):
+            statuses[index] = "pending-class"
+            continue
         if _target(targets, slot) is None:
             statuses[index] = "no-target"
         if statuses[index] is None or index in resource_indices:
@@ -651,7 +671,7 @@ def preview(workspace, slots, targets, windows, available, *, supports_resource=
     targets maps (output, zone) to px rect; available(desktop_id) returns bool.
     Optional supports_resource(desktop_id, uri) checks the selected app's capability.
     Codes: ready, existing, no-target, no-app, ambiguous, invalid-resource,
-    unsupported-resource, missing-resource.
+    unsupported-resource, missing-resource, pending-class.
     """
     slots = list(slots)
     if not slots:
@@ -716,8 +736,9 @@ def run(workspace, slots, targets, *, windows, available, launch, place,
     Launch independent jobs before waiting. Refuse same-window ambiguity.
     Codes: placed, existing, no-target, no-app, ambiguous, launch-failed, timeout,
     invalid-resource, unsupported-resource, missing-resource, place-failed,
-    workspace-changed.
-    Only restore explicitly moves existing windows.
+    workspace-changed, pending-class.
+    Only restore explicitly moves existing windows. A pending-class slot is never
+    launched, matched, moved or retried; other slots are processed normally.
     """
     slots = list(slots)
     if not slots:
@@ -929,6 +950,11 @@ def retry_existing(workspace, slot, slots, targets, *, windows, place, current):
     if index is None:
         return "recipe-changed"
 
+    # An incomplete assignment must not match or move anything until its class
+    # is applied; retrying it would otherwise guess from an empty filter.
+    if needs_class(slot):
+        return "pending-class"
+
     if not _current_is(current, workspace):
         return "workspace-changed"
 
@@ -972,6 +998,7 @@ _ATTENTION_LABELS = ("layout", "app", "window", "workspace", "other")
 _ATTENTION_CAUSES = {
     "no-target": 0,
     "no-app": 1,
+    "pending-class": 1,
     "invalid-resource": 1,
     "unsupported-resource": 1,
     "missing-resource": 1,
@@ -990,8 +1017,8 @@ def attention_groups(statuses):
     other order.
 
     Ignore placed/existing. Categorize no-target as layout; no-app,
-    invalid-resource, unsupported-resource, missing-resource and launch-failed
-    as app; ambiguous,
+    pending-class, invalid-resource, unsupported-resource, missing-resource and
+    launch-failed as app; ambiguous,
     timeout, place-failed and retry-no-window as window; workspace-changed and
     recipe-changed as workspace. All remaining statuses, missing or non-string
     values count as other. Accept any iterable and do not mutate inputs. Empty
@@ -1013,8 +1040,8 @@ def attention_groups(statuses):
 def remediation_key(status):
     """Return a stable hint key for selected report statuses, or None.
 
-    no-target -> layout; invalid-resource/unsupported-resource/missing-resource
-    -> resource;
+    no-target -> layout; pending-class -> class;
+    invalid-resource/unsupported-resource/missing-resource -> resource;
     ambiguous -> match; workspace-changed -> workspace;
     retry-no-window -> open.
     Empty, unknown, non-string and all other statuses yield None.
@@ -1023,6 +1050,8 @@ def remediation_key(status):
         return None
     if status == "no-target":
         return "layout"
+    if status == "pending-class":
+        return "class"
     if status in ("invalid-resource", "unsupported-resource", "missing-resource"):
         return "resource"
     if status == "ambiguous":

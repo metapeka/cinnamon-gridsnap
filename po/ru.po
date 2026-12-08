@@ -3247,6 +3247,10 @@ msgid "Application unavailable"
 msgstr "Приложение недоступно"
 
 #: zone_workspace_start_live.py
+msgid "Needs a window class"
+msgstr "Нужен класс окна"
+
+#: zone_workspace_start_live.py
 msgid "Resource is not a safe local file, directory, or HTTP(S) URL"
 msgstr "Нужен локальный файл, папка или безопасный URL HTTP(S)"
 
@@ -3342,6 +3346,10 @@ msgstr "Вернись на сохранённый рабочий стол."
 #: zone_workspace_start_ui.py
 msgid "Open the assigned app on this workspace."
 msgstr "Открой назначенное приложение на этом рабочем столе."
+
+#: zone_workspace_start_ui.py
+msgid "Enter or copy the window class."
+msgstr "Введи класс окна или скопируй его."
 
 #: zone_workspace_start_ui.py
 msgid "Reconnect the assigned monitor."
@@ -3561,12 +3569,8 @@ msgid "Zone {}: no application assigned"
 msgstr "Зона {}: приложение не назначено"
 
 #: zone_workspace_start_ui.py
-msgid "Cancel application selection"
-msgstr "Отменить выбор приложения"
-
-#: zone_workspace_start_ui.py
-msgid "Enter a window class for this application or copy it from an open window."
-msgstr "Введи класс приложения или скопируй его из открытого окна."
+msgid "Needs a window class: copy one from an open window or enter it and apply."
+msgstr "Нужен класс окна: скопируй его из открытого окна или введи и примени."
 
 #: zone_workspace_start_ui.py
 msgid "Only windows whose title contains this text may be reused."
@@ -3688,10 +3692,6 @@ msgstr "Сценарий выполняется…"
 #: zone_workspace_start_ui.py
 msgid "Start and Restore work on the active workspace only."
 msgstr "Запуск и восстановление доступны только на активном столе."
-
-#: zone_workspace_start_ui.py
-msgid "Apply the window class or cancel this selection first."
-msgstr "Примени класс окна или сначала отмени выбор."
 
 #: zone_workspace_start_ui.py
 msgid "Save the recipe before starting or restoring."
