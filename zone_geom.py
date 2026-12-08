@@ -477,6 +477,15 @@ class DragHistory:
             return zone, before
         return None
 
+    def can_undo(self, zones):
+        """Whether :meth:`undo` would return a frame for the draft ``zones``; read-only."""
+        for draft, zone, _before, after in reversed(self._entries):
+            if draft is not zones:
+                continue
+            if self._member(zones, zone) and tuple(_xywh(zone)) == after:
+                return True
+        return False
+
     def clear(self, zones=None):
         """Forget one live draft's entries, or all of them when ``zones`` is None."""
         if zones is None:

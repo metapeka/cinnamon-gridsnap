@@ -3395,6 +3395,15 @@ msgid "Undid the last zone drag"
 msgstr "已撤销上次拖动区域"
 
 #: zone-editor.py
+msgid "Undo the last zone drag (Ctrl+Z)"
+msgstr "撤销上次拖动区域 (Ctrl+Z)"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "{} apps"
+msgstr "{} 个应用"
+
+#: zone-editor.py
 msgid "Connect this monitor to edit on the desktop"
 msgstr "请连接此显示器后再在桌面上编辑"
 
@@ -3430,11 +3439,6 @@ msgstr "配置启动…"
 #, python-brace-format
 msgid "Workspace {} · saved apps: {}"
 msgstr "工作区 {} · 已保存应用：{}"
-
-#: zone-editor.py
-#, python-brace-format
-msgid "This desk · workspace {} · {} apps"
-msgstr "此桌面 · 工作区 {} · {} 个应用"
 
 #: zone-editor.py
 msgid "Workspace unavailable"

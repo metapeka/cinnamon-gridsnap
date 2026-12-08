@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 10:25+0300\n"
+"POT-Creation-Date: 2026-12-08 10:32+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1427,6 +1427,26 @@ msgid "The monitor whose set is on the canvas"
 msgstr ""
 
 #: zone-editor.py zone_workspace_start_ui.py
+msgid "Applications"
+msgstr ""
+
+#: zone-editor.py
+msgid "The saved apps of the active workspace"
+msgstr ""
+
+#: zone-editor.py
+msgid "Preview"
+msgstr ""
+
+#: zone-editor.py
+msgid "Show the saved apps of the selected monitor without starting them"
+msgstr ""
+
+#: zone-editor.py
+msgid "Undo the last zone drag (Ctrl+Z)"
+msgstr ""
+
+#: zone-editor.py zone_workspace_start_ui.py
 msgid "Save"
 msgstr ""
 
@@ -1466,18 +1486,6 @@ msgstr ""
 msgid "This workspace"
 msgstr ""
 
-#: zone-editor.py
-msgid "The saved apps of the active workspace"
-msgstr ""
-
-#: zone-editor.py
-msgid "Preview"
-msgstr ""
-
-#: zone-editor.py
-msgid "Show the saved apps of the selected monitor without starting them"
-msgstr ""
-
 #: zone-editor.py zone_workspace_start_ui.py
 msgid "Start"
 msgstr ""
@@ -1491,7 +1499,7 @@ msgid "Configure startup…"
 msgstr ""
 
 #: zone-editor.py
-msgid "This desk · workspace {} · {} apps"
+msgid "{} apps"
 msgstr ""
 
 #: zone-editor.py
@@ -3314,10 +3322,6 @@ msgstr ""
 
 #: zone_workspace_start_ui.py
 msgid "Choose a zone that still exists."
-msgstr ""
-
-#: zone_workspace_start_ui.py
-msgid "Applications"
 msgstr ""
 
 #: zone_workspace_start_ui.py

@@ -862,6 +862,7 @@ class Editor(Gtk.Window):
         self.canvas.queue_draw()
         if self.desktop_canvas is not None:
             self.desktop_canvas.queue_draw()
+        self._sync_quick_undo()
 
     # ---- layout widgets: the thumbnails and the rows of the Templates/Profiles menus
 
@@ -1083,6 +1084,25 @@ class Editor(Gtk.Window):
         bar.pack_start(self.build_this_desk_menu(), False, False, 0)
         bar.pack_start(self.build_desktop_menu(), False, False, 0)
 
+        self.quick_apps_btn = Gtk.Button(label=_("Applications"))
+        self.quick_apps_btn.set_tooltip_text(_("The saved apps of the active workspace"))
+        self.quick_apps_btn.connect("clicked", lambda _b: self.on_workspace_start())
+        bar.pack_start(self.quick_apps_btn, False, False, 0)
+
+        self.this_desk_preview_btn = Gtk.ToggleButton(label=_("Preview"))
+        self.this_desk_preview_btn.set_tooltip_text(
+            _("Show the saved apps of the selected monitor without starting them")
+        )
+        self.this_desk_preview_btn.connect("toggled", self._this_desk_preview_toggled)
+        self.this_desk_preview_btn.set_sensitive(False)
+        bar.pack_start(self.this_desk_preview_btn, False, False, 0)
+
+        self.quick_undo_btn = Gtk.Button(label="↶")
+        self.quick_undo_btn.set_tooltip_text(_("Undo the last zone drag (Ctrl+Z)"))
+        self.quick_undo_btn.connect("clicked", lambda _b: self.undo_drag())
+        self.quick_undo_btn.set_sensitive(False)
+        bar.pack_start(self.quick_undo_btn, False, False, 0)
+
         self.save_btn = Gtk.Button(label=_("Save"))
         self.save_btn.set_tooltip_text(_("Save to zones.conf (Ctrl+S)"))
         self.save_btn.get_style_context().add_class("suggested-action")
@@ -1271,12 +1291,6 @@ class Editor(Gtk.Window):
         content.pack_start(scroller, True, True, 0)
 
         actions = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=6)
-        self.this_desk_preview_btn = Gtk.ToggleButton(label=_("Preview"))
-        self.this_desk_preview_btn.set_tooltip_text(
-            _("Show the saved apps of the selected monitor without starting them")
-        )
-        self.this_desk_preview_btn.connect("toggled", self._this_desk_preview_toggled)
-        actions.pack_start(self.this_desk_preview_btn, False, False, 0)
         self.this_desk_start_btn = Gtk.Button(label=_("Start"))
         self.this_desk_start_btn.set_tooltip_text(
             _("Open the saved apps missing from the active workspace")
@@ -1358,9 +1372,7 @@ class Editor(Gtk.Window):
             button.set_tooltip_text(_("The saved apps of the active workspace"))
             return
         count = len(self.this_desk_slots)
-        button.set_label(
-            _("This desk · workspace {} · {} apps").format(workspace + 1, count)
-        )
+        button.set_label(_("{} apps").format(count))
         button.set_tooltip_text(
             _("Workspace {} · saved apps: {}").format(workspace + 1, count)
         )
@@ -1412,13 +1424,22 @@ class Editor(Gtk.Window):
     def _this_desk_preview_toggled(self, button):
         if self._this_desk_resetting:
             return
-        if not button.get_active() or not self._this_desk_ready():
+        if not button.get_active():
             self._this_desk_clear_preview()
             return
+        self._this_desk_sync()
+        if not self._this_desk_ready():
+            self._this_desk_clear_preview()
+            return
+        # Sync clears a preview that no longer matches the context, which also
+        # resets the toggle; restore this click's active state before building.
+        if not button.get_active():
+            self._this_desk_resetting = True
+            try:
+                button.set_active(True)
+            finally:
+                self._this_desk_resetting = False
         self._this_desk_build_preview()
-        if self.this_desk_preview:
-            # Let the labels on the main canvas be seen: the popover covered it.
-            self.this_desk_pop.popdown()
 
     def _this_desk_build_preview(self):
         """Map the selected monitor's zone names to app labels; no side effects."""
@@ -1679,6 +1700,9 @@ class Editor(Gtk.Window):
             dialog.destroy()
             return
         show(self, backend, count, current, initial_workspace=self.edit_workspace)
+        # The dialog saves only on explicit Save; re-read so new assignments
+        # enable Preview without waiting for another sync.
+        self._this_desk_sync()
 
     def build_more_menu(self):
         """Everything off the common path, grouped by what it does, the destructive item apart."""
@@ -2238,6 +2262,7 @@ class Editor(Gtk.Window):
         self._loading = True
         self.mon_combo.set_active(index)
         self._loading = False
+        self._this_desk_clear_preview()
         self.refresh_panel()
         self.refresh_workspace_hint()
         if self.edit_workspace is not None and name.casefold() in self.workspace_monitor_overrides:
@@ -2250,6 +2275,19 @@ class Editor(Gtk.Window):
         """Replace the contents in place and forget gestures from that version."""
         self.drag_history.clear(self.zones)
         self.zones[:] = list(zones)
+        self._sync_quick_undo()
+
+    def _sync_quick_undo(self):
+        """The header undo button: a valid frame for this draft, and no gesture running."""
+        button = getattr(self, "quick_undo_btn", None)
+        if button is None:
+            return
+        canvas = getattr(self, "canvas", None)
+        desktop_canvas = getattr(self, "desktop_canvas", None)
+        gesture = (canvas is not None and canvas.drag is not None) or (
+            desktop_canvas is not None and desktop_canvas.drag is not None
+        )
+        button.set_sensitive(not gesture and self.drag_history.can_undo(self.zones))
 
     def undo_drag(self):
         """Undo one finished move or resize in the current draft, without saving."""

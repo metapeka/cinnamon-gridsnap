@@ -3487,6 +3487,15 @@ msgid "Undid the last zone drag"
 msgstr "Последнее перетаскивание отменено"
 
 #: zone-editor.py
+msgid "Undo the last zone drag (Ctrl+Z)"
+msgstr "Отменить последнее перетаскивание зоны (Ctrl+Z)"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "{} apps"
+msgstr "{} прил."
+
+#: zone-editor.py
 msgid "Connect this monitor to edit on the desktop"
 msgstr "Чтобы редактировать на рабочем столе, подключите этот монитор"
 
@@ -3522,11 +3531,6 @@ msgstr "Настроить запуск…"
 #, python-brace-format
 msgid "Workspace {} · saved apps: {}"
 msgstr "Рабочая область {} · сохранённых приложений: {}"
-
-#: zone-editor.py
-#, python-brace-format
-msgid "This desk · workspace {} · {} apps"
-msgstr "Этот стол · рабочая область {} · {} приложений"
 
 #: zone-editor.py
 msgid "Workspace unavailable"
