@@ -50,6 +50,11 @@ LOGIN_STARTED = "started"
 LOGIN_SKIPPED = "skipped"
 LOGIN_FAILED = "failed"
 
+# A capture gives each read and the whole scan a deadline; a stuck X client
+# must not freeze the editor or the login startup.
+CAPTURE_READ_TIMEOUT = 0.5
+CAPTURE_TOTAL_TIMEOUT = 5.0
+
 
 def load_hotkey(conf):
     """Read the optional binding using the same config syntax as existing bindings."""
@@ -94,38 +99,52 @@ def _gio():
     return Gio
 
 
-def _resize_tolerance(xid):
-    """Allow the size quantization declared by this window, not a blanket fudge."""
+def _capture_output(argv, timeout, deadline=None):
+    """One bounded subprocess read; never outlive the whole capture deadline."""
+    if deadline is not None:
+        timeout = min(timeout, deadline - time.monotonic())
+    if timeout <= 0:
+        return None
     try:
-        hints = subprocess.check_output(
-            ["xprop", "-id", hex(xid), "WM_NORMAL_HINTS"],
-            text=True, stderr=subprocess.DEVNULL, timeout=0.5,
+        return subprocess.check_output(
+            argv, text=True, stderr=subprocess.DEVNULL, timeout=timeout,
             env={**os.environ, "LC_ALL": "C"},
         )
-        match = re.search(r"resize increment:\s*(\d+) by (\d+)\b", hints)
-        if match:
-            return tuple(max(4, min(32, int(step) - 1)) for step in match.groups())
     except (OSError, ValueError, subprocess.SubprocessError):
-        pass
+        return None
+
+
+def _capture_xprop(xid, *props, deadline=None, timeout=CAPTURE_READ_TIMEOUT):
+    return _capture_output(
+        ["xprop", "-id", hex(xid), *props], timeout, deadline=deadline,
+    )
+
+
+def _resize_tolerance(xid, deadline=None):
+    """Allow the size quantization declared by this window, not a blanket fudge."""
+    hints = _capture_xprop(xid, "WM_NORMAL_HINTS", deadline=deadline)
+    match = re.search(r"resize increment:\s*(\d+) by (\d+)\b", hints or "")
+    if match:
+        return tuple(max(4, min(32, int(step) - 1)) for step in match.groups())
     return (4, 4)
 
 
-def _snapshot():
+def _snapshot(deadline=None):
     """Get normal managed windows; don't guess their workspace when metadata is missing."""
-    def xprop(*args):
-        return subprocess.check_output(
-            ["xprop", *args], text=True, stderr=subprocess.DEVNULL, timeout=1,
-        )
-    raw = xprop("-root", "_NET_CLIENT_LIST")
-    if "_NET_CLIENT_LIST(WINDOW)" not in raw:
+    raw = _capture_output(["xprop", "-root", "_NET_CLIENT_LIST"], 1.0, deadline=deadline)
+    if raw is None or "_NET_CLIENT_LIST(WINDOW)" not in raw:
         raise RuntimeError("Managed X11 window list unavailable")
     found = []
     for xid in re.findall(r"0x[0-9a-fA-F]+", raw):
-        try:
-            raw = xprop("-id", xid, "_NET_WM_DESKTOP", "WM_CLASS", "_NET_WM_NAME",
-                        "WM_NAME", "_NET_WM_WINDOW_TYPE", "WM_TRANSIENT_FOR")
-        except subprocess.CalledProcessError:
-            continue  # A window closed while reading.
+        if deadline is not None and time.monotonic() >= deadline:
+            break
+        raw = _capture_output(
+            ["xprop", "-id", xid, "_NET_WM_DESKTOP", "WM_CLASS", "_NET_WM_NAME",
+             "WM_NAME", "_NET_WM_WINDOW_TYPE", "WM_TRANSIENT_FOR"],
+            1.0, deadline=deadline,
+        )
+        if raw is None:
+            continue  # A window closed or did not answer in time.
         props = wb._xprop_props("\n".join(
             line for line in raw.splitlines() if re.match(r"^\w+\([^)]+\)\s*=", line)
         ))
@@ -142,6 +161,110 @@ def _snapshot():
                                     cls[-1] if cls and not ignored else "",
                                     title[0] if title else ""))
     return found
+
+
+# ------------------------------------------------------- remember this desk
+def _window_pid(xid, deadline=None):
+    """The `_NET_WM_PID` of a window, or None: one bounded read, never a guess."""
+    raw = _capture_xprop(xid, "_NET_WM_PID", deadline=deadline, timeout=1.0)
+    match = re.search(r"_NET_WM_PID\([^)]*\)\s*=\s*(\d+)", raw or "")
+    pid = int(match.group(1)) if match else 0
+    return pid if pid > 0 else None
+
+
+def _capture_frame(xid, deadline=None):
+    """The actual frame of the window, or None: bounded xwininfo and xprop reads."""
+    out = _capture_output(["xwininfo", "-id", hex(xid)], 1.0, deadline=deadline)
+    if not out:
+        return None
+
+    def num(label):
+        found = re.search(rf"{label}:\s+(-?\d+)", out)
+        return int(found.group(1)) if found else None
+
+    x = num("Absolute upper-left X")
+    y = num("Absolute upper-left Y")
+    w = num("Width")
+    h = num("Height")
+    if None in (x, y, w, h):
+        return None
+    extents = (0, 0, 0, 0)
+    raw = _capture_xprop(xid, "_NET_FRAME_EXTENTS", deadline=deadline)
+    try:
+        nums = [int(v) for v in re.findall(r"-?\d+", raw.split("=", 1)[1])][:4]
+        if len(nums) == 4 and all(0 <= n < 200 for n in nums):
+            extents = tuple(nums)
+    except (AttributeError, IndexError, ValueError):
+        pass
+    left, right, top, bottom = extents
+    return (x - left, y - top, w + left + right, h + top + bottom)
+
+
+def _capture_catalog(apps):
+    """Exact class -> desktop ID maps; the stem is used only without StartupWMClass."""
+    by_class, by_stem = {}, {}
+    for app, _name, startup in apps:
+        if not isinstance(app, str) or not app.endswith(".desktop"):
+            continue
+        startup = startup.strip() if isinstance(startup, str) else ""
+        if startup:
+            by_class.setdefault(startup.casefold(), []).append(app)
+            continue
+        stem = app[:-len(".desktop")]
+        if stem:
+            by_stem.setdefault(stem.casefold(), []).append(app)
+    return by_class, by_stem
+
+
+def _capture_app(wm_class, by_class, by_stem):
+    """The single exact desktop ID for a class; None when unknown or ambiguous."""
+    if not isinstance(wm_class, str) or not wm_class:
+        return None
+    key = wm_class.casefold()
+    found = by_class.get(key, []) + by_stem.get(key, [])
+    return found[0] if len(found) == 1 else None
+
+
+def _frame_near(frame, rect, tolerance):
+    """Whether a frame is within the per-edge tolerance of a saved zone frame."""
+    try:
+        if len(frame) != 4 or len(rect) != 4 or len(tolerance) != 4:
+            return False
+        return all(abs(a - b) <= t for a, b, t in zip(frame, rect, tolerance))
+    except (TypeError, ValueError):
+        return False
+
+
+def _capture_skip(window, workspace, deadline=None):
+    """Whether a window is minimized, sticky, special, unowned or this process's own.
+
+    ``open_windows`` already excludes transient and non-normal windows. A state
+    read that does not answer fails open: the window list itself is still
+    authoritative. The PID read is the exception: an unknown owner is skipped,
+    so the window is never captured under a guess.
+    """
+    xid = getattr(window, "xid", None)
+    if (not isinstance(xid, int) or isinstance(xid, bool)
+            or not getattr(window, "wm_class", "")):
+        return True
+    value = getattr(window, "workspace", None)
+    if (isinstance(value, int) and not isinstance(value, bool)
+            and value != workspace):
+        return True
+    state = _capture_xprop(xid, "WM_STATE", "_NET_WM_STATE", deadline=deadline)
+    if state and ("Iconic" in state or "_NET_WM_STATE_HIDDEN" in state):
+        return True
+    actual = _capture_xprop(xid, "_NET_WM_DESKTOP", deadline=deadline)
+    match = re.search(r"=\s*(-?\d+)", actual or "")
+    if match and int(match.group(1)) != workspace:
+        return True
+    raw = _capture_xprop(xid, "_NET_WM_WINDOW_TYPE", deadline=deadline)
+    types = set(re.findall(r"_NET_WM_WINDOW_TYPE_[A-Z_]+", raw or ""))
+    if types and types != {"_NET_WM_WINDOW_TYPE_NORMAL"}:
+        return True
+    pid = _window_pid(xid, deadline=deadline)
+    return (not isinstance(pid, int) or isinstance(pid, bool)
+            or pid <= 0 or pid == os.getpid())
 
 
 @contextmanager
@@ -407,8 +530,69 @@ class Backend:
                 out[key] = (key, app.get_display_name() or key, startup_class or "")
         return sorted(out.values(), key=lambda row: (row[1].casefold(), row[0]))
 
-    def open_windows(self, workspace):
-        return [win for win in _snapshot() if win.workspace == workspace and win.wm_class]
+    def open_windows(self, workspace, deadline=None):
+        return [win for win in _snapshot(deadline=deadline)
+                if win.workspace == workspace and win.wm_class]
+
+    def capture(self, workspace):
+        """Read the active workspace into recipe slots; never move, launch or save.
+
+        Only normal managed windows on exactly this zero-based X11 workspace are
+        considered. A window is skipped when minimized, sticky, special, without a
+        readable PID, owned by this process, matched by no single installed
+        application, or not within the bounded frame tolerance of exactly one
+        saved output/zone. Every per-window read and the whole scan are deadline
+        bounded. Windows that claim the same zone are all skipped. The active
+        workspace is checked again before returning; no title or resource enters
+        the result.
+        """
+        if (isinstance(workspace, bool) or not isinstance(workspace, int)
+                or workspace < 0 or self.current() != workspace):
+            raise RuntimeError(NOT_CURRENT)
+        zones = [(output, zone, rect)
+                 for output, by_zone in self.outputs(workspace).items()
+                 for zone, rect in by_zone.items()]
+        by_class, by_stem = _capture_catalog(self.apps())
+        captured = {}
+        skipped = 0
+        deadline = time.monotonic() + CAPTURE_TOTAL_TIMEOUT
+        for window in self.open_windows(workspace, deadline=deadline):
+            if time.monotonic() >= deadline:
+                skipped += 1
+                continue
+            if _capture_skip(window, workspace, deadline=deadline):
+                skipped += 1
+                continue
+            app = _capture_app(window.wm_class, by_class, by_stem)
+            if app is None:
+                skipped += 1
+                continue
+            try:
+                frame = _capture_frame(window.xid, deadline=deadline)
+            except Exception:
+                skipped += 1
+                continue
+            if frame is None:
+                skipped += 1
+                continue
+            tolerance = (4, 4, *_resize_tolerance(window.xid, deadline=deadline))
+            matches = [(output, zone) for output, zone, rect in zones
+                       if _frame_near(frame, rect, tolerance)]
+            if len(matches) != 1:
+                skipped += 1
+                continue
+            target = matches[0]
+            captured.setdefault(target, []).append(
+                recipes.Slot(target[0], target[1], app, window.wm_class))
+        slots = []
+        for windows in captured.values():
+            if len(windows) == 1:
+                slots.append(windows[0])
+            else:
+                skipped += len(windows)
+        if self.current() != workspace:
+            raise RuntimeError(STATUS["workspace-changed"])
+        return tuple(slots), skipped
 
     @staticmethod
     def _app(key):

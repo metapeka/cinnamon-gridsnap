@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 11:56+0300\n"
+"POT-Creation-Date: 2026-12-08 13:35+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1414,16 +1414,20 @@ msgstr ""
 msgid "monitor's own set: {} zones"
 msgstr ""
 
-#: zone-editor.py zone_workspace_start_ui.py
-msgid "Layout"
-msgstr ""
-
 #: zone-editor.py
 msgid "{} - not on screen"
 msgstr ""
 
 #: zone-editor.py
 msgid "The monitor whose set is on the canvas"
+msgstr ""
+
+#: zone-editor.py
+msgid "On screen"
+msgstr ""
+
+#: zone-editor.py
+msgid "Edit this monitor's draft on the desktop"
 msgstr ""
 
 #: zone-editor.py zone_workspace_start_ui.py
@@ -1596,6 +1600,10 @@ msgstr ""
 
 #: zone-editor.py
 msgid "Show the saved desktop grid"
+msgstr ""
+
+#: zone-editor.py
+msgid "Shows the saved grid on the active desktop, not the canvas workspace"
 msgstr ""
 
 #: zone-editor.py
@@ -2129,7 +2137,7 @@ msgid "Editing draft: {}"
 msgstr ""
 
 #: zone-editor.py
-msgid "Done"
+msgid "Close the live draft canvas"
 msgstr ""
 
 #: zone-editor.py
@@ -3345,6 +3353,10 @@ msgid "Choose a zone that still exists."
 msgstr ""
 
 #: zone_workspace_start_ui.py
+msgid "Layout"
+msgstr ""
+
+#: zone_workspace_start_ui.py
 msgid "Windows"
 msgstr ""
 
@@ -3457,11 +3469,32 @@ msgid "No matching applications"
 msgstr ""
 
 #: zone_workspace_start_ui.py
+msgid "Remember this desk"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+#, python-brace-format
+msgid "New assignments: {new}. Skipped windows: {skipped}. Already assigned: {kept}."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Existing assignments are kept; only empty zones can be added."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Add to draft"
+msgstr ""
+
+#: zone_workspace_start_ui.py
 msgid "Assign installed applications to zones for each workspace. Start opens what is missing; Restore also moves matched open windows. Both only act on the active workspace."
 msgstr ""
 
 #: zone_workspace_start_ui.py
 msgid "Now"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Read the windows of the active workspace into a preview. Nothing is saved until Save."
 msgstr ""
 
 #: zone_workspace_start_ui.py
@@ -3578,6 +3611,42 @@ msgstr ""
 
 #: zone_workspace_start_ui.py
 msgid "Could not save the workspace recipe: {}"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Remember this desk works on the active workspace only."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Reading the windows on this desk…"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Remember this desk could not read the windows: {}"
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Remember this desk could not read the windows."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "No new assignments: every captured window already has one. Skipped windows: {}."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "No matching windows were found on this desk. Skipped windows: {}."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Remember this desk was cancelled: the active workspace changed."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "Remembered {} assignment(s) in the draft. Save to keep them."
+msgstr ""
+
+#: zone_workspace_start_ui.py
+msgid "No new assignments were added."
 msgstr ""
 
 #: zone_workspace_start_ui.py

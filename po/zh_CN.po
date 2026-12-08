@@ -6,7 +6,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-11-28 03:37+0300\n"
+"POT-Creation-Date: 2026-12-08 13:35+0300\n"
 "PO-Revision-Date: 2026-11-22 00:00+0000\n"
 "Last-Translator: машинный перевод, носителем не вычитано\n"
 "Language-Team: \n"
@@ -36,12 +36,8 @@ msgid "zone-tiler: section [{section}] has no zones"
 msgstr "zone-tiler: 段 [{section}] 里没有任何区域"
 
 #: zone-tiler.py
-msgid ""
-"zone-tiler: only [zones:<output>] sections exist, but the required [zones] "
-"is missing; [zones] defines the default zone set"
-msgstr ""
-"zone-tiler: 只有 [zones:<输出>] 段，缺少必需的 [zones]；[zones] 给出默认的区"
-"域集合"
+msgid "zone-tiler: only [zones:<output>] sections exist, but the required [zones] is missing; [zones] defines the default zone set"
+msgstr "zone-tiler: 只有 [zones:<输出>] 段，缺少必需的 [zones]；[zones] 给出默认的区域集合"
 
 #: zone-tiler.py
 msgid "zone-tiler: no zones in section [zones] of zones.conf"
@@ -54,8 +50,7 @@ msgstr "zone-tiler: 规则 '{selector}' 引用了未知区域 '{zone}'"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: zone '{zone}' is in neither monitor set '{monitor}' nor [zones]"
+msgid "zone-tiler: zone '{zone}' is in neither monitor set '{monitor}' nor [zones]"
 msgstr "zone-tiler: 显示器 '{monitor}' 的集合和 [zones] 里都没有区域 '{zone}'"
 
 #: zone-tiler.py
@@ -78,9 +73,7 @@ msgstr "zone-tiler: 区域 '{name}' 应写成 'c0:c1, r0:r1' 或 'x,y,w,h'"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: zone '{name}' goes beyond the grid ({ncols} columns, {nrows} "
-"rows)"
+msgid "zone-tiler: zone '{name}' goes beyond the grid ({ncols} columns, {nrows} rows)"
 msgstr "zone-tiler: 区域 '{name}' 超出网格（{ncols} 列、{nrows} 行）"
 
 #: zone-tiler.py
@@ -90,60 +83,37 @@ msgstr "zone-tiler: 区域 '{name}' 超出屏幕范围（比例 0..1）"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: failed to read the frame of window 0x{window:x}: {error} - using "
-"the first monitor"
-msgstr ""
-"zone-tiler: 无法读取窗口 0x{window:x} 的边框：{error} — 改用第一台显示器"
+msgid "zone-tiler: failed to read the frame of window 0x{window:x}: {error} - using the first monitor"
+msgstr "zone-tiler: 无法读取窗口 0x{window:x} 的边框：{error} — 改用第一台显示器"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"invalid workspace '{text}': a workspace number (0, 1, ...), {current} or "
-"{conf} is required"
+msgid "invalid workspace '{text}': a workspace number (0, 1, ...), {current} or {conf} is required"
 msgstr "错误的工作桌面 '{text}'：需要桌面编号（0、1、…）、{current} 或 {conf}"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: profile \"{profile}\" is not on disk: monitor {output} is laid "
-"out without it: using the workspace set or the default one"
-msgstr ""
-"zone-tiler: 磁盘上没有方案「{profile}」：显示器 {output} 不带它布局：改用桌面"
-"方案或公共集合"
+msgid "zone-tiler: profile \"{profile}\" is not on disk: monitor {output} is laid out without it: using the workspace set or the default one"
+msgstr "zone-tiler: 磁盘上没有方案「{profile}」：显示器 {output} 不带它布局：改用桌面方案或公共集合"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: profile \"{profile}\" is not on disk: the window's monitor is "
-"laid out without it: using the workspace set or the default one"
-msgstr ""
-"zone-tiler: 磁盘上没有方案「{profile}」：窗口所在显示器不带它布局：改用桌面方"
-"案或公共集合"
+msgid "zone-tiler: profile \"{profile}\" is not on disk: the window's monitor is laid out without it: using the workspace set or the default one"
+msgstr "zone-tiler: 磁盘上没有方案「{profile}」：窗口所在显示器不带它布局：改用桌面方案或公共集合"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: no zone '{zone}' in the grid of monitor {output} (profile "
-"\"{profile}\"). Known: {known}"
-msgstr ""
-"zone-tiler: 显示器 {output} 的网格（方案「{profile}」）里没有区域 '{zone}'。"
-"已有：{known}"
+msgid "zone-tiler: no zone '{zone}' in the grid of monitor {output} (profile \"{profile}\"). Known: {known}"
+msgstr "zone-tiler: 显示器 {output} 的网格（方案「{profile}」）里没有区域 '{zone}'。已有：{known}"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: no zone '{zone}' in the grid of workspace {workspace} (profile "
-"\"{profile}\"). Known: {known}"
-msgstr ""
-"zone-tiler: 桌面 {workspace} 的网格（方案「{profile}」）里没有区域 '{zone}'。"
-"已有：{known}"
+msgid "zone-tiler: no zone '{zone}' in the grid of workspace {workspace} (profile \"{profile}\"). Known: {known}"
+msgstr "zone-tiler: 桌面 {workspace} 的网格（方案「{profile}」）里没有区域 '{zone}'。已有：{known}"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: no zone '{zone}' in the grid of profile \"{profile}\". Known: "
-"{known}"
+msgid "zone-tiler: no zone '{zone}' in the grid of profile \"{profile}\". Known: {known}"
 msgstr "zone-tiler: 方案「{profile}」的网格里没有区域 '{zone}'。已有：{known}"
 
 #: zone-tiler.py
@@ -198,12 +168,8 @@ msgstr "显示器 {index} 的工作区：{x},{y} {w}x{h}"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"monitor {index} work area: {x},{y} {w}x{h}  (output {output})  (profile "
-"\"{profile}\")"
-msgstr ""
-"显示器 {index} 的工作区：{x},{y} {w}x{h}  （输出 {output}）  （方案"
-"「{profile}」）"
+msgid "monitor {index} work area: {x},{y} {w}x{h}  (output {output})  (profile \"{profile}\")"
+msgstr "显示器 {index} 的工作区：{x},{y} {w}x{h}  （输出 {output}）  （方案「{profile}」）"
 
 #: zone-tiler.py
 #, python-brace-format
@@ -242,19 +208,13 @@ msgstr "{zone}：x={x} y={y} {w}x{h}（显示器 {index}：{output}）"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: window 0x{window:x} is excluded ([ignore]/utility window type) - "
-"not moving it"
+msgid "zone-tiler: window 0x{window:x} is excluded ([ignore]/utility window type) - not moving it"
 msgstr "zone-tiler: 窗口 0x{window:x} 属于例外（[ignore]/工具类窗口）— 不移动"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: the daemon did not answer within {timeout:g} s - not switching "
-"the mode (a running daemon cannot be bypassed from outside)"
-msgstr ""
-"zone-tiler: 守护进程在 {timeout:g} 秒内没有回应 — 不切换模式（运行中的守护进"
-"程无法从外部绕过）"
+msgid "zone-tiler: the daemon did not answer within {timeout:g} s - not switching the mode (a running daemon cannot be bypassed from outside)"
+msgstr "zone-tiler: 守护进程在 {timeout:g} 秒内没有回应 — 不切换模式（运行中的守护进程无法从外部绕过）"
 
 #: zone-tiler.py
 #, python-brace-format
@@ -262,12 +222,8 @@ msgid "zone-tiler: the daemon gave an unclear answer: {error}"
 msgstr "zone-tiler: 守护进程的回应无法理解：{error}"
 
 #: zone-tiler.py
-msgid ""
-"zone-tiler: the daemon is not running - it switches tabs in a zone (start "
-"gridsnap-daemon)"
-msgstr ""
-"zone-tiler: 守护进程没有运行 — 区域内的标签页由它切换（请启动 gridsnap-"
-"daemon）"
+msgid "zone-tiler: the daemon is not running - it switches tabs in a zone (start gridsnap-daemon)"
+msgstr "zone-tiler: 守护进程没有运行 — 区域内的标签页由它切换（请启动 gridsnap-daemon）"
 
 #: zone-tiler.py zone-tabstrip.py
 msgid "reason not given"
@@ -279,9 +235,7 @@ msgid "zone-tiler: the daemon refused: {reason}"
 msgstr "zone-tiler: 守护进程拒绝：{reason}"
 
 #: zone-tiler.py
-msgid ""
-"zone-tiler: nothing to switch - the zone of the active window has a single "
-"window"
+msgid "zone-tiler: nothing to switch - the zone of the active window has a single window"
 msgstr "zone-tiler: 没有可切换的窗口 — 活动窗口所在区域只有一个窗口"
 
 #: zone-tiler.py
@@ -290,9 +244,7 @@ msgid "zone-tiler: next window of the zone - {window}"
 msgstr "zone-tiler: 区域的下一个窗口 — {window}"
 
 #: zone-tiler.py
-msgid ""
-"zone-tiler: action - specify an action name, for example: zone-tiler.py "
-"action mirror"
+msgid "zone-tiler: action - specify an action name, for example: zone-tiler.py action mirror"
 msgstr "zone-tiler: action — 请指定操作名，例如：zone-tiler.py action mirror"
 
 #: zone-tiler.py
@@ -322,17 +274,14 @@ msgstr "区域 '{zone}'"
 msgid "monitor not determined"
 msgstr "显示器未确定"
 
-#: zone-tiler.py zone-daemon.py
+#: zone-tiler.py zone-daemon.py zone-editor.py
 msgid "unknown"
 msgstr "未知"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"action '{name}' ({run}): {window} -> {where} (monitor {screen}, workspace "
-"{desk})"
-msgstr ""
-"操作 '{name}'（{run}）：{window} -> {where}（显示器 {screen}，桌面 {desk}）"
+msgid "action '{name}' ({run}): {window} -> {where} (monitor {screen}, workspace {desk})"
+msgstr "操作 '{name}'（{run}）：{window} -> {where}（显示器 {screen}，桌面 {desk}）"
 
 #: zone-tiler.py
 #, python-brace-format
@@ -356,21 +305,13 @@ msgstr "zone-tiler: 操作 '{name}' 已启动：{command}"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"plan: window {window} -> zone '{zone}', the other windows of the workspace "
-"and monitor are minimized (a second press brings them back)"
-msgstr ""
-"计划：窗口 {window} -> 区域 '{zone}'，桌面和显示器上的其余窗口已最小化（再按"
-"一次可还原）"
+msgid "plan: window {window} -> zone '{zone}', the other windows of the workspace and monitor are minimized (a second press brings them back)"
+msgstr "计划：窗口 {window} -> 区域 '{zone}'，桌面和显示器上的其余窗口已最小化（再按一次可还原）"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"plan: window {window} -> stays in place, the other windows of the workspace "
-"and monitor are minimized (a second press brings them back)"
-msgstr ""
-"计划：窗口 {window} -> 留在原处，桌面和显示器上的其余窗口已最小化（再按一次可"
-"还原）"
+msgid "plan: window {window} -> stays in place, the other windows of the workspace and monitor are minimized (a second press brings them back)"
+msgstr "计划：窗口 {window} -> 留在原处，桌面和显示器上的其余窗口已最小化（再按一次可还原）"
 
 #: zone-tiler.py
 msgid "the window is outside zones - nothing to show"
@@ -407,22 +348,13 @@ msgstr "区域 '{zone}' 和 '{partner}' 都是空的 — 没有可交换的内�
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"plan: swap zones '{zone}' and '{partner}' ({axis}): {here} -> '{partner}', "
-"{there} -> '{zone}'; frames x={hx} y={hy} {hw}x{hh} and x={tx} y={ty} {tw}"
-"x{th}"
-msgstr ""
-"计划：交换区域 '{zone}' 和 '{partner}'（{axis}）：{here} -> '{partner}'，"
-"{there} -> '{zone}'；边框 x={hx} y={hy} {hw}x{hh} 和 x={tx} y={ty} {tw}x{th}"
+msgid "plan: swap zones '{zone}' and '{partner}' ({axis}): {here} -> '{partner}', {there} -> '{zone}'; frames x={hx} y={hy} {hw}x{hh} and x={tx} y={ty} {tw}x{th}"
+msgstr "计划：交换区域 '{zone}' 和 '{partner}'（{axis}）：{here} -> '{partner}'，{there} -> '{zone}'；边框 x={hx} y={hy} {hw}x{hh} 和 x={tx} y={ty} {tw}x{th}"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: windows of zones '{zone}' and '{partner}' swapped (windows in "
-"zones: {here} and {there})"
-msgstr ""
-"zone-tiler: 区域 '{zone}' 和 '{partner}' 的窗口已交换（区域内的窗口数："
-"{here} 和 {there}）"
+msgid "zone-tiler: windows of zones '{zone}' and '{partner}' swapped (windows in zones: {here} and {there})"
+msgstr "zone-tiler: 区域 '{zone}' 和 '{partner}' 的窗口已交换（区域内的窗口数：{here} 和 {there}）"
 
 #: zone-tiler.py
 msgid "empty zone"
@@ -435,20 +367,13 @@ msgstr "zone-tiler: 操作 '{name}' 没有区域 — 请在 [action:{name}] 里�
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"plan: run {argv} and put its window in zone '{zone}': x={x} y={y} {w}x{h} "
-"(windows in the zone: {count} + 1)"
-msgstr ""
-"计划：运行 {argv} 并把它的窗口放进区域 '{zone}'：x={x} y={y} {w}x{h}（区域内"
-"的窗口：{count} + 1）"
+msgid "plan: run {argv} and put its window in zone '{zone}': x={x} y={y} {w}x{h} (windows in the zone: {count} + 1)"
+msgstr "计划：运行 {argv} 并把它的窗口放进区域 '{zone}'：x={x} y={y} {w}x{h}（区域内的窗口：{count} + 1）"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: the terminal in zone '{zone}' did not appear within {seconds:g} "
-"s - window not found"
-msgstr ""
-"zone-tiler: 区域 '{zone}' 里的终端在 {seconds:g} 秒内没有出现 — 没有找到窗口"
+msgid "zone-tiler: the terminal in zone '{zone}' did not appear within {seconds:g} s - window not found"
+msgstr "zone-tiler: 区域 '{zone}' 里的终端在 {seconds:g} 秒内没有出现 — 没有找到窗口"
 
 #: zone-tiler.py
 #, python-brace-format
@@ -457,11 +382,8 @@ msgstr "zone-tiler: 区域 '{zone}' 里的终端：窗口 0x{window:x}"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: failed to unminimize {count} windows - the mode record is kept, "
-"repeat focus --off"
-msgstr ""
-"zone-tiler: {count} 个窗口无法还原 — 模式记录已保存，请重复 focus --off"
+msgid "zone-tiler: failed to unminimize {count} windows - the mode record is kept, repeat focus --off"
+msgstr "zone-tiler: {count} 个窗口无法还原 — 模式记录已保存，请重复 focus --off"
 
 #: zone-tiler.py
 #, python-brace-format
@@ -479,12 +401,8 @@ msgstr "「只留这个区域」模式已关闭：已还原的窗口 — {count}
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"focus mode: held by the daemon (zone '{zone}', target {window}, minimized "
-"{count}) - would turn off"
-msgstr ""
-"「只留这个区域」：由守护进程保持（区域 '{zone}'，目标 {window}，已最小化 "
-"{count}）— 会关闭"
+msgid "focus mode: held by the daemon (zone '{zone}', target {window}, minimized {count}) - would turn off"
+msgstr "「只留这个区域」：由守护进程保持（区域 '{zone}'，目标 {window}，已最小化 {count}）— 会关闭"
 
 #: zone-tiler.py zone-daemon.py
 msgid "without a zone"
@@ -502,28 +420,18 @@ msgstr "zone-tiler: 无法确定窗口 0x{window:x} 的显示器"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"focus mode: window 0x{window:x} -> zone '{zone}' x={x} y={y} {w}x{h}, "
-"windows to minimize - {count}"
-msgstr ""
-"「只留这个区域」：窗口 0x{window:x} -> 区域 '{zone}' x={x} y={y} {w}x{h}，会"
-"最小化的窗口 — {count}"
+msgid "focus mode: window 0x{window:x} -> zone '{zone}' x={x} y={y} {w}x{h}, windows to minimize - {count}"
+msgstr "「只留这个区域」：窗口 0x{window:x} -> 区域 '{zone}' x={x} y={y} {w}x{h}，会最小化的窗口 — {count}"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"focus mode: window 0x{window:x} -> stays in place, windows to minimize - "
-"{count}"
-msgstr ""
-"「只留这个区域」：窗口 0x{window:x} -> 留在原处，会最小化的窗口 — {count}"
+msgid "focus mode: window 0x{window:x} -> stays in place, windows to minimize - {count}"
+msgstr "「只留这个区域」：窗口 0x{window:x} -> 留在原处，会最小化的窗口 — {count}"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: window 0x{window:x} is excluded ([ignore]/utility window type) - "
-"not enabling the mode"
-msgstr ""
-"zone-tiler: 窗口 0x{window:x} 属于例外（[ignore]/工具类窗口）— 不开启模式"
+msgid "zone-tiler: window 0x{window:x} is excluded ([ignore]/utility window type) - not enabling the mode"
+msgstr "zone-tiler: 窗口 0x{window:x} 属于例外（[ignore]/工具类窗口）— 不开启模式"
 
 #: zone-tiler.py
 msgid "zone-tiler: failed to determine the active workspace"
@@ -536,11 +444,8 @@ msgstr "zone-tiler: 无法写入模式状态：{error}"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"focus mode: window 0x{window:x} -> zone '{zone}', windows minimized - {count}"
-msgstr ""
-"「只留这个区域」：窗口 0x{window:x} -> 区域 '{zone}'，已最小化的窗口 — "
-"{count}"
+msgid "focus mode: window 0x{window:x} -> zone '{zone}', windows minimized - {count}"
+msgstr "「只留这个区域」：窗口 0x{window:x} -> 区域 '{zone}'，已最小化的窗口 — {count}"
 
 #: zone-tiler.py
 #, python-brace-format
@@ -554,10 +459,8 @@ msgstr "zone-tiler: 无法重写模式记录：{error}"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"focus mode: window {window} -> zone '{zone}', windows minimized - {count}"
-msgstr ""
-"「只留这个区域」：窗口 {window} -> 区域 '{zone}'，已最小化的窗口 — {count}"
+msgid "focus mode: window {window} -> zone '{zone}', windows minimized - {count}"
+msgstr "「只留这个区域」：窗口 {window} -> 区域 '{zone}'，已最小化的窗口 — {count}"
 
 #: zone-tiler.py
 #, python-brace-format
@@ -576,19 +479,13 @@ msgstr "zone-tiler: 显示器 {index}（{output}）没有任何区域"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: zone '{zone}' has no neighbour to the {direction} - not moving "
-"the window"
+msgid "zone-tiler: zone '{zone}' has no neighbour to the {direction} - not moving the window"
 msgstr "zone-tiler: 区域 '{zone}' 没有 {direction} 方向的邻居 — 不移动窗口"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"window 0x{window:x}: zone '{here}' -> '{zone}': x={x} y={y} {w}x{h} (monitor "
-"{index}: {output})"
-msgstr ""
-"窗口 0x{window:x}：区域 '{here}' -> '{zone}'：x={x} y={y} {w}x{h}（显示器 "
-"{index}：{output}）"
+msgid "window 0x{window:x}: zone '{here}' -> '{zone}': x={x} y={y} {w}x{h} (monitor {index}: {output})"
+msgstr "窗口 0x{window:x}：区域 '{here}' -> '{zone}'：x={x} y={y} {w}x{h}（显示器 {index}：{output}）"
 
 #: zone-tiler.py
 msgid "the daemon rejected arrange"
@@ -600,8 +497,7 @@ msgid "window {window}: the daemon did not move it ({error})"
 msgstr "窗口 {window}：守护进程没有重新摆放它（{error}）"
 
 #: zone-tiler.py
-msgid ""
-"zone-tiler: failed to read _NET_CLIENT_LIST (DISPLAY and xprop are required)"
+msgid "zone-tiler: failed to read _NET_CLIENT_LIST (DISPLAY and xprop are required)"
 msgstr "zone-tiler: 无法读取 _NET_CLIENT_LIST（需要 DISPLAY 和 xprop）"
 
 #: zone-tiler.py
@@ -623,12 +519,8 @@ msgstr "zone-tiler: 没有可做成标签页的窗口"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"window 0x{window:x} -> zone '{zone}' (tab {tab} of {total}): x={x} y={y} {w}"
-"x{h}"
-msgstr ""
-"窗口 0x{window:x} -> 区域 '{zone}'（标签页 {tab}/{total}）：x={x} y={y} {w}"
-"x{h}"
+msgid "window 0x{window:x} -> zone '{zone}' (tab {tab} of {total}): x={x} y={y} {w}x{h}"
+msgstr "窗口 0x{window:x} -> 区域 '{zone}'（标签页 {tab}/{total}）：x={x} y={y} {w}x{h}"
 
 #: zone-tiler.py
 #, python-brace-format
@@ -676,11 +568,8 @@ msgstr "zone-tiler: 已还原窗口：{restored}"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: in [keys] zone '{zone}' is missing from [zones] and [zones:"
-"<output>]"
-msgstr ""
-"zone-tiler: [keys] 里的区域 '{zone}' 在 [zones] 和 [zones:<输出>] 里都没有"
+msgid "zone-tiler: in [keys] zone '{zone}' is missing from [zones] and [zones:<output>]"
+msgstr "zone-tiler: [keys] 里的区域 '{zone}' 在 [zones] 和 [zones:<输出>] 里都没有"
 
 #: zone-tiler.py
 #, python-brace-format
@@ -717,44 +606,22 @@ msgstr "zone-tiler: 方案「{profile}」已导入：{path}（{zones} 个区域�
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone key \"{zone}\": \"{first_key}\" (profile \"{first_profile}\", monitor "
-"{first_output}) kept instead of \"{key}\" (profile \"{profile}\", monitor "
-"{output}) - the first one wins"
-msgstr ""
-"区域「{zone}」的按键：「{first_key}」（方案「{first_profile}」，显示器 "
-"{first_output}）取代「{key}」（方案「{profile}」，显示器 {output}）— 保留第一"
-"个"
+msgid "zone key \"{zone}\": \"{first_key}\" (profile \"{first_profile}\", monitor {first_output}) kept instead of \"{key}\" (profile \"{profile}\", monitor {output}) - the first one wins"
+msgstr "区域「{zone}」的按键：「{first_key}」（方案「{first_profile}」，显示器 {first_output}）取代「{key}」（方案「{profile}」，显示器 {output}）— 保留第一个"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"rule for \"{selector}\": zone \"{first_zone}\" (profile \"{first_profile}\", "
-"monitor {first_output}) kept instead of \"{zone}\" (profile \"{profile}\", "
-"monitor {output}) - the first one wins"
-msgstr ""
-"「{selector}」的规则：区域「{first_zone}」（方案「{first_profile}」，显示器 "
-"{first_output}）取代「{zone}」（方案「{profile}」，显示器 {output}）— 保留第"
-"一个"
+msgid "rule for \"{selector}\": zone \"{first_zone}\" (profile \"{first_profile}\", monitor {first_output}) kept instead of \"{zone}\" (profile \"{profile}\", monitor {output}) - the first one wins"
+msgstr "「{selector}」的规则：区域「{first_zone}」（方案「{first_profile}」，显示器 {first_output}）取代「{zone}」（方案「{profile}」，显示器 {output}）— 保留第一个"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"exclusion \"{selector}\": note \"{first_note}\" (profile \"{first_profile}"
-"\", monitor {first_output}) kept instead of \"{note}\" (profile \"{profile}"
-"\", monitor {output}) - the first one wins"
-msgstr ""
-"例外「{selector}」：备注「{first_note}」（方案「{first_profile}」，显示器 "
-"{first_output}）取代「{note}」（方案「{profile}」，显示器 {output}）— 保留第"
-"一个"
+msgid "exclusion \"{selector}\": note \"{first_note}\" (profile \"{first_profile}\", monitor {first_output}) kept instead of \"{note}\" (profile \"{profile}\", monitor {output}) - the first one wins"
+msgstr "例外「{selector}」：备注「{first_note}」（方案「{first_profile}」，显示器 {first_output}）取代「{note}」（方案「{profile}」，显示器 {output}）— 保留第一个"
 
 #: zone-tiler.py
-msgid ""
-"zone-tiler: profile use-monitors takes no profile name: monitors and "
-"profiles are set by the [monitors] section"
-msgstr ""
-"zone-tiler: profile use-monitors 不接受方案名：显示器和方案由 [monitors] 段给"
-"出"
+msgid "zone-tiler: profile use-monitors takes no profile name: monitors and profiles are set by the [monitors] section"
+msgstr "zone-tiler: profile use-monitors 不接受方案名：显示器和方案由 [monitors] 段给出"
 
 #: zone-tiler.py
 msgid "zone-tiler: [monitors] has no monitors - not changing the active config"
@@ -762,23 +629,16 @@ msgstr "zone-tiler: [monitors] 里没有任何显示器 — 不改活动配置"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: profile \"{profile}\" is not on disk: monitor {output} skipped, "
-"the [monitors] line stays and will work once the profile is back"
-msgstr ""
-"zone-tiler: 磁盘上没有方案「{profile}」：显示器 {output} 已跳过，[monitors] "
-"里的行会保留，方案恢复后即生效"
+msgid "zone-tiler: profile \"{profile}\" is not on disk: monitor {output} skipped, the [monitors] line stays and will work once the profile is back"
+msgstr "zone-tiler: 磁盘上没有方案「{profile}」：显示器 {output} 已跳过，[monitors] 里的行会保留，方案恢复后即生效"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: profile \"{profile}\" has no zones: monitor {output} skipped"
+msgid "zone-tiler: profile \"{profile}\" has no zones: monitor {output} skipped"
 msgstr "zone-tiler: 方案「{profile}」里没有任何区域：显示器 {output} 已跳过"
 
 #: zone-tiler.py
-msgid ""
-"zone-tiler: no monitor from [monitors] found its profile - not changing the "
-"active config"
+msgid "zone-tiler: no monitor from [monitors] found its profile - not changing the active config"
 msgstr "zone-tiler: [monitors] 里没有任何显示器找到自己的方案 — 不改活动配置"
 
 #: zone-tiler.py
@@ -788,12 +648,8 @@ msgstr "zone-tiler: 已覆盖：{message}"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: rule \"{selector} = {zone}\" skipped: zone '{zone}' is not in "
-"the resulting set - otherwise the config would become invalid"
-msgstr ""
-"zone-tiler: 规则「{selector} = {zone}」已跳过：最终集合里没有区域 '{zone}' — "
-"否则配置会变得不合法"
+msgid "zone-tiler: rule \"{selector} = {zone}\" skipped: zone '{zone}' is not in the resulting set - otherwise the config would become invalid"
+msgstr "zone-tiler: 规则「{selector} = {zone}」已跳过：最终集合里没有区域 '{zone}' — 否则配置会变得不合法"
 
 #: zone-tiler.py
 #, python-brace-format
@@ -802,11 +658,8 @@ msgstr "zone-tiler: 显示器 {output} — 方案「{profile}」：{zones} 个�
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: active config updated: monitors {screens}, rules {rules}, "
-"exclusions {ignore}"
-msgstr ""
-"zone-tiler: 活动配置已更新：显示器 {screens}、规则 {rules}、例外 {ignore}"
+msgid "zone-tiler: active config updated: monitors {screens}, rules {rules}, exclusions {ignore}"
+msgstr "zone-tiler: 活动配置已更新：显示器 {screens}、规则 {rules}、例外 {ignore}"
 
 #: zone-tiler.py
 msgid "zone-tiler: the layout gallery is empty"
@@ -818,8 +671,7 @@ msgid "{id}\t{title}\tzones: {count}\t{description}"
 msgstr "{id}\t{title}\t区域：{count}\t{description}"
 
 #: zone-tiler.py
-msgid ""
-"zone-tiler: profile from-gallery - name the layout id (see profile gallery)"
+msgid "zone-tiler: profile from-gallery - name the layout id (see profile gallery)"
 msgstr "zone-tiler: profile from-gallery — 请给出布局 id（见 profile gallery）"
 
 #: zone-tiler.py
@@ -833,14 +685,8 @@ msgid "apply it with: zone-tiler.py profile use {name}"
 msgstr "应用：zone-tiler.py profile use {name}"
 
 #: zone-tiler.py
-msgid ""
-"zone-tiler: profile - name an action: list | show <name> | save <name> | use "
-"<name> | use-monitors | rm <name> | export <name> [file | --json] | import "
-"<file> [--name <name>] | gallery | from-gallery <id> [--name <name>]"
-msgstr ""
-"zone-tiler: profile — 请给出动作：list | show <名称> | save <名称> | use <名"
-"称> | use-monitors | rm <名称> | export <名称> [文件 | --json] | import <文件"
-"> [--name <名称>] | gallery | from-gallery <id> [--name <名称>]"
+msgid "zone-tiler: profile - name an action: list | show <name> | save <name> | use <name> | use-monitors | rm <name> | export <name> [file | --json] | import <file> [--name <name>] | gallery | from-gallery <id> [--name <name>]"
+msgstr "zone-tiler: profile — 请给出动作：list | show <名称> | save <名称> | use <名称> | use-monitors | rm <名称> | export <名称> [文件 | --json] | import <文件> [--name <名称>] | gallery | from-gallery <id> [--name <名称>]"
 
 #: zone-tiler.py
 msgid "; the profile name is set by --name"
@@ -848,12 +694,8 @@ msgstr "；方案名称由 --name 指定"
 
 #: zone-tiler.py
 #, python-brace-format
-msgid ""
-"zone-tiler: profile {action} - extra word '{extra}': the action takes no "
-"such argument{hint}"
-msgstr ""
-"zone-tiler: profile {action} —— 多余的词「{extra}」：该操作没有这么多参数"
-"{hint}"
+msgid "zone-tiler: profile {action} - extra word '{extra}': the action takes no such argument{hint}"
+msgstr "zone-tiler: profile {action} —— 多余的词「{extra}」：该操作没有这么多参数{hint}"
 
 #: zone-tiler.py
 msgid "JSON profile file"
@@ -888,30 +730,12 @@ msgid "Window layout across grid zones (Cinnamon/X11)"
 msgstr "按网格区域平铺窗口（Cinnamon/X11）"
 
 #: zone-tiler.py
-msgid ""
-"Examples: zone-tiler.py arrange --by order; zone-tiler.py stack main; zone-"
-"tiler.py tabs-next; zone-tiler.py undo --all; zone-tiler.py action mirror; "
-"zone-tiler.py profile use work; zone-tiler.py profile use-monitors"
-msgstr ""
-"示例：zone-tiler.py arrange --by order; zone-tiler.py stack main; zone-"
-"tiler.py tabs-next; zone-tiler.py undo --all; zone-tiler.py action mirror; "
-"zone-tiler.py profile use work; zone-tiler.py profile use-monitors"
+msgid "Examples: zone-tiler.py arrange --by order; zone-tiler.py stack main; zone-tiler.py tabs-next; zone-tiler.py undo --all; zone-tiler.py action mirror; zone-tiler.py profile use work; zone-tiler.py profile use-monitors"
+msgstr "示例：zone-tiler.py arrange --by order; zone-tiler.py stack main; zone-tiler.py tabs-next; zone-tiler.py undo --all; zone-tiler.py action mirror; zone-tiler.py profile use work; zone-tiler.py profile use-monitors"
 
 #: zone-tiler.py
-msgid ""
-"list/apply/keys - as before; move - throw the window into the neighbouring "
-"zone; focus - focus mode (window into a zone, the rest minimized; repeat to "
-"leave); action - run an action from [action:<name>] (built-in or a custom "
-"command); arrange - lay windows out across zones; stack - gather windows "
-"into a zone as tabs; tabs-next - raise the next tab of the zone ([tabs] "
-"key); undo - restore frames from history; profile - your own layout profiles "
-"(zones + rules + keys)"
-msgstr ""
-"list/apply/keys — 和以前一样；move — 把窗口挪到相邻区域；focus — 「只留这个区"
-"域」模式（窗口进区域，其余最小化；再按一次退出）；action — 执行 [action:<名称"
-">] 里的操作（内置的或自己的命令）；arrange — 把窗口分配到各区域；stack — 把区"
-"域内的窗口收成标签页；tabs-next — 升起区域的下一个标签页（[tabs] 键）；undo "
-"— 从历史还原边框；profile — 自己的布局方案（区域 + 规则 + 按键）"
+msgid "list/apply/keys - as before; move - throw the window into the neighbouring zone; focus - focus mode (window into a zone, the rest minimized; repeat to leave); action - run an action from [action:<name>] (built-in or a custom command); arrange - lay windows out across zones; stack - gather windows into a zone as tabs; tabs-next - raise the next tab of the zone ([tabs] key); undo - restore frames from history; profile - your own layout profiles (zones + rules + keys)"
+msgstr "list/apply/keys — 和以前一样；move — 把窗口挪到相邻区域；focus — 「只留这个区域」模式（窗口进区域，其余最小化；再按一次退出）；action — 执行 [action:<名称>] 里的操作（内置的或自己的命令）；arrange — 把窗口分配到各区域；stack — 把区域内的窗口收成标签页；tabs-next — 升起区域的下一个标签页（[tabs] 键）；undo — 从历史还原边框；profile — 自己的布局方案（区域 + 规则 + 按键）"
 
 #: zone-tiler.py
 msgid "zone name for apply/stack, direction for move, or a profile action"
@@ -926,30 +750,19 @@ msgid "profile export: file for JSON (without it and without --json - stdout)"
 msgstr "profile export：JSON 的目标文件（都不给且没有 --json — 输出到 stdout）"
 
 #: zone-tiler.py
-msgid ""
-"monitor for list/apply/stack/move: output name (HDMI-1) or index (without "
-"the flag - the window's monitor for apply/stack/move, the first one for list)"
-msgstr ""
-"list/apply/stack/move 的显示器：输出名（HDMI-1）或编号（不带标志 — apply/"
-"stack/move 用窗口所在显示器，list 用第一台）"
+msgid "monitor for list/apply/stack/move: output name (HDMI-1) or index (without the flag - the window's monitor for apply/stack/move, the first one for list)"
+msgstr "list/apply/stack/move 的显示器：输出名（HDMI-1）或编号（不带标志 — apply/stack/move 用窗口所在显示器，list 用第一台）"
 
 #: zone-tiler.py
-msgid ""
-"workspace for list/apply/move/arrange/stack: number (EWMH, zero-based), "
-"current (the active workspace's grid - default) or conf (always the "
-"zones.conf grid, without workspace profiles)"
-msgstr ""
-"list/apply/move/arrange/stack 的工作桌面：编号（EWMH，从零开始）、current（活"
-"动桌面的网格 — 默认）或 conf（始终用 zones.conf 的网格，不带桌面方案）"
+msgid "workspace for list/apply/move/arrange/stack: number (EWMH, zero-based), current (the active workspace's grid - default) or conf (always the zones.conf grid, without workspace profiles)"
+msgstr "list/apply/move/arrange/stack 的工作桌面：编号（EWMH，从零开始）、current（活动桌面的网格 — 默认）或 conf（始终用 zones.conf 的网格，不带桌面方案）"
 
 #: zone-tiler.py
 msgid "window id (the active one by default)"
 msgstr "窗口 id（默认活动窗口）"
 
 #: zone-tiler.py
-msgid ""
-"arrange: window selection - rules and the rest (auto), rules only, or by "
-"order"
+msgid "arrange: window selection - rules and the rest (auto), rules only, or by order"
 msgstr "arrange：窗口的选择 — 规则加其余（auto）、只按规则，或按顺序"
 
 #: zone-tiler.py
@@ -961,24 +774,19 @@ msgid "profile use/use-monitors: do not register hotkeys after activation"
 msgstr "profile use/use-monitors：激活后不注册快捷键"
 
 #: zone-tiler.py
-msgid ""
-"profile export/gallery: print JSON (export - to stdout instead of a file)"
-msgstr ""
-"profile export/gallery：输出 JSON（export 输出到标准输出，而不是写文件）"
+msgid "profile export/gallery: print JSON (export - to stdout instead of a file)"
+msgstr "profile export/gallery：输出 JSON（export 输出到标准输出，而不是写文件）"
 
 #: zone-tiler.py
 msgid "NAME"
 msgstr "名称"
 
 #: zone-tiler.py
-msgid ""
-"profile import/from-gallery: profile name (import defaults to the JSON one)"
+msgid "profile import/from-gallery: profile name (import defaults to the JSON one)"
 msgstr "profile import/from-gallery：方案名称（import 默认取自 JSON）"
 
 #: zone-tiler.py
-msgid ""
-"only compute the frame (for profile use-monitors - show the config), "
-"changing nothing"
+msgid "only compute the frame (for profile use-monitors - show the config), changing nothing"
 msgstr "只计算边框（profile use-monitors 时 — 显示配置），什么都不改"
 
 #: zone-tiler.py
@@ -986,8 +794,7 @@ msgid "focus: explicitly leave focus mode (unminimize what the mode minimized)"
 msgstr "focus：显式退出「只留这个区域」模式（还原被该模式最小化的窗口）"
 
 #: zone-tiler.py
-msgid ""
-"keys: shortcuts for moving to the neighbouring zone from the [move] section"
+msgid "keys: shortcuts for moving to the neighbouring zone from the [move] section"
 msgstr "keys：[move] 段里移动到相邻区域的快捷键"
 
 #: zone-tiler.py
@@ -995,12 +802,8 @@ msgid "re-read the real geometry"
 msgstr "重新读取实际几何"
 
 #: zone-tiler.py
-msgid ""
-"--offset removed: windows of one zone are no longer cascaded, they sit as "
-"tabs on a shared frame (switching - tabs-next)"
-msgstr ""
-"--offset 已移除：同一区域的窗口不再级联错位，而是作为标签页站在同一范围内（切"
-"换 — tabs-next）"
+msgid "--offset removed: windows of one zone are no longer cascaded, they sit as tabs on a shared frame (switching - tabs-next)"
+msgstr "--offset 已移除：同一区域的窗口不再级联错位，而是作为标签页站在同一范围内（切换 — tabs-next）"
 
 #: zone-tiler.py
 msgid "zone-tiler: specify a zone, for example: zone-tiler.py apply left"
@@ -1068,9 +871,7 @@ msgstr "无法确定窗口 0x{win:x} 的桌面：{exc}"
 
 #: zone-daemon.py
 #, python-brace-format
-msgid ""
-"failed to take the profile grid ({desk}, monitor {output}): {exc} - using "
-"the default set"
+msgid "failed to take the profile grid ({desk}, monitor {output}): {exc} - using the default set"
 msgstr "无法取得方案的网格（{desk}，显示器 {output}）：{exc} — 改用公共集合"
 
 #: zone-daemon.py
@@ -1085,15 +886,12 @@ msgstr "桌面 {desk}"
 
 #: zone-daemon.py
 #, python-brace-format
-msgid ""
-"bad profile name \"{name}\" ({where}): {exc} - falling back to the next level"
+msgid "bad profile name \"{name}\" ({where}): {exc} - falling back to the next level"
 msgstr "方案名「{name}」不合法（{where}）：{exc} — 改用下一级"
 
 #: zone-daemon.py
 #, python-brace-format
-msgid ""
-"profile \"{name}\" ({where}) is not on disk: {path} - falling back to the "
-"next level"
+msgid "profile \"{name}\" ({where}) is not on disk: {path} - falling back to the next level"
 msgstr "磁盘上没有方案「{name}」（{where}）：{path} — 改用下一级"
 
 #: zone-daemon.py
@@ -1162,8 +960,7 @@ msgstr "无法读取 0x{win:x} 的元数据：{exc}"
 
 #: zone-daemon.py
 #, python-brace-format
-msgid ""
-"window 0x{win:x} is not in its zone '{zone}' - laying it out by the rule"
+msgid "window 0x{win:x} is not in its zone '{zone}' - laying it out by the rule"
 msgstr "窗口 0x{win:x} 不在自己的区域 '{zone}' 里 — 按规则摆放"
 
 #: zone-daemon.py
@@ -1270,9 +1067,7 @@ msgstr "无法读取窗口 0x{window:x}：{exc}"
 
 #: zone-daemon.py
 #, python-brace-format
-msgid ""
-"window 0x{window:x} is excluded ([ignore]/utility window type) - not moving "
-"it"
+msgid "window 0x{window:x} is excluded ([ignore]/utility window type) - not moving it"
 msgstr "窗口 0x{window:x} 属于例外（[ignore]/工具类窗口）— 不移动"
 
 #: zone-daemon.py
@@ -1379,9 +1174,7 @@ msgstr "「只留这个区域」模式已关闭（区域 '{zone}'）：已还原
 
 #: zone-daemon.py
 #, python-brace-format
-msgid ""
-"{count} mode windows could not be unminimized, but there is no state file - "
-"unminimize them manually"
+msgid "{count} mode windows could not be unminimized, but there is no state file - unminimize them manually"
 msgstr "有 {count} 个模式的窗口无法还原，但状态文件不存在 — 请手动还原"
 
 #: zone-daemon.py
@@ -1391,36 +1184,22 @@ msgstr "无法保存模式的剩余部分：{exc}"
 
 #: zone-daemon.py
 #, python-brace-format
-msgid ""
-"{count} mode windows stayed minimized - record in {path}: unminimize with "
-"focus --off"
-msgstr ""
-"有 {count} 个模式的窗口仍处于最小化 — 记录在 {path}：用 focus --off 还原"
+msgid "{count} mode windows stayed minimized - record in {path}: unminimize with focus --off"
+msgstr "有 {count} 个模式的窗口仍处于最小化 — 记录在 {path}：用 focus --off 还原"
 
 #: zone-daemon.py
 #, python-brace-format
-msgid ""
-"window 0x{window:x} is excluded ([ignore]/utility window type) - not "
-"enabling focus mode"
-msgstr ""
-"窗口 0x{window:x} 属于例外（[ignore]/工具类窗口）— 不开启「只留这个区域」模式"
+msgid "window 0x{window:x} is excluded ([ignore]/utility window type) - not enabling focus mode"
+msgstr "窗口 0x{window:x} 属于例外（[ignore]/工具类窗口）— 不开启「只留这个区域」模式"
 
 #: zone-daemon.py
-msgid ""
-"the active workspace is not read - not enabling focus mode: minimizing "
-"windows of other workspaces blindly is worse than not enabling it"
-msgstr ""
-"活动桌面没有读到 — 不开启「只留这个区域」模式：盲目最小化别的桌面的窗口比不开"
-"启更糟"
+msgid "the active workspace is not read - not enabling focus mode: minimizing windows of other workspaces blindly is worse than not enabling it"
+msgstr "活动桌面没有读到 — 不开启「只留这个区域」模式：盲目最小化别的桌面的窗口比不开启更糟"
 
 #: zone-daemon.py
 #, python-brace-format
-msgid ""
-"failed to determine the monitor of window 0x{window:x} - not enabling focus "
-"mode: its area depends on the target's monitor"
-msgstr ""
-"无法确定窗口 0x{window:x} 的显示器 — 不开启「只留这个区域」模式：它的范围取决"
-"于目标窗口的显示器"
+msgid "failed to determine the monitor of window 0x{window:x} - not enabling focus mode: its area depends on the target's monitor"
+msgstr "无法确定窗口 0x{window:x} 的显示器 — 不开启「只留这个区域」模式：它的范围取决于目标窗口的显示器"
 
 #: zone-daemon.py
 #, python-brace-format
@@ -1458,18 +1237,13 @@ msgstr "「只留这个区域」模式在桌面 {desk} 上 — 让它留在原�
 
 #: zone-daemon.py
 #, python-brace-format
-msgid ""
-"window 0x{win:x} is excluded ([ignore]/utility window type) - leaving it "
-"alone"
+msgid "window 0x{win:x} is excluded ([ignore]/utility window type) - leaving it alone"
 msgstr "窗口 0x{win:x} 属于例外（[ignore]/工具类窗口）— 不动"
 
 #: zone-daemon.py
 #, python-brace-format
-msgid ""
-"no zone '{zone}' in the set (workspace {desk}, monitor {output}) - not "
-"placing window 0x{win:x}"
-msgstr ""
-"集合里没有区域 '{zone}'（桌面 {desk}，显示器 {output}）— 不摆放窗口 0x{win:x}"
+msgid "no zone '{zone}' in the set (workspace {desk}, monitor {output}) - not placing window 0x{win:x}"
+msgstr "集合里没有区域 '{zone}'（桌面 {desk}，显示器 {output}）— 不摆放窗口 0x{win:x}"
 
 #: zone-daemon.py
 #, python-brace-format
@@ -1488,8 +1262,7 @@ msgstr "窗口 0x{win:x} 离开了区域 '{zone}'"
 
 #: zone-daemon.py
 #, python-brace-format
-msgid ""
-"workspace {desk} is not visible (currently {current}) - not doing reflow"
+msgid "workspace {desk} is not visible (currently {current}) - not doing reflow"
 msgstr "桌面 {desk} 不可见（当前 {current}）— 不做 reflow"
 
 #: zone-daemon.py
@@ -1587,25 +1360,21 @@ msgstr "空白画布"
 
 #: zone-editor.py
 #, python-brace-format
-msgid ""
-"not saving: rules from [rules] refer to missing zones - {shown} and {rest} "
-"more. Restore the zones or fix [rules] in zones.conf."
-msgstr ""
-"不保存：[rules] 里的规则引用了不存在的区域 — {shown} 以及另外 {rest} 个。请恢"
-"复这些区域，或修改 zones.conf 里的 [rules]。"
+msgid "not saving: rules from [rules] refer to missing zones - {shown} and {rest} more. Restore the zones or fix [rules] in zones.conf."
+msgstr "不保存：[rules] 里的规则引用了不存在的区域 — {shown} 以及另外 {rest} 个。请恢复这些区域，或修改 zones.conf 里的 [rules]。"
 
 #: zone-editor.py
 #, python-brace-format
-msgid ""
-"not saving: rules from [rules] refer to missing zones - {shown}. Restore the "
-"zones or fix [rules] in zones.conf."
-msgstr ""
-"不保存：[rules] 里的规则引用了不存在的区域 — {shown}。请恢复这些区域，或修改 "
-"zones.conf 里的 [rules]。"
+msgid "not saving: rules from [rules] refer to missing zones - {shown}. Restore the zones or fix [rules] in zones.conf."
+msgstr "不保存：[rules] 里的规则引用了不存在的区域 — {shown}。请恢复这些区域，或修改 zones.conf 里的 [rules]。"
 
 #: zone-editor.py
 msgid "Drag a zone · resize from an edge · double-click to add"
 msgstr "拖动区域 · 拖动边缘调整大小 · 双击新增"
+
+#: zone-editor.py
+msgid "{} × {} px"
+msgstr "{} × {} 像素"
 
 #: zone-editor.py
 msgid "Gridsnap - window grid"
@@ -1644,16 +1413,164 @@ msgid "monitor's own set: {} zones"
 msgstr "显示器自己的方案（区域：{}）"
 
 #: zone-editor.py
-msgid "Layout"
-msgstr "布局"
-
-#: zone-editor.py
 msgid "{} - not on screen"
 msgstr "{} — 不在屏幕上"
 
 #: zone-editor.py
 msgid "The monitor whose set is on the canvas"
 msgstr "画布上显示其集合的显示器"
+
+#: zone-editor.py
+msgid "On screen"
+msgstr "屏幕上"
+
+#: zone-editor.py
+msgid "Edit this monitor's draft on the desktop"
+msgstr "在桌面上编辑此显示器的草稿"
+
+#: zone-editor.py zone_workspace_start_ui.py
+msgid "Applications"
+msgstr "应用"
+
+#: zone-editor.py
+msgid "The saved apps of the active workspace"
+msgstr "活动工作区中已保存的应用"
+
+#: zone-editor.py
+msgid "Preview"
+msgstr "预览"
+
+#: zone-editor.py
+msgid "Show the saved apps of the selected monitor without starting them"
+msgstr "显示所选显示器中已保存的应用，但不启动它们"
+
+#: zone-editor.py
+msgid "Undo the last zone drag (Ctrl+Z)"
+msgstr "撤销上次拖动区域 (Ctrl+Z)"
+
+#: zone-editor.py zone_workspace_start_ui.py
+msgid "Save"
+msgstr "保存"
+
+#: zone-editor.py
+msgid "Save to zones.conf (Ctrl+S)"
+msgstr "保存到 zones.conf（Ctrl+S）"
+
+#: zone-editor.py
+msgid "Shared layout"
+msgstr "共享布局"
+
+#: zone-editor.py zone_workspace_start_ui.py
+msgid "Workspace {}"
+msgstr "桌面 {}"
+
+#: zone-editor.py
+msgid "The workspace whose layout is on the canvas; the desktop does not change"
+msgstr "画布上显示其布局的工作区；桌面不会切换"
+
+#: zone-editor.py
+msgid "Save changes before switching workspaces."
+msgstr "切换工作区前请保存更改。"
+
+#: zone-editor.py
+msgid "Workspace layout not read: {}"
+msgstr "无法读取工作区布局：{}"
+
+#: zone-editor.py
+msgid "{} keeps its own zones on workspace {}."
+msgstr "{} 在工作区 {} 中保留自己的区域。"
+
+#: zone-editor.py
+msgid "Workspace {} layout; the desktop is not switched."
+msgstr "工作区 {} 的布局；桌面不会切换。"
+
+#: zone-editor.py
+msgid "This workspace"
+msgstr "此工作区"
+
+#: zone-editor.py zone_workspace_start_ui.py
+msgid "Start"
+msgstr "启动"
+
+#: zone-editor.py
+msgid "Open the saved apps missing from the active workspace"
+msgstr "打开活动工作区中缺少的已保存应用"
+
+#: zone-editor.py
+msgid "Configure startup…"
+msgstr "配置启动…"
+
+#: zone-editor.py
+msgid "{} apps"
+msgstr "{} 个应用"
+
+#: zone-editor.py
+msgid "Workspace {} · saved apps: {}"
+msgstr "工作区 {} · 已保存应用：{}"
+
+#: zone-editor.py
+msgid "Workspace unavailable"
+msgstr "工作区不可用"
+
+#: zone-editor.py
+msgid "Saved apps could not be read: {}"
+msgstr "无法读取已保存的应用：{}"
+
+#: zone-editor.py
+msgid "No saved apps for this workspace."
+msgstr "此工作区没有已保存的应用。"
+
+#: zone-editor.py
+msgid "Assign an application in Applications and save the recipe."
+msgstr "在“应用”中分配一个应用并保存方案。"
+
+#: zone-editor.py zone_workspace_start_ui.py
+msgid "Preview unavailable: {}"
+msgstr "预览不可用：{}"
+
+#: zone-editor.py zone_workspace_start_ui.py
+msgid "This monitor has no zones for this workspace."
+msgstr "此显示器没有该工作区的区域。"
+
+#: zone-editor.py
+msgid "target unavailable"
+msgstr "目标不可用"
+
+#: zone-editor.py
+msgid "another monitor"
+msgstr "另一台显示器"
+
+#: zone-editor.py
+msgid "and {} more"
+msgstr "还有 {} 个"
+
+#: zone-editor.py zone_workspace_start_live.py zone_workspace_start_ui.py
+msgid "Switch to this workspace before starting it."
+msgstr "请先切换到此工作区。"
+
+#: zone-editor.py
+msgid "Starting the saved apps…"
+msgstr "正在启动已保存的应用…"
+
+#: zone-editor.py
+msgid "Start failed: {}"
+msgstr "启动失败：{}"
+
+#: zone-editor.py
+msgid "Start: {} opened, {} already open, {} need attention"
+msgstr "启动：已打开 {}，已存在 {}，需要处理 {}"
+
+#: zone-editor.py
+msgid "Start: {} opened, {} already open"
+msgstr "启动：已打开 {}，已存在 {}"
+
+#: zone-editor.py
+msgid "Layouts"
+msgstr "布局"
+
+#: zone-editor.py
+msgid "Templates, profiles and gallery"
+msgstr "模板、配置方案与图库"
 
 #: zone-editor.py
 msgid "Templates"
@@ -1664,12 +1581,44 @@ msgid "Profiles"
 msgstr "方案"
 
 #: zone-editor.py
-msgid "Save"
-msgstr "保存"
+msgid "Browse ready-made layouts and add one to your profiles."
+msgstr "浏览现成布局并将其添加到您的配置方案。"
 
 #: zone-editor.py
-msgid "Save to zones.conf (Ctrl+S)"
-msgstr "保存到 zones.conf（Ctrl+S）"
+msgid "Layout gallery"
+msgstr "布局模板库"
+
+#: zone-editor.py
+msgid "Gallery"
+msgstr "图库"
+
+#: zone-editor.py
+msgid "Desktop"
+msgstr "桌面"
+
+#: zone-editor.py
+msgid "Show the saved desktop grid"
+msgstr "显示已保存的桌面网格"
+
+#: zone-editor.py
+msgid "Shows the saved grid on the active desktop, not the canvas workspace"
+msgstr "在活动桌面上显示已保存的网格，而不是画布上的工作区"
+
+#: zone-editor.py
+msgid "Edit the draft on the desktop"
+msgstr "在桌面上编辑草稿"
+
+#: zone-editor.py
+msgid "Workspace startup…"
+msgstr "工作区启动…"
+
+#: zone-editor.py
+msgid "Workspace startup needs an active X11 workspace."
+msgstr "需要一个活动的 X11 工作区。"
+
+#: zone-editor.py
+msgid "More: theme, placement, shortcuts, clear"
+msgstr "更多：外观、窗口摆放、快捷键、清空"
 
 #: zone-editor.py
 msgid "Theme"
@@ -1688,22 +1637,6 @@ msgid "Reload theme.conf"
 msgstr "重新读取 theme.conf"
 
 #: zone-editor.py
-msgid "Theme from file"
-msgstr "文件中的主题"
-
-#: zone-editor.py
-msgid "The editor palette; a named palette is saved as the editor choice"
-msgstr "编辑器调色板；命名调色板会保存为编辑器选择"
-
-#: zone-editor.py
-msgid "theme choice not saved: {}"
-msgstr "主题选择未保存：{}"
-
-#: zone-editor.py
-msgid "theme: {}"
-msgstr "主题：{}"
-
-#: zone-editor.py
 msgid "Placement"
 msgstr "放置"
 
@@ -1716,20 +1649,71 @@ msgid "Place the active window into the selected zone"
 msgstr "把活动窗口放进选中的区域"
 
 #: zone-editor.py
-msgid "Workspace profiles…"
-msgstr "桌面方案…"
-
-#: zone-editor.py
-msgid "Monitor profiles…"
-msgstr "显示器方案…"
+msgid "Shortcuts"
+msgstr "快捷键"
 
 #: zone-editor.py
 msgid "Apply hotkeys in Cinnamon"
 msgstr "在 Cinnamon 中应用快捷键"
 
 #: zone-editor.py
+msgid "Overview of saved shortcuts…"
+msgstr "查看已保存的快捷键…"
+
+#: zone-editor.py
 msgid "Clear all…"
 msgstr "清空全部…"
+
+#: zone-editor.py
+msgid "shortcut overview not read: {}"
+msgstr "无法读取快捷键概览：{}"
+
+#: zone-editor.py
+msgid "Shortcuts — saved configuration"
+msgstr "快捷键（已保存配置）"
+
+#: zone-editor.py zone_workspace_start_ui.py
+msgid "Close"
+msgstr "关闭"
+
+#: zone-editor.py
+msgid "Saved configuration: this overview describes what setup-hotkeys would register from the saved zones.conf. Unsaved changes on the canvas are not included."
+msgstr "此处显示 setup-hotkeys 将从已保存的 zones.conf 注册的快捷键，不包含画布上未保存的更改。"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "Actions and bindings from the saved file ({count})"
+msgstr "保存的文件中的操作与快捷键（{count}）"
+
+#: zone-editor.py
+msgid "Nothing would be registered: the saved file has no key bindings."
+msgstr "保存的文件没有可注册的快捷键。"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "Duplicate GridSnap shortcuts ({count})"
+msgstr "GridSnap 重复快捷键（{count}）"
+
+#: zone-editor.py
+msgid "No duplicate GridSnap shortcuts."
+msgstr "没有重复的 GridSnap 快捷键。"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "Muffin native move conflicts ({count})"
+msgstr "与 Muffin 内置移动快捷键冲突（{count}）"
+
+#: zone-editor.py
+msgid "Muffin's native move bindings could not be read; conflicts were not checked."
+msgstr "无法读取 Muffin 的内置移动快捷键，未检查冲突。"
+
+#: zone-editor.py
+msgid "No conflicts with Muffin's native move shortcuts."
+msgstr "与 Muffin 的内置移动快捷键无冲突。"
+
+#: zone-editor.py
+msgid "Only duplicate GridSnap shortcuts and Muffin's native move shortcuts (push-tile-left/right/up/down) are compared. This is not an exhaustive conflict report; the commands themselves are not shown."
+msgstr "仅比较 GridSnap 的重复快捷键与 Muffin 的内置移动快捷键（push-tile-left/right/up/down）。这不是完整的冲突报告，也不会显示命令。"
 
 #: zone-editor.py
 msgid "Clear all zones?"
@@ -1756,9 +1740,85 @@ msgid "Name"
 msgstr "名称"
 
 #: zone-editor.py
-msgid ""
-"Select a zone in the list to edit it, or double-click the canvas to add one."
+msgid "Shortcut"
+msgstr "快捷键"
+
+#: zone-editor.py
+msgid "Record shortcut…"
+msgstr "录制快捷键…"
+
+#: zone-editor.py
+msgid "Remove shortcut"
+msgstr "移除快捷键"
+
+#: zone-editor.py
+msgid "Select a zone in the list to edit it, or double-click the canvas to add one."
 msgstr "在列表中选择区域进行编辑，或双击画布新增一个。"
+
+#: zone-editor.py
+msgid "unsaved changes"
+msgstr "草稿未保存"
+
+#: zone-editor.py
+msgid "The canvas has edits that are not saved yet; the saved grid is unchanged."
+msgstr "画布上有未保存的修改；已保存的网格不变。"
+
+#: zone-editor.py
+msgid "saved grid: monitor not connected"
+msgstr "已保存的网格：显示器未连接"
+
+#: zone-editor.py
+#, python-brace-format
+msgid "saved grid: monitor {output} · profile \"{profile}\""
+msgstr "已保存的网格：显示器 {output} · 方案“{profile}”"
+
+#: zone-editor.py
+msgid "saved grid: workspace profile \"{}\""
+msgstr "已保存的网格：工作区方案“{}”"
+
+#: zone-editor.py
+msgid "saved grid: default set"
+msgstr "已保存的网格：默认区域集"
+
+#: zone-editor.py
+msgid "saved grid: unavailable"
+msgstr "无法读取已保存的网格"
+
+#: zone-editor.py
+msgid " · profiles missing: {}"
+msgstr " · 找不到方案：{}"
+
+#: zone-editor.py
+msgid "This is the saved grid for the selected output and workspace, not the canvas draft."
+msgstr "这是所选显示器与工作区的已保存网格，不是画布上的草稿。"
+
+#: zone-editor.py
+msgid "The saved layout could not be read; the canvas is still editable."
+msgstr "无法读取已保存的布局，但仍可编辑草稿。"
+
+#: zone-editor.py
+msgid "A missing profile falls back to the next saved source."
+msgstr "找不到该方案，已回退到下一个可用的布局。"
+
+#: zone-editor.py
+msgid "The selected monitor is not connected: no desktop grid is drawn for it."
+msgstr "所选显示器未连接，因而不会在其上显示网格。"
+
+#: zone-editor.py
+msgid "Theme from file"
+msgstr "文件中的主题"
+
+#: zone-editor.py
+msgid "The editor palette; a named palette is saved as the editor choice"
+msgstr "编辑器调色板；命名调色板会保存为编辑器选择"
+
+#: zone-editor.py
+msgid "theme choice not saved: {}"
+msgstr "主题选择未保存：{}"
+
+#: zone-editor.py
+msgid "theme: {}"
+msgstr "主题：{}"
 
 #: zone-editor.py
 msgid "controls theme not refreshed: {}"
@@ -1793,8 +1853,48 @@ msgid "no set selected"
 msgstr "未选择集合"
 
 #: zone-editor.py
+msgid "Undid the last zone drag"
+msgstr "已撤销上次拖动区域"
+
+#: zone-editor.py
 msgid "{} % × {} % · {} × {} px"
 msgstr "{} % × {} % · {} × {} 像素"
+
+#: zone-editor.py
+msgid "choose a zone"
+msgstr "请选择区域"
+
+#: zone-editor.py
+msgid "Record shortcut"
+msgstr "录制快捷键"
+
+#: zone-editor.py
+msgid "Move the active window to the named zone"
+msgstr "将活动窗口移到指定区域"
+
+#: zone-editor.py
+msgid "Press the shortcut keys now. Ctrl, Alt or Super plus another key is required; Shift may be added. Cinnamon shortcuts take Ctrl, Alt or Super plus a letter or digit, with exactly one non-modifier key."
+msgstr "现在按下快捷键。按住 Ctrl、Alt 或 Super 再按另一个键；也可以加按 Shift。Cinnamon 快捷键为 Ctrl、Alt 或 Super 加字母或数字，且只能有一个非修饰键。"
+
+#: zone-editor.py zone_workspace_start_ui.py
+msgid "Cancel"
+msgstr "取消"
+
+#: zone-editor.py
+msgid "Confirm"
+msgstr "确认"
+
+#: zone-editor.py
+msgid "Use Ctrl, Alt or Super plus another key."
+msgstr "请按住 Ctrl、Alt 或 Super，再按另一个键。"
+
+#: zone-editor.py
+msgid "This shortcut is already used by zone \"{}\"."
+msgstr "区域“{}”已使用此快捷键。"
+
+#: zone-editor.py
+msgid "shortcut not applied"
+msgstr "未应用快捷键"
 
 #: zone-editor.py
 msgid "template \"{}\": {} zones (don't forget to save)"
@@ -1803,6 +1903,14 @@ msgstr "模板「{}」：{} 个区域（别忘了保存）"
 #: zone-editor.py
 msgid "{} — the file cannot be read"
 msgstr "{} — 文件无法读取"
+
+#: zone-editor.py
+msgid "Workspace profiles…"
+msgstr "桌面方案…"
+
+#: zone-editor.py
+msgid "Monitor profiles…"
+msgstr "显示器方案…"
 
 #: zone-editor.py
 msgid "Save the current layout as a profile…"
@@ -1821,24 +1929,12 @@ msgid "the gallery has no layouts"
 msgstr "模板库中没有任何布局"
 
 #: zone-editor.py
-msgid "Layout gallery"
-msgstr "布局模板库"
-
-#: zone-editor.py
-msgid "Cancel"
-msgstr "取消"
-
-#: zone-editor.py
 msgid "Add to profiles…"
 msgstr "添加到方案…"
 
 #: zone-editor.py
-msgid ""
-"A ready-made layout is zones, hotkeys and application rules. Choosing it "
-"creates a profile; from then on you edit the profile as your own."
-msgstr ""
-"现成布局包含区域、快捷键和应用规则。选择后会据此创建方案，之后即可像自己的方"
-"案一样编辑。"
+msgid "A ready-made layout is zones, hotkeys and application rules. Choosing it creates a profile; from then on you edit the profile as your own."
+msgstr "现成布局包含区域、快捷键和应用规则。选择后会据此创建方案，之后即可像自己的方案一样编辑。"
 
 #: zone-editor.py
 msgid "{} — {} zones"
@@ -1921,14 +2017,8 @@ msgid "Workspace profiles"
 msgstr "桌面方案"
 
 #: zone-editor.py
-msgid ""
-"A profile gives a workspace its zone grid; \"default set\" - a workspace "
-"without a profile."
+msgid "A profile gives a workspace its zone grid; \"default set\" - a workspace without a profile."
 msgstr "方案给桌面指定它的区域网格；「公共集合」— 不带方案的桌面。"
-
-#: zone-editor.py
-msgid "Workspace {}"
-msgstr "桌面 {}"
 
 #: zone-editor.py
 msgid "workspace profiles not saved: {}"
@@ -1951,12 +2041,8 @@ msgid "Monitor profiles"
 msgstr "显示器方案"
 
 #: zone-editor.py
-msgid ""
-"A profile gives a monitor its zone grid; \"default set\" - a monitor without "
-"a binding. The topmost monitor settles a dispute if profiles differ."
-msgstr ""
-"方案给显示器指定它的区域网格；「公共集合」— 没有绑定的显示器。如果各方案给出"
-"不同的内容，由最上面的显示器决定。"
+msgid "A profile gives a monitor its zone grid; \"default set\" - a monitor without a binding. The topmost monitor settles a dispute if profiles differ."
+msgstr "方案给显示器指定它的区域网格；「公共集合」— 没有绑定的显示器。如果各方案给出不同的内容，由最上面的显示器决定。"
 
 #: zone-editor.py
 msgid "monitor profiles not saved: {}"
@@ -1983,23 +2069,28 @@ msgid "profile \"{}\" deleted"
 msgstr "方案「{}」已删除"
 
 #: zone-editor.py
-msgid ""
-"the default set [zones] has no zones - add a zone on a monitor that inherits "
-"it (or in its sections)"
-msgstr ""
-"公共集合 [zones] 里没有区域 — 请在一台继承它的显示器上添加区域（或在它的段"
-"里）"
+msgid "the default set [zones] has no zones - add a zone on a monitor that inherits it (or in its sections)"
+msgstr "公共集合 [zones] 里没有区域 — 请在一台继承它的显示器上添加区域（或在它的段里）"
 
 #: zone-editor.py
 msgid "write error: {}"
 msgstr "写入错误：{}"
 
 #: zone-editor.py
-msgid ""
-"saved: {} - [zones]: {} zones, own sets: {}. Hotkeys are applied with the "
-"\"hotkeys\" button."
-msgstr ""
-"已保存：{} — [zones]：{} 个区域，自有集合：{}。按键用「快捷键」按钮应用。"
+msgid "saved: {} - [zones]: {} zones, own sets: {}. Hotkeys are applied with the \"hotkeys\" button."
+msgstr "已保存：{} — [zones]：{} 个区域，自有集合：{}。按键用「快捷键」按钮应用。"
+
+#: zone-editor.py
+msgid "this workspace has no zones - add a zone before saving"
+msgstr "此工作区没有区域 — 保存前请添加区域"
+
+#: zone-editor.py
+msgid "workspace layout not saved: {}"
+msgstr "工作区布局未保存：{}"
+
+#: zone-editor.py
+msgid "Workspace {} saved: {}"
+msgstr "工作区 {} 已保存：{}"
 
 #: zone-editor.py
 msgid "shortcuts: {}"
@@ -2028,8 +2119,24 @@ msgid "check \"{zone}\": {out}"
 msgstr "核对「{zone}」：{out}"
 
 #: zone-editor.py
-msgid "choose a zone"
-msgstr "请选择区域"
+msgid "Connect this monitor to edit on the desktop"
+msgstr "请连接此显示器后再在桌面上编辑"
+
+#: zone-editor.py
+msgid "This monitor has no usable work area"
+msgstr "此显示器没有可用的工作区"
+
+#: zone-editor.py
+msgid "Editing the desktop layout"
+msgstr "正在编辑桌面布局"
+
+#: zone-editor.py
+msgid "Editing draft: {}"
+msgstr "正在编辑草稿：{}"
+
+#: zone-editor.py
+msgid "Close the live draft canvas"
+msgstr "关闭实时草稿画布"
 
 #: zone-editor.py
 msgid "the desktop grid did not start: {}"
@@ -2071,31 +2178,22 @@ msgstr "zone-tiler: 集合里没有区域 '{zone}'"
 
 #: zone_config.py
 #, python-brace-format
-msgid ""
-"zone_config: in [{section}] workspace number must be an integer from 1, not "
-"'{number}'"
-msgstr ""
-"zone_config: 段 [{section}] 里的桌面编号必须是从 1 开始的整数，而不是 "
-"'{number}'"
+msgid "zone_config: in [{section}] workspace number must be an integer from 1, not '{number}'"
+msgstr "zone_config: 段 [{section}] 里的桌面编号必须是从 1 开始的整数，而不是 '{number}'"
 
 #: zone_config.py
 #, python-brace-format
-msgid ""
-"zone_config: in [{section}] workspace {number} has an empty profile name"
+msgid "zone_config: in [{section}] workspace {number} has an empty profile name"
 msgstr "zone_config: 段 [{section}] 里桌面 {number} 的方案名为空"
 
 #: zone_config.py
 #, python-brace-format
-msgid ""
-"zone_config: in [{section}] unknown direction '{direction}': available "
-"{directions}"
-msgstr ""
-"zone_config: 段 [{section}] 里有未知方向 '{direction}'：可用 {directions}"
+msgid "zone_config: in [{section}] unknown direction '{direction}': available {directions}"
+msgstr "zone_config: 段 [{section}] 里有未知方向 '{direction}'：可用 {directions}"
 
 #: zone_config.py
 #, python-brace-format
-msgid ""
-"zone_config: in [{section}] direction '{direction}' has an empty shortcut"
+msgid "zone_config: in [{section}] direction '{direction}' has an empty shortcut"
 msgstr "zone_config: 段 [{section}] 里方向 '{direction}' 的快捷键为空"
 
 #: zone_config.py
@@ -2120,39 +2218,23 @@ msgstr "zone_config: 段 [{section}] 里有未知键 '{field}'：可用 {fields}
 
 #: zone_config.py
 #, python-brace-format
-msgid ""
-"zone_config: in [{section}] height must be an integer number of pixels "
-"greater than zero, not '{text}'"
-msgstr ""
-"zone_config: 段 [{section}] 的 height 必须是大于零的整数像素，而不是 '{text}'"
+msgid "zone_config: in [{section}] height must be an integer number of pixels greater than zero, not '{text}'"
+msgstr "zone_config: 段 [{section}] 的 height 必须是大于零的整数像素，而不是 '{text}'"
 
 #: zone_config.py
 #, python-brace-format
-msgid ""
-"zone_config: action '{name}' is defined twice: [{first}] and [{second}] - "
-"action names are compared case-insensitively"
-msgstr ""
-"zone_config: 操作 '{name}' 定义了两次：[{first}] 和 [{second}] — 操作名比较时"
-"不区分大小写"
+msgid "zone_config: action '{name}' is defined twice: [{first}] and [{second}] - action names are compared case-insensitively"
+msgstr "zone_config: 操作 '{name}' 定义了两次：[{first}] 和 [{second}] — 操作名比较时不区分大小写"
 
 #: zone_config.py
 #, python-brace-format
-msgid ""
-"zone_config: empty action name in section [{section}]: write [action:"
-"<name>], for example [action:term-main]"
-msgstr ""
-"zone_config: 段 [{section}] 里的操作名为空：请写 [action:<名称>]，例如 "
-"[action:term-main]"
+msgid "zone_config: empty action name in section [{section}]: write [action:<name>], for example [action:term-main]"
+msgstr "zone_config: 段 [{section}] 里的操作名为空：请写 [action:<名称>]，例如 [action:term-main]"
 
 #: zone_config.py
 #, python-brace-format
-msgid ""
-"zone_config: action name '{name}' in section [{section}]: only lowercase "
-"Latin letters, digits, dash and underscore are allowed - the name ends up in "
-"the key's command line"
-msgstr ""
-"zone_config: 段 [{section}] 里的操作名 '{name}'：可用小写拉丁字母、数字、连字"
-"符和下划线 — 名字会进入按键的命令行"
+msgid "zone_config: action name '{name}' in section [{section}]: only lowercase Latin letters, digits, dash and underscore are allowed - the name ends up in the key's command line"
+msgstr "zone_config: 段 [{section}] 里的操作名 '{name}'：可用小写拉丁字母、数字、连字符和下划线 — 名字会进入按键的命令行"
 
 #: zone_config.py
 #, python-brace-format
@@ -2161,12 +2243,8 @@ msgstr "zone_config: 段 [{section}] 里有未知字段 '{field}'：可用 {fiel
 
 #: zone_config.py
 #, python-brace-format
-msgid ""
-"zone_config: in [{section}] required field run is empty: builtin:<name> or "
-"an external command is required"
-msgstr ""
-"zone_config: 段 [{section}] 里必需的 run 字段为空：需要 builtin:<名称> 或外部"
-"命令"
+msgid "zone_config: in [{section}] required field run is empty: builtin:<name> or an external command is required"
+msgstr "zone_config: 段 [{section}] 里必需的 run 字段为空：需要 builtin:<名称> 或外部命令"
 
 #: zone_config.py
 #, python-brace-format
@@ -2180,36 +2258,23 @@ msgstr "zone_config: 段 [{section}] 里 {field} 的值为空"
 
 #: zone_config.py
 #, python-brace-format
-msgid ""
-"zone_config: in [{section}] the command field exists only for builtin:"
-"{builtin}, but run = '{run}'"
-msgstr ""
-"zone_config: 段 [{section}] 里 command 字段只属于 builtin:{builtin}，而 run "
-"= '{run}'"
+msgid "zone_config: in [{section}] the command field exists only for builtin:{builtin}, but run = '{run}'"
+msgstr "zone_config: 段 [{section}] 里 command 字段只属于 builtin:{builtin}，而 run = '{run}'"
 
 #: zone_config.py
 #, python-brace-format
-msgid ""
-"zone_config: in [{section}] empty command value: what to launch the terminal "
-"with"
+msgid "zone_config: in [{section}] empty command value: what to launch the terminal with"
 msgstr "zone_config: 段 [{section}] 里 command 的值为空：用什么启动终端"
 
 #: zone_config.py
 #, python-brace-format
-msgid ""
-"zone_config: in [{section}] the axis field exists only for builtin:"
-"{builtin}, but run = '{run}'"
-msgstr ""
-"zone_config: 段 [{section}] 里 axis 字段只属于 builtin:{builtin}，而 run = "
-"'{run}'"
+msgid "zone_config: in [{section}] the axis field exists only for builtin:{builtin}, but run = '{run}'"
+msgstr "zone_config: 段 [{section}] 里 axis 字段只属于 builtin:{builtin}，而 run = '{run}'"
 
 #: zone_config.py
 #, python-brace-format
-msgid ""
-"zone_config: in [{section}] unknown mirror axis axis = '{axis}': available "
-"{axes}"
-msgstr ""
-"zone_config: 段 [{section}] 里有未知的镜像轴 axis = '{axis}'：可用 {axes}"
+msgid "zone_config: in [{section}] unknown mirror axis axis = '{axis}': available {axes}"
+msgstr "zone_config: 段 [{section}] 里有未知的镜像轴 axis = '{axis}'：可用 {axes}"
 
 #: zone_config.py
 msgid "workspace number must be an integer: {value!r}"
@@ -2249,26 +2314,18 @@ msgstr "磁盘上没有方案「{profile}」：绑定暂时不生效"
 
 #: zone_config.py
 #, python-brace-format
-msgid ""
-"output {output} is currently {note}: the binding does not apply until the "
-"monitor is connected"
+msgid "output {output} is currently {note}: the binding does not apply until the monitor is connected"
 msgstr "输出 {output} 现在是 {note}：显示器接上之前绑定不生效"
 
 #: zone_config.py
 #, python-brace-format
-msgid ""
-"profile \"{profile}\" is not on disk: workspace {number} is laid out by the "
-"default set for now"
+msgid "profile \"{profile}\" is not on disk: workspace {number} is laid out by the default set for now"
 msgstr "磁盘上没有方案「{profile}」：桌面 {number} 暂时按公共集合布局"
 
 #: zone_config.py
 #, python-brace-format
-msgid ""
-"zone_config: empty monitor name in section [{section}]: write [zones:<output "
-"name>], for example [zones:HDMI-1]"
-msgstr ""
-"zone_config: 段 [{section}] 里的显示器名为空：请写 [zones:<输出名>]，例如 "
-"[zones:HDMI-1]"
+msgid "zone_config: empty monitor name in section [{section}]: write [zones:<output name>], for example [zones:HDMI-1]"
+msgstr "zone_config: 段 [{section}] 里的显示器名为空：请写 [zones:<输出名>]，例如 [zones:HDMI-1]"
 
 #: zone_config.py
 #, python-brace-format
@@ -2292,12 +2349,8 @@ msgstr "zone_config: 段 [{name}] 出现了两次：请只保留一个"
 
 #: zone_config.py
 #, python-brace-format
-msgid ""
-"zone_config: sections [{first}] and [{second}] differ only in case: a merged "
-"section would no longer be readable — keep only one"
-msgstr ""
-"zone_config: 段 [{first}] 和 [{second}] 只有大小写不同：合并后的段将无法读取"
-"——请只保留一个"
+msgid "zone_config: sections [{first}] and [{second}] differ only in case: a merged section would no longer be readable — keep only one"
+msgstr "zone_config: 段 [{first}] 和 [{second}] 只有大小写不同：合并后的段将无法读取——请只保留一个"
 
 #: zone_config.py
 msgid "bad profile name: {name!r}"
@@ -2307,6 +2360,58 @@ msgstr "方案名不合法：{name!r}"
 #, python-brace-format
 msgid "no profile \"{name}\""
 msgstr "没有方案「{name}」"
+
+#: zone_config.py
+msgid "workspace must be a nonnegative integer: {value!r}"
+msgstr "工作区必须是非负整数：{value!r}"
+
+#: zone_config.py
+msgid "extra sections must be a dictionary: {value!r}"
+msgstr "额外部分必须是字典：{value!r}"
+
+#: zone_config.py
+msgid "unexpected section in extra: {name!r}"
+msgstr "额外部分中出现意外部分：{name!r}"
+
+#: zone_config.py
+#, python-brace-format
+msgid "section [{name}] must be a list of lines"
+msgstr "部分 [{name}] 必须是行的列表"
+
+#: zone_config.py
+#, python-brace-format
+msgid "empty zone set: {label}"
+msgstr "区域集为空：{label}"
+
+#: zone_config.py
+#, python-brace-format
+msgid "zone in {label} has an empty name"
+msgstr "{label} 中的区域名称为空"
+
+#: zone_config.py
+msgid "zone {name!r} is repeated in {label}"
+msgstr "区域 {name!r} 在 {label} 中重复"
+
+#: zone_config.py
+msgid "zone {name!r} in {label} has malformed geometry"
+msgstr "{label} 中的区域 {name!r} 的几何格式错误"
+
+#: zone_config.py
+msgid "zone {name!r} in {label} has geometry outside the work area"
+msgstr "{label} 中的区域 {name!r} 的几何超出工作区域"
+
+#: zone_config.py
+msgid "monitor sets must be a dictionary: {value!r}"
+msgstr "显示器集合必须是字典：{value!r}"
+
+#: zone_config.py
+msgid "zones.conf changed while saving: nothing was written"
+msgstr "保存时 zones.conf 已更改：未写入任何内容"
+
+#: zone_config.py
+#, python-brace-format
+msgid "rules point at missing zones: {pairs}"
+msgstr "规则指向缺失的区域：{pairs}"
 
 #: zone_config.py
 msgid "a profile without zones has nothing to save"
@@ -2409,8 +2514,7 @@ msgid "bad profile name: specify --name, the name {name!r} in JSON will not do"
 msgstr "方案名不合法：请指定 --name，JSON 里的名字 {name!r} 不可用"
 
 #: zone_config.py
-msgid ""
-"in JSON profile monitors must be an object {output: {zone: [x, y, w, h]}}"
+msgid "in JSON profile monitors must be an object {output: {zone: [x, y, w, h]}}"
 msgstr "JSON 方案里 monitors 必须是对象 {输出: {区域: [x, y, w, h]}}"
 
 #: zone_config.py
@@ -2523,9 +2627,7 @@ msgid "zone-picker: no active window"
 msgstr "zone-picker: 没有活动窗口"
 
 #: zone-picker.py
-msgid ""
-"zone-picker: window 0x{:x} is excluded ([ignore]/utility window type) - not "
-"moving it"
+msgid "zone-picker: window 0x{:x} is excluded ([ignore]/utility window type) - not moving it"
 msgstr "zone-picker: 窗口 0x{:x} 属于例外（[ignore]/工具类窗口）— 不移动"
 
 #: zone-picker.py
@@ -2565,12 +2667,8 @@ msgid "zone-picker: cannot start the desktop grid: {}"
 msgstr "zone-picker: 桌面网格无法启动：{}"
 
 #: zone-picker.py
-msgid ""
-"zone-picker: the desktop grid needs a compositing window manager (Cinnamon's "
-"own): without one the grid would cover the desktop"
-msgstr ""
-"zone-picker: 桌面网格需要合成窗口管理器（Cinnamon 自带的那个）：没有它网格"
-"会盖住桌面"
+msgid "zone-picker: the desktop grid needs a compositing window manager (Cinnamon's own): without one the grid would cover the desktop"
+msgstr "zone-picker: 桌面网格需要合成窗口管理器（Cinnamon 自带的那个）：没有它网格会盖住桌面"
 
 #: zone-picker.py
 msgid "zone-picker: no monitor {}"
@@ -2581,8 +2679,7 @@ msgid "zone-picker: the config has no zones to show on the desktop"
 msgstr "zone-picker: 配置里没有可显示在桌面上的区域"
 
 #: zone-picker.py
-msgid ""
-"zone-picker: the desktop grid is shown on desktop {} ({} windows, input: {})"
+msgid "zone-picker: the desktop grid is shown on desktop {} ({} windows, input: {})"
 msgstr "zone-picker: 桌面网格显示在桌面 {} 上（窗口 {}，输入：{}）"
 
 #: zone-picker.py
@@ -2618,13 +2715,8 @@ msgid "initial selection by zone name"
 msgstr "按区域名给出初始选择"
 
 #: zone-picker.py
-msgid ""
-"workspace for the grid: number (EWMH, zero-based), current (the active "
-"workspace's grid - default) or conf (always zones.conf, without workspace "
-"profiles)"
-msgstr ""
-"网格的工作桌面：编号（EWMH，从零开始）、current（活动桌面的网格 — 默认）或 "
-"conf（始终用 zones.conf，不带桌面方案）"
+msgid "workspace for the grid: number (EWMH, zero-based), current (the active workspace's grid - default) or conf (always zones.conf, without workspace profiles)"
+msgstr "网格的工作桌面：编号（EWMH，从零开始）、current（活动桌面的网格 — 默认）或 conf（始终用 zones.conf，不带桌面方案）"
 
 #: zone-picker.py
 msgid "verify the window frame after placing"
@@ -2635,20 +2727,15 @@ msgid "do not print the placement line"
 msgstr "不打印放入窗口的那一行"
 
 #: zone-picker.py
-msgid ""
-"passive grid with the zone under the pointer highlighted (for dragging: no "
-"focus or input)"
+msgid "passive grid with the zone under the pointer highlighted (for dragging: no focus or input)"
 msgstr "被动网格：高亮指针下的区域（用于拖拽：不取焦点和输入）"
 
 #: zone-picker.py
-msgid ""
-"live grid over the desktop: zone frames and labels, the zone under the "
-"pointer marked, no input"
+msgid "live grid over the desktop: zone frames and labels, the zone under the pointer marked, no input"
 msgstr "桌面上的实时网格：区域边框和标签，标出指针下的区域，不接收输入"
 
 #: zone-picker.py
-msgid ""
-"show the desktop grid, or hide it again if this desktop already shows one"
+msgid "show the desktop grid, or hide it again if this desktop already shows one"
 msgstr "显示桌面网格，或在此桌面已显示时再次隐藏它"
 
 #: zone-picker.py
@@ -2656,20 +2743,15 @@ msgid "--hud: highlight point in screen coordinates (one frame and exit)"
 msgstr "--hud：高亮的点在屏幕坐标里的位置（渲染一帧后退出）"
 
 #: zone-picker.py
-msgid ""
-"--hud: read \"X Y\" points from stdin and redraw the highlight (EOF/SIGTERM "
-"- exit)"
+msgid "--hud: read \"X Y\" points from stdin and redraw the highlight (EOF/SIGTERM - exit)"
 msgstr "--hud：从 stdin 读「X Y」点并重绘高亮（EOF/SIGTERM — 退出）"
 
 #: zone-picker.py
-msgid ""
-"zone-picker: --toggle is incompatible with {}: it only shows or hides the "
-"desktop grid"
+msgid "zone-picker: --toggle is incompatible with {}: it only shows or hides the desktop grid"
 msgstr "zone-picker: --toggle 与 {} 不兼容：它只显示或隐藏桌面网格"
 
 #: zone-picker.py
-msgid ""
-"zone-picker: --grid is incompatible with {}: the desktop grid only draws"
+msgid "zone-picker: --grid is incompatible with {}: the desktop grid only draws"
 msgstr "zone-picker: --grid 与 {} 不兼容：桌面网格只负责绘制"
 
 #: zone-picker.py
@@ -2681,9 +2763,7 @@ msgid "zone-picker: --hud is incompatible with {}: the HUD only draws the grid"
 msgstr "zone-picker: --hud 与 {} 不兼容：HUD 只画网格"
 
 #: zone-picker.py
-msgid ""
-"zone-picker: --at and --follow are mutually exclusive: --at - one frame, --"
-"follow - a stream"
+msgid "zone-picker: --at and --follow are mutually exclusive: --at - one frame, --follow - a stream"
 msgstr "zone-picker: --at 和 --follow 互斥：--at — 一帧，--follow — 流"
 
 #: zone-picker.py
@@ -2691,9 +2771,7 @@ msgid "zone-picker: --hud needs a point source: --at X,Y or --follow"
 msgstr "zone-picker: --hud 需要点的来源：--at X,Y 或 --follow"
 
 #: zone-picker.py
-msgid ""
-"zone-picker: --shot does not work with --follow: a snapshot is one frame (--"
-"at)"
+msgid "zone-picker: --shot does not work with --follow: a snapshot is one frame (--at)"
 msgstr "zone-picker: --shot 不能和 --follow 一起用：快照是一帧（--at）"
 
 #: zone-picker.py
@@ -2825,8 +2903,7 @@ msgstr "无法解析操作的命令：{error}"
 
 #: zone_actions.py
 #, python-brace-format
-msgid ""
-"unknown substitution '{{{name}}}' in the action command: available {known}"
+msgid "unknown substitution '{{{name}}}' in the action command: available {known}"
 msgstr "操作的命令里有未知占位符 '{{{name}}}'：可用 {known}"
 
 #: zone_actions.py
@@ -2844,12 +2921,8 @@ msgid "zone-tiler.py could not be loaded"
 msgstr "无法加载 zone-tiler.py"
 
 #: zone-tabstrip.py
-msgid ""
-"zone-tabstrip: GTK 3 for python3 is required (python3-gi and gir1.2-gtk-3.0) "
-"- without it the tab bar cannot be drawn: {}"
-msgstr ""
-"zone-tabstrip: 需要 python3 的 GTK 3（python3-gi 和 gir1.2-gtk-3.0）— 没有它"
-"画不出标签栏：{}"
+msgid "zone-tabstrip: GTK 3 for python3 is required (python3-gi and gir1.2-gtk-3.0) - without it the tab bar cannot be drawn: {}"
+msgstr "zone-tabstrip: 需要 python3 的 GTK 3（python3-gi 和 gir1.2-gtk-3.0）— 没有它画不出标签栏：{}"
 
 #: zone-tabstrip.py
 msgid "the daemon does not answer: {}"
@@ -2880,12 +2953,8 @@ msgid "Tab bar over a zone (Cinnamon/X11)"
 msgstr "区域上的标签栏（Cinnamon/X11）"
 
 #: zone-tabstrip.py
-msgid ""
-"path to zones.conf: this is how the daemon starts the bar; the bar itself "
-"does not read the config - frames and captions come in the snapshot"
-msgstr ""
-"zones.conf 的路径：守护进程就是这样启动标签栏的；标签栏本身不读配置 — 边框和"
-"标题随快照传来"
+msgid "path to zones.conf: this is how the daemon starts the bar; the bar itself does not read the config - frames and captions come in the snapshot"
+msgstr "zones.conf 的路径：守护进程就是这样启动标签栏的；标签栏本身不读配置 — 边框和标题随快照传来"
 
 #: zone-tabstrip.py
 msgid "daemon socket path (the same as gridsnap-ctl uses by default)"
@@ -2936,9 +3005,7 @@ msgid "zone-hotcorners: zone grid not read, dragging abandoned"
 msgstr "zone-hotcorners: 区域网格没有读到，放弃拖拽"
 
 #: zone-hotcorners.py
-msgid ""
-"window 0x{:x} is excluded ([ignore]/utility window type) - not tracking the "
-"drag"
+msgid "window 0x{:x} is excluded ([ignore]/utility window type) - not tracking the drag"
 msgstr "窗口 0x{:x} 属于例外（[ignore]/工具类窗口）— 不跟踪拖拽"
 
 #: zone-hotcorners.py
@@ -2958,12 +3025,8 @@ msgid "released in {} - off the zones, not moving the window"
 msgstr "在 {} 处松开 — 不在区域内，不移动窗口"
 
 #: zone-hotcorners.py
-msgid ""
-"window 0x{:x} -> zone '{}': x={} y={} {}x{} (monitor {}: {}) - dry-run, not "
-"moving the window"
-msgstr ""
-"窗口 0x{:x} -> 区域 '{}'：x={} y={} {}x{}（显示器 {}：{}）— dry-run，不移动窗"
-"口"
+msgid "window 0x{:x} -> zone '{}': x={} y={} {}x{} (monitor {}: {}) - dry-run, not moving the window"
+msgstr "窗口 0x{:x} -> 区域 '{}'：x={} y={} {}x{}（显示器 {}：{}）— dry-run，不移动窗口"
 
 #: zone-hotcorners.py
 msgid "window 0x{:x} -> zone '{}': x={} y={} {}x{}"
@@ -3006,26 +3069,15 @@ msgid "failed to connect to the X server (DISPLAY)"
 msgstr "无法连接 X 服务器（DISPLAY）"
 
 #: zone-hotcorners.py
-msgid ""
-"Dragging a window by its title bar places it into a GridSnap zone (Cinnamon/"
-"X11)"
+msgid "Dragging a window by its title bar places it into a GridSnap zone (Cinnamon/X11)"
 msgstr "按住标题栏拖动窗口，把它放进 GridSnap 区域（Cinnamon/X11）"
 
 #: zone-hotcorners.py
-msgid ""
-"The watcher listens to XInput2 raw events on the root (it makes no grabs), "
-"drives the zone-picker --hud HUD and places the active window into the zone "
-"under the release point. If XI2 is unavailable - XQueryPointer polling at "
-"~30 Hz."
-msgstr ""
-"监听器在 root 上接收 XInput2 原始事件（不做 grab），驱动 zone-picker --hud "
-"的 HUD，并把活动窗口放进松开点下的区域。如果 XI2 不可用 — 以约 30 Hz 轮询 "
-"XQueryPointer。"
+msgid "The watcher listens to XInput2 raw events on the root (it makes no grabs), drives the zone-picker --hud HUD and places the active window into the zone under the release point. If XI2 is unavailable - XQueryPointer polling at ~30 Hz."
+msgstr "监听器在 root 上接收 XInput2 原始事件（不做 grab），驱动 zone-picker --hud 的 HUD，并把活动窗口放进松开点下的区域。如果 XI2 不可用 — 以约 30 Hz 轮询 XQueryPointer。"
 
 #: zone-hotcorners.py
-msgid ""
-"do not move the window and do not change settings - only print what it would "
-"do"
+msgid "do not move the window and do not change settings - only print what it would do"
 msgstr "不移动窗口、不改设置 — 只打印会做什么"
 
 #: zone-hotcorners.py
@@ -3050,15 +3102,8 @@ msgstr "zone-hotcorners: {}；配置 {}"
 
 #: setup-hotkeys.py
 #, python-brace-format
-msgid ""
-"setup-hotkeys: warning: {binding} for move {direction} matches muffin's "
-"native {prefix}{direction} - one of the two handlers will fire on this key. "
-"I am not disabling the native shortcut: set your own in [move] or turn off "
-"push-tile in Cinnamon settings"
-msgstr ""
-"setup-hotkeys: 注意：move {direction} 的 {binding} 与 muffin 自带的 {prefix}"
-"{direction} 相同 — 这个键上两个处理程序只会生效一个。自带快捷键不禁用：请在 "
-"[move] 里另给一个，或在 Cinnamon 设置里关掉 push-tile"
+msgid "setup-hotkeys: warning: {binding} for move {direction} matches muffin's native {prefix}{direction} - one of the two handlers will fire on this key. I am not disabling the native shortcut: set your own in [move] or turn off push-tile in Cinnamon settings"
+msgstr "setup-hotkeys: 注意：move {direction} 的 {binding} 与 muffin 自带的 {prefix}{direction} 相同 — 这个键上两个处理程序只会生效一个。自带快捷键不禁用：请在 [move] 里另给一个，或在 Cinnamon 设置里关掉 push-tile"
 
 #: setup-hotkeys.py
 msgid "Zone hotkeys for Cinnamon"
@@ -3073,20 +3118,34 @@ msgid "remove zone-tiler shortcuts"
 msgstr "删除 zone-tiler 的快捷键"
 
 #: setup-hotkeys.py
+msgid "print the --list plan as one JSON object"
+msgstr "将 --list 计划输出为一个 JSON 对象"
+
+#: setup-hotkeys.py
 msgid "path to zones.conf (the same as zone-tiler.py uses by default)"
 msgstr "zones.conf 的路径（默认 — 与 zone-tiler.py 相同）"
 
 #: setup-hotkeys.py
+msgid "--json can only be used with --list"
+msgstr "--json 只能与 --list 一起使用"
+
+#: setup-hotkeys.py
+msgid "--json cannot be combined with --remove"
+msgstr "--json 不可与 --remove 一起使用"
+
+#: setup-hotkeys.py
 #, python-brace-format
-msgid ""
-"setup-hotkeys: these shortcuts could not be removed: {ids} — remove them by "
-"hand in Cinnamon's keyboard settings"
-msgstr ""
-"setup-hotkeys：无法移除这些快捷键：{ids} — 请在 Cinnamon 键盘设置里手动删除"
+msgid "setup-hotkeys: these shortcuts could not be removed: {ids} — remove them by hand in Cinnamon's keyboard settings"
+msgstr "setup-hotkeys：无法移除这些快捷键：{ids} — 请在 Cinnamon 键盘设置里手动删除"
 
 #: setup-hotkeys.py
 msgid "setup-hotkeys: zone-tiler shortcuts removed"
 msgstr "setup-hotkeys: zone-tiler 的快捷键已删除"
+
+#: setup-hotkeys.py
+#, python-brace-format
+msgid "setup-hotkeys: warning: Duplicate binding {binding} for the shortcuts: {names}"
+msgstr "setup-hotkeys：警告，快捷键 {binding} 重复用于以下操作：{names}"
 
 #: setup-hotkeys.py
 #, python-brace-format
@@ -3146,6 +3205,517 @@ msgstr "无法读取图像：{}"
 msgid "the wallpaper has no readable colours"
 msgstr "壁纸中没有可读取的颜色"
 
+#: zone_workspace_start.py
+msgid "Use an absolute local path."
+msgstr "请使用绝对本地路径。"
+
+#: zone_workspace_start.py
+msgid "The local resource cannot be checked."
+msgstr "无法检查本地资源。"
+
+#: zone_workspace_start.py
+msgid "Use a directory or a non-executable file."
+msgstr "请使用目录或不可执行文件。"
+
+#: zone_workspace_start.py
+msgid "The resource must be text no longer than {} characters."
+msgstr "资源地址不得超过 {} 个字符。"
+
+#: zone_workspace_start.py
+msgid "The resource contains invalid characters."
+msgstr "资源地址包含无效字符。"
+
+#: zone_workspace_start.py
+msgid "Use an absolute local path, local file URI, or HTTP(S) URL without credentials."
+msgstr "请使用绝对本地路径、本地 file URI 或不含凭据的 HTTP(S) URL。"
+
+#: zone_workspace_start_live.py
+msgid "Ready to open"
+msgstr "准备打开"
+
+#: zone_workspace_start_live.py
+msgid "Already open; left in place"
+msgstr "已打开，位置不变"
+
+#: zone_workspace_start_live.py
+msgid "Monitor or zone unavailable"
+msgstr "显示器或区域不可用"
+
+#: zone_workspace_start_live.py
+msgid "Application unavailable"
+msgstr "应用不可用"
+
+#: zone_workspace_start_live.py
+msgid "Resource is not a safe local file, directory, or HTTP(S) URL"
+msgstr "需要安全的本地文件、目录或 HTTP(S) URL"
+
+#: zone_workspace_start_live.py
+msgid "The selected application does not accept this kind of resource"
+msgstr "所选应用不接受这类资源"
+
+#: zone_workspace_start_live.py
+msgid "The saved file or folder is unavailable"
+msgstr "保存的文件或文件夹不可用"
+
+#: zone_workspace_start_live.py
+msgid "Window match is ambiguous"
+msgstr "无法唯一匹配窗口"
+
+#: zone_workspace_start_live.py
+msgid "Placed"
+msgstr "已放置"
+
+#: zone_workspace_start_live.py
+msgid "Could not open the application"
+msgstr "无法打开应用"
+
+#: zone_workspace_start_live.py
+msgid "No matching window appeared"
+msgstr "没有出现匹配的窗口"
+
+#: zone_workspace_start_live.py
+msgid "Could not place the window"
+msgstr "无法放置窗口"
+
+#: zone_workspace_start_live.py
+msgid "Active workspace changed"
+msgstr "活动工作区已更改"
+
+#: zone_workspace_start_live.py
+msgid "No open matching window on this workspace"
+msgstr "此工作区还没有匹配的已打开窗口"
+
+#: zone_workspace_start_live.py
+msgid "The saved assignment changed; run the updated recipe first"
+msgstr "已保存的分配发生变化，请先运行更新后的方案"
+
+#: zone_workspace_start_live.py
+msgid "A workspace startup is already running."
+msgstr "工作区启动任务正在运行。"
+
+#: zone_workspace_start_live.py
+msgid "No apps are assigned to this workspace."
+msgstr "此工作区尚未指定应用。"
+
+#: zone_workspace_start_live.py
+msgid "Workspace startup could not run."
+msgstr "无法运行工作区启动方案。"
+
+#: zone_workspace_start_live.py
+#, python-brace-format
+msgid "Login workspace startup skipped: {reason}"
+msgstr "已跳过登录时启动：{reason}"
+
+#: zone_workspace_start_live.py
+msgid "Start the saved workspace recipe"
+msgstr "运行已保存的工作区方案"
+
+#: zone_workspace_start_live.py
+msgid "Start the configured login workspace"
+msgstr "登录时启动配置的工作区"
+
+#: zone_workspace_start_live.py zone_workspace_start_ui.py
+msgid "Workspace startup"
+msgstr "工作区启动"
+
+#: zone_workspace_start_ui.py
+msgid "Not checked"
+msgstr "未检查"
+
+#: zone_workspace_start_ui.py
+msgid "Check the monitor and zone."
+msgstr "请检查显示器和区域。"
+
+#: zone_workspace_start_ui.py
+msgid "Check the path and application support."
+msgstr "请检查路径和应用支持。"
+
+#: zone_workspace_start_ui.py
+msgid "Narrow the window title filter."
+msgstr "请缩小窗口标题的匹配范围。"
+
+#: zone_workspace_start_ui.py
+msgid "Return to the saved workspace."
+msgstr "请返回已保存的工作区。"
+
+#: zone_workspace_start_ui.py
+msgid "Open the assigned app on this workspace."
+msgstr "请在此工作区打开已分配的应用。"
+
+#: zone_workspace_start_ui.py
+msgid "Reconnect the assigned monitor."
+msgstr "请重新连接指定的显示器。"
+
+#: zone_workspace_start_ui.py
+msgid "Choose a zone that still exists."
+msgstr "请选择仍然存在的区域。"
+
+#: zone_workspace_start_ui.py
+msgid "Layout"
+msgstr "布局"
+
+#: zone_workspace_start_ui.py
+msgid "Windows"
+msgstr "窗口"
+
+#: zone_workspace_start_ui.py
+msgid "Workspace"
+msgstr "工作区"
+
+#: zone_workspace_start_ui.py
+msgid "Other"
+msgstr "其他"
+
+#: zone_workspace_start_ui.py
+msgid "Workspace recipes must be a mapping."
+msgstr "工作区方案必须为映射。"
+
+#: zone_workspace_start_ui.py
+msgid "A workspace number is invalid: {}"
+msgstr "工作区编号无效：{}"
+
+#: zone_workspace_start_ui.py
+msgid "A workspace must hold a list of recipes."
+msgstr "工作区必须包含方案列表。"
+
+#: zone_workspace_start_ui.py
+msgid "{} — not installed"
+msgstr "{} · 未安装"
+
+#: zone_workspace_start_ui.py
+msgid "Click a zone to edit the application assigned to it."
+msgstr "点击区域以编辑为其指定的应用。"
+
+#: zone_workspace_start_ui.py
+msgid "No zone layout for this monitor."
+msgstr "此显示器没有区域布局。"
+
+#: zone_workspace_start_ui.py
+msgid "No application"
+msgstr "无应用"
+
+#: zone_workspace_start_ui.py
+msgid "_Monitor:"
+msgstr "显示器(_M)："
+
+#: zone_workspace_start_ui.py
+msgid "_Zone:"
+msgstr "区域(_Z)："
+
+#: zone_workspace_start_ui.py
+msgid "_Application:"
+msgstr "应用(_A)："
+
+#: zone_workspace_start_ui.py
+msgid "Find application…"
+msgstr "查找应用…"
+
+#: zone_workspace_start_ui.py
+msgid "Filter by application name or desktop ID."
+msgstr "按应用名称或桌面文件 ID 筛选。"
+
+#: zone_workspace_start_ui.py
+msgid "Suggestions"
+msgstr "建议"
+
+#: zone_workspace_start_ui.py
+msgid "Any window title"
+msgstr "任意窗口标题"
+
+#: zone_workspace_start_ui.py
+msgid "Window _title contains:"
+msgstr "窗口标题包含(_T)："
+
+#: zone_workspace_start_ui.py
+msgid "Absolute path or HTTP(S) URL"
+msgstr "绝对路径或 HTTP(S) URL"
+
+#: zone_workspace_start_ui.py
+msgid "Open this file, directory, or URL in the selected application."
+msgstr "在所选应用中打开此文件、目录或 URL。"
+
+#: zone_workspace_start_ui.py
+msgid "_Resource (optional):"
+msgstr "资源（可选）(_R)："
+
+#: zone_workspace_start_ui.py
+msgid "Use an open window…"
+msgstr "使用已打开的窗口…"
+
+#: zone_workspace_start_ui.py
+msgid "Clear assignment"
+msgstr "清除分配"
+
+#: zone_workspace_start_ui.py
+msgid "Window class"
+msgstr "窗口类"
+
+#: zone_workspace_start_ui.py
+msgid "Apply window class"
+msgstr "应用窗口类"
+
+#: zone_workspace_start_ui.py
+msgid "Saved assignments"
+msgstr "已保存的分配"
+
+#: zone_workspace_start_ui.py
+msgid "Assignments whose monitor or zone is no longer available can be cleared here."
+msgstr "可在此清除显示器或区域不再可用的分配。"
+
+#: zone_workspace_start_ui.py
+msgid "No matching applications"
+msgstr "没有匹配的应用"
+
+#: zone_workspace_start_ui.py
+msgid "Remember this desk"
+msgstr "记住此桌面"
+
+#: zone_workspace_start_ui.py
+#, python-brace-format
+msgid "New assignments: {new}. Skipped windows: {skipped}. Already assigned: {kept}."
+msgstr "新分配：{new}。已跳过窗口：{skipped}。已分配：{kept}。"
+
+#: zone_workspace_start_ui.py
+msgid "Existing assignments are kept; only empty zones can be added."
+msgstr "保留现有分配；只能添加空区域。"
+
+#: zone_workspace_start_ui.py
+msgid "Add to draft"
+msgstr "添加到草稿"
+
+#: zone_workspace_start_ui.py
+msgid "Assign installed applications to zones for each workspace. Start opens what is missing; Restore also moves matched open windows. Both only act on the active workspace."
+msgstr "为每个工作区的区域指定应用。“启动”打开缺少的应用，“恢复”还会移动匹配的窗口。两项操作都只对活动工作区生效。"
+
+#: zone_workspace_start_ui.py
+msgid "Now"
+msgstr "当前"
+
+#: zone_workspace_start_ui.py
+msgid "Read the windows of the active workspace into a preview. Nothing is saved until Save."
+msgstr "读取活动工作区的窗口并预览。在保存前不会保存任何内容。"
+
+#: zone_workspace_start_ui.py
+msgid "Open the applications missing from the saved recipe."
+msgstr "打开方案中尚未运行的应用。"
+
+#: zone_workspace_start_ui.py
+msgid "Restore"
+msgstr "恢复"
+
+#: zone_workspace_start_ui.py
+msgid "Move matched open windows into their saved zones on the active workspace."
+msgstr "将匹配的已打开窗口移到活动工作区的已保存区域。"
+
+#: zone_workspace_start_ui.py
+msgid "Workspace {}: assigned applications: {}. This is the active Cinnamon workspace."
+msgstr "工作区 {}：已指定 {} 项应用。这是 Cinnamon 中的活动工作区。"
+
+#: zone_workspace_start_ui.py
+msgid "Workspace {}: assigned applications: {}. This is not the active Cinnamon workspace."
+msgstr "工作区 {}：已指定 {} 项应用。这不是 Cinnamon 中的活动工作区。"
+
+#: zone_workspace_start_ui.py
+msgid "Monitors must be a mapping."
+msgstr "显示器必须为映射。"
+
+#: zone_workspace_start_ui.py
+msgid "Monitors could not be read: {}"
+msgstr "无法读取显示器：{}"
+
+#: zone_workspace_start_ui.py
+msgid "No monitors are available for this workspace."
+msgstr "此工作区没有可用的显示器。"
+
+#: zone_workspace_start_ui.py
+msgid "Applications could not be listed: {}"
+msgstr "无法列出应用：{}"
+
+#: zone_workspace_start_ui.py
+msgid "No applications are assigned in this workspace."
+msgstr "此工作区尚未指定应用。"
+
+#: zone_workspace_start_ui.py
+msgid "Window title contains: {}"
+msgstr "窗口标题包含：{}"
+
+#: zone_workspace_start_ui.py
+msgid "Unavailable: {}"
+msgstr "不可用：{}"
+
+#: zone_workspace_start_ui.py
+msgid "Clear"
+msgstr "清除"
+
+#: zone_workspace_start_ui.py
+msgid "Select a zone to edit its application."
+msgstr "选择区域以编辑其应用。"
+
+#: zone_workspace_start_ui.py
+msgid "Zone {}: {}"
+msgstr "区域 {}：{}"
+
+#: zone_workspace_start_ui.py
+msgid "Zone {}: no application assigned"
+msgstr "区域 {}：未指定应用"
+
+#: zone_workspace_start_ui.py
+msgid "Cancel application selection"
+msgstr "取消选择应用"
+
+#: zone_workspace_start_ui.py
+msgid "Enter a window class for this application or copy it from an open window."
+msgstr "请输入此应用的窗口类，或从已打开的窗口复制。"
+
+#: zone_workspace_start_ui.py
+msgid "Only windows whose title contains this text may be reused."
+msgstr "仅复用标题包含此文本的窗口。"
+
+#: zone_workspace_start_ui.py
+msgid "Without a title filter any matching window of this class may be reused."
+msgstr "不使用标题筛选时，可复用此类的任意匹配窗口。"
+
+#: zone_workspace_start_ui.py
+msgid "Choose an application to assign this zone."
+msgstr "为此区域选择应用。"
+
+#: zone_workspace_start_ui.py
+msgid "Open windows could not be read: {}"
+msgstr "无法读取已打开的窗口：{}"
+
+#: zone_workspace_start_ui.py
+msgid "No open windows with a window class on this workspace."
+msgstr "此工作区没有具备窗口类的已打开窗口。"
+
+#: zone_workspace_start_ui.py
+msgid "The window class is too long for the recipe."
+msgstr "窗口类过长，无法保存到方案。"
+
+#: zone_workspace_start_ui.py
+msgid "Use an open window"
+msgstr "使用已打开的窗口"
+
+#: zone_workspace_start_ui.py
+msgid "Use this window"
+msgstr "使用此窗口"
+
+#: zone_workspace_start_ui.py
+msgid "Copy this window's class into the assignment for the chosen application."
+msgstr "将此窗口的类复制到所选应用的分配中。"
+
+#: zone_workspace_start_ui.py
+msgid "Untitled window"
+msgstr "无标题窗口"
+
+#: zone_workspace_start_ui.py
+msgid "Could not save the workspace recipe: {}"
+msgstr "无法保存工作区方案：{}"
+
+#: zone_workspace_start_ui.py
+msgid "Remember this desk works on the active workspace only."
+msgstr "记住此桌面仅对活动工作区有效。"
+
+#: zone_workspace_start_ui.py
+msgid "Reading the windows on this desk…"
+msgstr "正在读取此桌面的窗口…"
+
+#: zone_workspace_start_ui.py
+msgid "Remember this desk could not read the windows: {}"
+msgstr "无法读取此桌面的窗口：{}"
+
+#: zone_workspace_start_ui.py
+msgid "Remember this desk could not read the windows."
+msgstr "无法读取此桌面的窗口。"
+
+#: zone_workspace_start_ui.py
+msgid "No new assignments: every captured window already has one. Skipped windows: {}."
+msgstr "没有新分配：每个已捕获窗口都已有分配。已跳过窗口：{}。"
+
+#: zone_workspace_start_ui.py
+msgid "No matching windows were found on this desk. Skipped windows: {}."
+msgstr "此桌面上没有找到匹配的窗口。已跳过窗口：{}。"
+
+#: zone_workspace_start_ui.py
+msgid "Remember this desk was cancelled: the active workspace changed."
+msgstr "记住此桌面已取消：活动工作区已更改。"
+
+#: zone_workspace_start_ui.py
+msgid "Remembered {} assignment(s) in the draft. Save to keep them."
+msgstr "已向草稿添加 {} 项分配。保存后保留。"
+
+#: zone_workspace_start_ui.py
+msgid "No new assignments were added."
+msgstr "没有添加新分配。"
+
+#: zone_workspace_start_ui.py
+msgid "Assign at least one application first."
+msgstr "请先指定至少一个应用。"
+
+#: zone_workspace_start_ui.py
+msgid "Restoring the saved recipe…"
+msgstr "正在恢复已保存的方案…"
+
+#: zone_workspace_start_ui.py
+msgid "Starting the saved recipe…"
+msgstr "正在运行已保存的方案…"
+
+#: zone_workspace_start_ui.py
+msgid "Workspace startup could not run: {}"
+msgstr "无法运行工作区启动方案：{}"
+
+#: zone_workspace_start_ui.py
+#, python-brace-format
+msgid "Last run: {0} placed, {1} already open, {2} need attention."
+msgstr "上次运行：已放置 {0}，已打开 {1}，需要处理 {2}。"
+
+#: zone_workspace_start_ui.py
+msgid "Retry placement"
+msgstr "重试放置"
+
+#: zone_workspace_start_ui.py
+msgid "Unsaved changes"
+msgstr "有未保存的更改"
+
+#: zone_workspace_start_ui.py
+msgid "All changes saved"
+msgstr "所有更改已保存"
+
+#: zone_workspace_start_ui.py
+msgid "Workspace startup is running…"
+msgstr "工作区方案正在运行…"
+
+#: zone_workspace_start_ui.py
+msgid "Start and Restore work on the active workspace only."
+msgstr "启动和恢复仅在活动工作区可用。"
+
+#: zone_workspace_start_ui.py
+msgid "Apply the window class or cancel this selection first."
+msgstr "请先应用窗口类或取消本次选择。"
+
+#: zone_workspace_start_ui.py
+msgid "Save the recipe before starting or restoring."
+msgstr "请先保存方案再启动或恢复。"
+
+#: zone_workspace_start_ui.py
+msgid "Start opens what is missing; Restore also moves matched open windows."
+msgstr "启动会打开缺少的应用，恢复还会移动匹配的窗口。"
+
+#: zone_workspace_start_ui.py
+msgid "Save the workspace recipe before closing?"
+msgstr "关闭前保存工作区方案？"
+
+#: zone_workspace_start_ui.py
+msgid "Unsaved changes will be lost."
+msgstr "未保存的更改将丢失。"
+
+#: zone_workspace_start_ui.py
+msgid "Discard"
+msgstr "放弃"
+
+#: zone_workspace_start_ui.py
+msgid "Workspace recipes could not be read."
+msgstr "无法读取工作区方案。"
+
 #: gridsnap-ctl
 #, python-brace-format
 msgid "gridsnap-ctl: the daemon rejected the subscription: {error}"
@@ -3167,21 +3737,15 @@ msgstr "gridsnap-ctl: 守护进程的回应无法理解：{error}"
 
 #: gridsnap-ctl
 #, python-brace-format
-msgid ""
-"gridsnap-ctl: no connection to the daemon over socket {path} ({error}). Is "
-"zone-daemon.py running?"
-msgstr ""
-"gridsnap-ctl: 无法通过套接字 {path} 连接守护进程（{error}）。zone-daemon.py "
-"在运行吗？"
+msgid "gridsnap-ctl: no connection to the daemon over socket {path} ({error}). Is zone-daemon.py running?"
+msgstr "gridsnap-ctl: 无法通过套接字 {path} 连接守护进程（{error}）。zone-daemon.py 在运行吗？"
 
 #: gridsnap-ctl
 msgid "gridsnap-ctl: specify a zone for apply, for example: apply main"
 msgstr "gridsnap-ctl: apply 需要指定区域，例如：apply main"
 
 #: gridsnap-ctl
-msgid ""
-"gridsnap-ctl: focus takes no --monitor: the mode uses the target window's "
-"monitor"
+msgid "gridsnap-ctl: focus takes no --monitor: the mode uses the target window's monitor"
 msgstr "gridsnap-ctl: focus 没有 --monitor：模式使用目标窗口所在显示器"
 
 #: gridsnap-ctl
@@ -3198,21 +3762,12 @@ msgid "Control the GridSnap daemon over a local IPC socket"
 msgstr "通过本地 IPC 套接字控制 GridSnap 守护进程"
 
 #: gridsnap-ctl
-msgid ""
-"Examples: gridsnap-ctl status; gridsnap-ctl apply main; gridsnap-ctl focus "
-"main; gridsnap-ctl focus --off; gridsnap-ctl quit"
-msgstr ""
-"示例：gridsnap-ctl status; gridsnap-ctl apply main; gridsnap-ctl focus main; "
-"gridsnap-ctl focus --off; gridsnap-ctl quit"
+msgid "Examples: gridsnap-ctl status; gridsnap-ctl apply main; gridsnap-ctl focus main; gridsnap-ctl focus --off; gridsnap-ctl quit"
+msgstr "示例：gridsnap-ctl status; gridsnap-ctl apply main; gridsnap-ctl focus main; gridsnap-ctl focus --off; gridsnap-ctl quit"
 
 #: gridsnap-ctl
-msgid ""
-"status — state; apply — place the window in a zone; focus — \"this zone "
-"only\" mode; reload — re-read the config; quit — exit; watch — listen to "
-"events"
-msgstr ""
-"status — 状态；apply — 把窗口放进区域；focus — 「只留这个区域」模式；reload "
-"— 重新读取配置；quit — 退出；watch — 监听事件"
+msgid "status — state; apply — place the window in a zone; focus — \"this zone only\" mode; reload — re-read the config; quit — exit; watch — listen to events"
+msgstr "status — 状态；apply — 把窗口放进区域；focus — 「只留这个区域」模式；reload — 重新读取配置；quit — 退出；watch — 监听事件"
 
 #: gridsnap-ctl
 msgid "zone name for apply and focus (optional for focus)"
@@ -3256,25 +3811,16 @@ msgid "Cinema"
 msgstr "影院"
 
 #: gallery/cinema.conf
-msgid ""
-"One zone over the whole work area and a rule for players (mpv, VLC, "
-"Celluloid): the video fills the screen without a taskbar."
-msgstr ""
-"一个占据整个工作区的区域，外加播放器规则（mpv、VLC、Celluloid）：视频铺满屏"
-"幕，不显示任务栏。"
+msgid "One zone over the whole work area and a rule for players (mpv, VLC, Celluloid): the video fills the screen without a taskbar."
+msgstr "一个占据整个工作区的区域，外加播放器规则（mpv、VLC、Celluloid）：视频铺满屏幕，不显示任务栏。"
 
 #: gallery/dev.conf
 msgid "Development"
 msgstr "开发"
 
 #: gallery/dev.conf
-msgid ""
-"The terminal on the left, the editor top right, the documentation bottom "
-"right. Rules put terminals left, code editors on top, the browser and the "
-"reference below."
-msgstr ""
-"左侧终端，右上编辑器，右下文档。规则把终端放在左侧，代码编辑器放在上方，浏览"
-"器和参考文档放在下方。"
+msgid "The terminal on the left, the editor top right, the documentation bottom right. Rules put terminals left, code editors on top, the browser and the reference below."
+msgstr "左侧终端，右上编辑器，右下文档。规则把终端放在左侧，代码编辑器放在上方，浏览器和参考文档放在下方。"
 
 #: gallery/grid-2x2.conf
 msgid "2×2 grid"
@@ -3289,9 +3835,7 @@ msgid "Main + stack"
 msgstr "主窗口 + 堆叠"
 
 #: gallery/main-stack.conf
-msgid ""
-"A large window on the left and three stacked on the right: for working with "
-"one document and a reference beside it."
+msgid "A large window on the left and three stacked on the right: for working with one document and a reference beside it."
 msgstr "左侧一个大窗口，右侧三个堆叠窗口：一边处理文档，一边查看参考资料。"
 
 #: gallery/stream.conf
@@ -3299,13 +3843,8 @@ msgid "Stream"
 msgstr "直播"
 
 #: gallery/stream.conf
-msgid ""
-"The game or scene on the left, the chat top right, your own stream bottom "
-"right. Rules put OBS into the scene, Discord and Telegram into the chat, the "
-"browser into the monitor."
-msgstr ""
-"左侧游戏或场景，右上聊天，右下自己的直播。规则把 OBS 放进场景，Discord 和 "
-"Telegram 放进聊天，浏览器放进监视器。"
+msgid "The game or scene on the left, the chat top right, your own stream bottom right. Rules put OBS into the scene, Discord and Telegram into the chat, the browser into the monitor."
+msgstr "左侧游戏或场景，右上聊天，右下自己的直播。规则把 OBS 放进场景，Discord 和 Telegram 放进聊天，浏览器放进监视器。"
 
 #: gallery/three-columns.conf
 msgid "Three columns"
@@ -3320,9 +3859,7 @@ msgid "Two columns"
 msgstr "两栏"
 
 #: gallery/two-columns.conf
-msgid ""
-"Two equal full-height columns: the main document on the left, the second one "
-"on the right."
+msgid "Two equal full-height columns: the main document on the left, the second one on the right."
 msgstr "两个等高的整列：左侧主文档，右侧第二个文档。"
 
 #: gallery/work.conf
@@ -3330,877 +3867,5 @@ msgid "Work"
 msgstr "工作"
 
 #: gallery/work.conf
-msgid ""
-"Mail and chat on the left, the editor in the centre, the terminal below, "
-"notes on the right. Rules put Firefox into the editor, Thunderbird and "
-"Telegram by the mail, terminals at the bottom."
-msgstr ""
-"左侧邮件和聊天，中间编辑器，下方终端，右侧笔记。规则把 Firefox 放进编辑器，"
-"Thunderbird 和 Telegram 放在邮件旁，终端放到底部。"
-
-#: zone-editor.py
-msgid "Layouts"
-msgstr "布局"
-
-#: zone-editor.py
-msgid "Templates, profiles and gallery"
-msgstr "模板、配置方案与图库"
-
-#: zone-editor.py
-msgid "Browse ready-made layouts and add one to your profiles."
-msgstr "浏览现成布局并将其添加到您的配置方案。"
-
-#: zone-editor.py
-msgid "Gallery"
-msgstr "图库"
-
-#: zone-editor.py
-msgid "More: theme, placement, shortcuts, clear"
-msgstr "更多：外观、窗口摆放、快捷键、清空"
-
-#: zone-editor.py
-msgid "Shortcuts"
-msgstr "快捷键"
-
-#: zone-editor.py
-msgid "Confirm"
-msgstr "确认"
-
-#: zone-editor.py
-msgid "Move the active window to the named zone"
-msgstr "将活动窗口移到指定区域"
-
-#: zone-editor.py
-msgid "Press the shortcut keys now. Ctrl, Alt or Super plus another key is required; Shift may be added. Cinnamon shortcuts take Ctrl, Alt or Super plus a letter or digit, with exactly one non-modifier key."
-msgstr "现在按下快捷键。按住 Ctrl、Alt 或 Super 再按另一个键；也可以加按 Shift。Cinnamon 快捷键为 Ctrl、Alt 或 Super 加字母或数字，且只能有一个非修饰键。"
-
-#: zone-editor.py
-msgid "Record shortcut"
-msgstr "录制快捷键"
-
-#: zone-editor.py
-msgid "Record shortcut…"
-msgstr "录制快捷键…"
-
-#: zone-editor.py
-msgid "Remove shortcut"
-msgstr "移除快捷键"
-
-#: zone-editor.py
-msgid "Shortcut"
-msgstr "快捷键"
-
-#: zone-editor.py
-msgid "This shortcut is already used by zone \"{}\"."
-msgstr "区域“{}”已使用此快捷键。"
-
-#: zone-editor.py
-msgid "Use Ctrl, Alt or Super plus another key."
-msgstr "请按住 Ctrl、Alt 或 Super，再按另一个键。"
-
-#: zone-editor.py
-msgid "shortcut not applied"
-msgstr "未应用快捷键"
-
-#: zone-editor.py
-msgid "{} × {} px"
-msgstr "{} × {} 像素"
-
-#: zone-editor.py
-msgid "Undid the last zone drag"
-msgstr "已撤销上次拖动区域"
-
-#: zone-editor.py
-msgid "Undo the last zone drag (Ctrl+Z)"
-msgstr "撤销上次拖动区域 (Ctrl+Z)"
-
-#: zone-editor.py
-#, python-brace-format
-msgid "{} apps"
-msgstr "{} 个应用"
-
-#: zone-editor.py
-msgid "Connect this monitor to edit on the desktop"
-msgstr "请连接此显示器后再在桌面上编辑"
-
-#: zone-editor.py
-msgid "Desktop"
-msgstr "桌面"
-
-#: zone-editor.py
-msgid "This workspace"
-msgstr "此工作区"
-
-#: zone-editor.py
-msgid "The saved apps of the active workspace"
-msgstr "活动工作区中已保存的应用"
-
-#: zone-editor.py
-msgid "Preview"
-msgstr "预览"
-
-#: zone-editor.py
-msgid "Show the saved apps of the selected monitor without starting them"
-msgstr "显示所选显示器中已保存的应用，但不启动它们"
-
-#: zone-editor.py
-msgid "Open the saved apps missing from the active workspace"
-msgstr "打开活动工作区中缺少的已保存应用"
-
-#: zone-editor.py
-msgid "Configure startup…"
-msgstr "配置启动…"
-
-#: zone-editor.py
-#, python-brace-format
-msgid "Workspace {} · saved apps: {}"
-msgstr "工作区 {} · 已保存应用：{}"
-
-#: zone-editor.py
-msgid "Workspace unavailable"
-msgstr "工作区不可用"
-
-#: zone-editor.py
-#, python-brace-format
-msgid "Saved apps could not be read: {}"
-msgstr "无法读取已保存的应用：{}"
-
-#: zone-editor.py
-msgid "No saved apps for this workspace."
-msgstr "此工作区没有已保存的应用。"
-
-#: zone-editor.py
-msgid "Assign an application in Applications and save the recipe."
-msgstr "在“应用”中分配一个应用并保存方案。"
-
-#: zone-editor.py
-msgid "target unavailable"
-msgstr "目标不可用"
-
-#: zone-editor.py
-msgid "another monitor"
-msgstr "另一台显示器"
-
-#: zone-editor.py
-#, python-brace-format
-msgid "and {} more"
-msgstr "还有 {} 个"
-
-#: zone-editor.py
-msgid "Starting the saved apps…"
-msgstr "正在启动已保存的应用…"
-
-#: zone-editor.py
-#, python-brace-format
-msgid "Start failed: {}"
-msgstr "启动失败：{}"
-
-#: zone-editor.py
-#, python-brace-format
-msgid "Start: {} opened, {} already open"
-msgstr "启动：已打开 {}，已存在 {}"
-
-#: zone-editor.py
-#, python-brace-format
-msgid "Start: {} opened, {} already open, {} need attention"
-msgstr "启动：已打开 {}，已存在 {}，需要处理 {}"
-
-#: zone-editor.py
-msgid "Done"
-msgstr "完成"
-
-#: zone-editor.py
-msgid "Edit the draft on the desktop"
-msgstr "在桌面上编辑草稿"
-
-#: zone-editor.py
-msgid "Editing draft: {}"
-msgstr "正在编辑草稿：{}"
-
-#: zone-editor.py
-msgid "Editing the desktop layout"
-msgstr "正在编辑桌面布局"
-
-#: zone-editor.py
-msgid "Show the saved desktop grid"
-msgstr "显示已保存的桌面网格"
-
-#: zone-editor.py
-msgid "This monitor has no usable work area"
-msgstr "此显示器没有可用的工作区"
-
-#: zone-editor.py
-msgid " · profiles missing: {}"
-msgstr " · 找不到方案：{}"
-
-#: zone-editor.py
-msgid "A missing profile falls back to the next saved source."
-msgstr "找不到该方案，已回退到下一个可用的布局。"
-
-#: zone-editor.py
-msgid "The canvas has edits that are not saved yet; the saved grid is unchanged."
-msgstr "画布上有未保存的修改；已保存的网格不变。"
-
-#: zone-editor.py
-msgid "The saved layout could not be read; the canvas is still editable."
-msgstr "无法读取已保存的布局，但仍可编辑草稿。"
-
-#: zone-editor.py
-msgid "The selected monitor is not connected: no desktop grid is drawn for it."
-msgstr "所选显示器未连接，因而不会在其上显示网格。"
-
-#: zone-editor.py
-msgid "This is the saved grid for the selected output and workspace, not the canvas draft."
-msgstr "这是所选显示器与工作区的已保存网格，不是画布上的草稿。"
-
-#: zone-editor.py
-msgid "saved grid: default set"
-msgstr "已保存的网格：默认区域集"
-
-#: zone-editor.py
-msgid "saved grid: monitor not connected"
-msgstr "已保存的网格：显示器未连接"
-
-#: zone-editor.py
-msgid "saved grid: monitor {output} · profile \"{profile}\""
-msgstr "已保存的网格：显示器 {output} · 方案“{profile}”"
-
-#: zone-editor.py
-msgid "saved grid: unavailable"
-msgstr "无法读取已保存的网格"
-
-#: zone-editor.py
-msgid "saved grid: workspace profile \"{}\""
-msgstr "已保存的网格：工作区方案“{}”"
-
-#: zone-editor.py
-msgid "unsaved changes"
-msgstr "草稿未保存"
-
-#: zone_workspace_start_live.py
-msgid "A workspace must hold a list of recipes."
-msgstr "工作区必须包含方案列表。"
-
-#: zone_workspace_start_live.py
-msgid "A workspace number is invalid: {}"
-msgstr "工作区编号无效：{}"
-
-#: zone_workspace_start_live.py
-msgid "A workspace startup is already running."
-msgstr "工作区启动任务正在运行。"
-
-#: zone_workspace_start_live.py
-msgid "Active workspace changed"
-msgstr "活动工作区已更改"
-
-#: zone_workspace_start_live.py
-msgid "All changes saved"
-msgstr "所有更改已保存"
-
-#: zone_workspace_start_live.py
-msgid "Already open; left in place"
-msgstr "已打开，位置不变"
-
-#: zone_workspace_start_live.py
-msgid "Any window title"
-msgstr "任意窗口标题"
-
-#: zone_workspace_start_live.py
-msgid "Application unavailable"
-msgstr "应用不可用"
-
-#: zone_workspace_start_live.py
-msgid "Applications could not be listed: {}"
-msgstr "无法列出应用：{}"
-
-#: zone_workspace_start_live.py
-msgid "Assign at least one application first."
-msgstr "请先指定至少一个应用。"
-
-#: zone_workspace_start_live.py
-msgid "Assign installed applications to zones for each workspace. Start opens what is missing; Restore also moves matched open windows. Both only act on the active workspace."
-msgstr "为每个工作区的区域指定应用。“启动”打开缺少的应用，“恢复”还会移动匹配的窗口。两项操作都只对活动工作区生效。"
-
-#: zone_workspace_start_live.py
-msgid "Assignments whose monitor or zone is no longer available can be cleared here."
-msgstr "可在此清除显示器或区域不再可用的分配。"
-
-#: zone_workspace_start_live.py
-msgid "Choose an application to assign this zone."
-msgstr "为此区域选择应用。"
-
-#: zone_workspace_start_live.py
-msgid "Clear"
-msgstr "清除"
-
-#: zone_workspace_start_live.py
-msgid "Clear assignment"
-msgstr "清除分配"
-
-#: zone_workspace_start_live.py
-msgid "Click a zone to edit the application assigned to it."
-msgstr "点击区域以编辑为其指定的应用。"
-
-#: zone_workspace_start_live.py
-msgid "Close"
-msgstr "关闭"
-
-#: zone_workspace_start_live.py
-msgid "Could not open the application"
-msgstr "无法打开应用"
-
-#: zone_workspace_start_live.py
-msgid "Could not place the window"
-msgstr "无法放置窗口"
-
-#: zone_workspace_start_live.py
-msgid "Could not save the workspace recipe: {}"
-msgstr "无法保存工作区方案：{}"
-
-#: zone_workspace_start_live.py
-msgid "Discard"
-msgstr "放弃"
-
-#: zone_workspace_start_live.py
-msgid "Monitor or zone unavailable"
-msgstr "显示器或区域不可用"
-
-#: zone_workspace_start_live.py
-msgid "Monitors could not be read: {}"
-msgstr "无法读取显示器：{}"
-
-#: zone_workspace_start_live.py
-msgid "Monitors must be a mapping."
-msgstr "显示器必须为映射。"
-
-#: zone_workspace_start_live.py
-msgid "Move matched open windows into their saved zones on the active workspace."
-msgstr "将匹配的已打开窗口移到活动工作区的已保存区域。"
-
-#: zone_workspace_start_ui.py
-msgid "Filter by application name or desktop ID."
-msgstr "按应用名称或桌面文件 ID 筛选。"
-
-#: zone_workspace_start_ui.py
-msgid "Find application…"
-msgstr "查找应用…"
-
-#: zone_workspace_start_live.py
-msgid "No application"
-msgstr "无应用"
-
-#: zone_workspace_start_live.py
-msgid "No applications are assigned in this workspace."
-msgstr "此工作区尚未指定应用。"
-
-#: zone_workspace_start_live.py
-msgid "No apps are assigned to this workspace."
-msgstr "此工作区尚未指定应用。"
-
-#: zone_workspace_start_ui.py
-msgid "No matching applications"
-msgstr "没有匹配的应用"
-
-#: zone_workspace_start_live.py
-msgid "No matching window appeared"
-msgstr "没有出现匹配的窗口"
-
-#: zone_workspace_start_live.py
-msgid "No monitors are available for this workspace."
-msgstr "此工作区没有可用的显示器。"
-
-#: zone_workspace_start_live.py
-msgid "No open windows with a window class on this workspace."
-msgstr "此工作区没有具备窗口类的已打开窗口。"
-
-#: zone_workspace_start_live.py
-msgid "No zone layout for this monitor."
-msgstr "此显示器没有区域布局。"
-
-#: zone_workspace_start_live.py
-msgid "Not checked"
-msgstr "未检查"
-
-#: zone_workspace_start_live.py
-msgid "Only windows whose title contains this text may be reused."
-msgstr "仅复用标题包含此文本的窗口。"
-
-#: zone_workspace_start_live.py
-msgid "Open the applications missing from the saved recipe."
-msgstr "打开方案中尚未运行的应用。"
-
-#: zone_workspace_start_live.py
-msgid "Open windows could not be read: {}"
-msgstr "无法读取已打开的窗口：{}"
-
-#: zone_workspace_start_live.py
-msgid "Placed"
-msgstr "已放置"
-
-#: zone_workspace_start_live.py
-msgid "Preview unavailable: {}"
-msgstr "预览不可用：{}"
-
-#: zone_workspace_start_live.py
-msgid "Ready to open"
-msgstr "准备打开"
-
-#: zone_workspace_start_live.py
-msgid "Restore"
-msgstr "恢复"
-
-#: zone_workspace_start_live.py
-msgid "Restoring the saved recipe…"
-msgstr "正在恢复已保存的方案…"
-
-#: zone_workspace_start_live.py
-msgid "Save the recipe before starting or restoring."
-msgstr "请先保存方案再启动或恢复。"
-
-#: zone_workspace_start_live.py
-msgid "Save the workspace recipe before closing?"
-msgstr "关闭前保存工作区方案？"
-
-#: zone_workspace_start_live.py
-msgid "Saved assignments"
-msgstr "已保存的分配"
-
-#: zone_workspace_start_live.py
-msgid "Select a zone to edit its application."
-msgstr "选择区域以编辑其应用。"
-
-#: zone_workspace_start_live.py
-msgid "Start"
-msgstr "启动"
-
-#: zone_workspace_start_live.py
-msgid "Start and Restore work on the active workspace only."
-msgstr "启动和恢复仅在活动工作区可用。"
-
-#: zone_workspace_start_live.py
-msgid "Start opens what is missing; Restore also moves matched open windows."
-msgstr "启动会打开缺少的应用，恢复还会移动匹配的窗口。"
-
-#: zone_workspace_start_live.py
-msgid "Start the saved workspace recipe"
-msgstr "运行已保存的工作区方案"
-
-#: zone_workspace_start_live.py
-msgid "Starting the saved recipe…"
-msgstr "正在运行已保存的方案…"
-
-#: zone_workspace_start_ui.py
-msgid "Suggestions"
-msgstr "建议"
-
-#: zone_workspace_start_live.py
-msgid "Switch to this workspace before starting it."
-msgstr "请先切换到此工作区。"
-
-#: zone_workspace_start_live.py
-msgid "This monitor has no zones for this workspace."
-msgstr "此显示器没有该工作区的区域。"
-
-#: zone_workspace_start_live.py
-msgid "Unavailable: {}"
-msgstr "不可用：{}"
-
-#: zone_workspace_start_live.py
-msgid "Unsaved changes"
-msgstr "有未保存的更改"
-
-#: zone_workspace_start_live.py
-msgid "Unsaved changes will be lost."
-msgstr "未保存的更改将丢失。"
-
-#: zone_workspace_start_live.py
-msgid "Untitled window"
-msgstr "无标题窗口"
-
-#: zone_workspace_start_live.py
-msgid "Use an open window"
-msgstr "使用已打开的窗口"
-
-#: zone_workspace_start_live.py
-msgid "Use an open window…"
-msgstr "使用已打开的窗口…"
-
-#: zone_workspace_start_live.py
-msgid "Use this window"
-msgstr "使用此窗口"
-
-#: zone_workspace_start_live.py
-msgid "Window _title contains:"
-msgstr "窗口标题包含(_T)："
-
-#: zone_workspace_start_live.py
-msgid "Window match is ambiguous"
-msgstr "无法唯一匹配窗口"
-
-#: zone_workspace_start_live.py
-msgid "Window title contains: {}"
-msgstr "窗口标题包含：{}"
-
-#: zone_workspace_start_live.py
-msgid "Without a title filter any matching window of this class may be reused."
-msgstr "不使用标题筛选时，可复用此类的任意匹配窗口。"
-
-#: zone_workspace_start_live.py
-msgid "Workspace recipes could not be read."
-msgstr "无法读取工作区方案。"
-
-#: zone_workspace_start_live.py
-msgid "Workspace recipes must be a mapping."
-msgstr "工作区方案必须为映射。"
-
-#: zone_workspace_start_live.py
-msgid "Workspace startup"
-msgstr "工作区启动"
-
-#: zone_workspace_start_live.py
-msgid "Workspace startup could not run."
-msgstr "无法运行工作区启动方案。"
-
-#: zone_workspace_start_live.py
-msgid "Workspace startup could not run: {}"
-msgstr "无法运行工作区启动方案：{}"
-
-#: zone_workspace_start_live.py
-msgid "Workspace startup is running…"
-msgstr "工作区方案正在运行…"
-
-#: zone_workspace_start_live.py
-msgid "Workspace startup needs an active X11 workspace."
-msgstr "需要一个活动的 X11 工作区。"
-
-#: zone_workspace_start_live.py
-msgid "Workspace startup…"
-msgstr "工作区启动…"
-
-#: zone_workspace_start_live.py
-msgid "Zone {}: no application assigned"
-msgstr "区域 {}：未指定应用"
-
-#: zone_workspace_start_live.py
-msgid "Zone {}: {}"
-msgstr "区域 {}：{}"
-
-#: zone_workspace_start_live.py
-msgid "_Application:"
-msgstr "应用(_A)："
-
-#: zone_workspace_start_live.py
-msgid "_Monitor:"
-msgstr "显示器(_M)："
-
-#: zone_workspace_start_live.py
-msgid "_Zone:"
-msgstr "区域(_Z)："
-
-#: zone_workspace_start_live.py
-msgid "{} — not installed"
-msgstr "{} · 未安装"
-
-#: zone_workspace_start_live.py
-msgid "Copy this window's class into the assignment for the chosen application."
-msgstr "将此窗口的类复制到所选应用的分配中。"
-
-#: zone_workspace_start_live.py
-msgid "The window class is too long for the recipe."
-msgstr "窗口类过长，无法保存到方案。"
-
-#: zone_workspace_start_ui.py
-msgid "Apply window class"
-msgstr "应用窗口类"
-
-#: zone_workspace_start_ui.py
-msgid "Cancel application selection"
-msgstr "取消选择应用"
-
-#: zone_workspace_start_ui.py
-msgid "Enter a window class for this application or copy it from an open window."
-msgstr "请输入此应用的窗口类，或从已打开的窗口复制。"
-
-#: zone_workspace_start_ui.py
-msgid "Window class"
-msgstr "窗口类"
-
-#: zone_workspace_start_ui.py
-msgid "Now"
-msgstr "当前"
-
-#: zone_workspace_start_ui.py
-msgid "Workspace {}: assigned applications: {}. This is not the active Cinnamon workspace."
-msgstr "工作区 {}：已指定 {} 项应用。这不是 Cinnamon 中的活动工作区。"
-
-#: zone_workspace_start_ui.py
-msgid "Workspace {}: assigned applications: {}. This is the active Cinnamon workspace."
-msgstr "工作区 {}：已指定 {} 项应用。这是 Cinnamon 中的活动工作区。"
-
-#: zone_workspace_start_ui.py
-msgid "Apply the window class or cancel this selection first."
-msgstr "请先应用窗口类或取消本次选择。"
-
-#: zone_workspace_start_ui.py
-msgid "Last run: {0} placed, {1} already open, {2} need attention."
-msgstr "上次运行：已放置 {0}，已打开 {1}，需要处理 {2}。"
-
-#: zone_workspace_start_ui.py
-msgid "No open matching window on this workspace"
-msgstr "此工作区还没有匹配的已打开窗口"
-
-#: zone_workspace_start_ui.py
-msgid "Retry placement"
-msgstr "重试放置"
-
-#: zone_workspace_start_ui.py
-msgid "The saved assignment changed; run the updated recipe first"
-msgstr "已保存的分配发生变化，请先运行更新后的方案"
-
-#: zone_workspace_start_ui.py
-msgid "Absolute path or HTTP(S) URL"
-msgstr "绝对路径或 HTTP(S) URL"
-
-#: zone_workspace_start_ui.py
-msgid "Actions and bindings from the saved file ({count})"
-msgstr "保存的文件中的操作与快捷键（{count}）"
-
-#: zone_workspace_start_ui.py
-msgid "Duplicate GridSnap shortcuts ({count})"
-msgstr "GridSnap 重复快捷键（{count}）"
-
-#: zone_workspace_start_ui.py
-msgid "Login workspace startup skipped: {reason}"
-msgstr "已跳过登录时启动：{reason}"
-
-#: zone_workspace_start_ui.py
-msgid "Muffin native move conflicts ({count})"
-msgstr "与 Muffin 内置移动快捷键冲突（{count}）"
-
-#: zone_workspace_start_ui.py
-msgid "Muffin's native move bindings could not be read; conflicts were not checked."
-msgstr "无法读取 Muffin 的内置移动快捷键，未检查冲突。"
-
-#: zone_workspace_start_ui.py
-msgid "No conflicts with Muffin's native move shortcuts."
-msgstr "与 Muffin 的内置移动快捷键无冲突。"
-
-#: zone_workspace_start_ui.py
-msgid "No duplicate GridSnap shortcuts."
-msgstr "没有重复的 GridSnap 快捷键。"
-
-#: zone_workspace_start_ui.py
-msgid "Nothing would be registered: the saved file has no key bindings."
-msgstr "保存的文件没有可注册的快捷键。"
-
-#: zone_workspace_start_ui.py
-msgid "Only duplicate GridSnap shortcuts and Muffin's native move shortcuts (push-tile-left/right/up/down) are compared. This is not an exhaustive conflict report; the commands themselves are not shown."
-msgstr "仅比较 GridSnap 的重复快捷键与 Muffin 的内置移动快捷键（push-tile-left/right/up/down）。这不是完整的冲突报告，也不会显示命令。"
-
-#: zone_workspace_start_ui.py
-msgid "Open this file, directory, or URL in the selected application."
-msgstr "在所选应用中打开此文件、目录或 URL。"
-
-#: zone_workspace_start_ui.py
-msgid "Overview of saved shortcuts…"
-msgstr "查看已保存的快捷键…"
-
-#: zone_workspace_start_ui.py
-msgid "Resource is not a safe local file, directory, or HTTP(S) URL"
-msgstr "需要安全的本地文件、目录或 HTTP(S) URL"
-
-#: zone_workspace_start_ui.py
-msgid "Saved configuration: this overview describes what setup-hotkeys would register from the saved zones.conf. Unsaved changes on the canvas are not included."
-msgstr "此处显示 setup-hotkeys 将从已保存的 zones.conf 注册的快捷键，不包含画布上未保存的更改。"
-
-#: zone_workspace_start_ui.py
-msgid "Shortcuts — saved configuration"
-msgstr "快捷键（已保存配置）"
-
-#: zone_workspace_start_ui.py
-msgid "Start the configured login workspace"
-msgstr "登录时启动配置的工作区"
-
-#: zone_workspace_start_ui.py
-msgid "The local resource cannot be checked."
-msgstr "无法检查本地资源。"
-
-#: zone_workspace_start_ui.py
-msgid "The resource contains invalid characters."
-msgstr "资源地址包含无效字符。"
-
-#: zone_workspace_start_ui.py
-msgid "The resource must be text no longer than {} characters."
-msgstr "资源地址不得超过 {} 个字符。"
-
-#: zone_workspace_start_ui.py
-msgid "The selected application does not accept this kind of resource"
-msgstr "所选应用不接受这类资源"
-
-#: zone_workspace_start_ui.py
-msgid "Use a directory or a non-executable file."
-msgstr "请使用目录或不可执行文件。"
-
-#: zone_workspace_start_ui.py
-msgid "Use an absolute local path, local file URI, or HTTP(S) URL without credentials."
-msgstr "请使用绝对本地路径、本地 file URI 或不含凭据的 HTTP(S) URL。"
-
-#: zone_workspace_start_ui.py
-msgid "Use an absolute local path."
-msgstr "请使用绝对本地路径。"
-
-#: zone_workspace_start_ui.py
-msgid "_Resource (optional):"
-msgstr "资源（可选）(_R)："
-
-#: zone_workspace_start_ui.py
-msgid "shortcut overview not read: {}"
-msgstr "无法读取快捷键概览：{}"
-
-#: zone_workspace_start_ui.py
-msgid "setup-hotkeys: warning: Duplicate binding {binding} for the shortcuts: {names}"
-msgstr "setup-hotkeys：警告，快捷键 {binding} 重复用于以下操作：{names}"
-
-#: zone_workspace_start_ui.py
-msgid "Applications"
-msgstr "应用"
-
-#: zone_workspace_start_ui.py
-msgid "Other"
-msgstr "其他"
-
-#: zone_workspace_start_ui.py
-msgid "Windows"
-msgstr "窗口"
-
-#: zone_workspace_start_ui.py
-msgid "Workspace"
-msgstr "工作区"
-
-#: zone_workspace_start_ui.py
-msgid "Check the monitor and zone."
-msgstr "请检查显示器和区域。"
-
-#: zone_workspace_start_ui.py
-msgid "Check the path and application support."
-msgstr "请检查路径和应用支持。"
-
-#: zone_workspace_start_ui.py
-msgid "Narrow the window title filter."
-msgstr "请缩小窗口标题的匹配范围。"
-
-#: zone_workspace_start_ui.py
-msgid "Open the assigned app on this workspace."
-msgstr "请在此工作区打开已分配的应用。"
-
-#: zone_workspace_start_ui.py
-msgid "Return to the saved workspace."
-msgstr "请返回已保存的工作区。"
-
-#: zone_workspace_start_ui.py
-msgid "Choose a zone that still exists."
-msgstr "请选择仍然存在的区域。"
-
-#: zone_workspace_start_ui.py
-msgid "Reconnect the assigned monitor."
-msgstr "请重新连接指定的显示器。"
-
-#: zone_workspace_start_ui.py
-msgid "--json can only be used with --list"
-msgstr "--json 只能与 --list 一起使用"
-
-#: zone_workspace_start_ui.py
-msgid "--json cannot be combined with --remove"
-msgstr "--json 不可与 --remove 一起使用"
-
-#: zone_workspace_start_ui.py
-msgid "The saved file or folder is unavailable"
-msgstr "保存的文件或文件夹不可用"
-
-#: zone_workspace_start_ui.py
-msgid "print the --list plan as one JSON object"
-msgstr "将 --list 计划输出为一个 JSON 对象"
-
-#: zone-editor.py
-msgid "Shared layout"
-msgstr "共享布局"
-
-#: zone-editor.py
-msgid "The workspace whose layout is on the canvas; the desktop does not change"
-msgstr "画布上显示其布局的工作区；桌面不会切换"
-
-#: zone-editor.py
-msgid "Save changes before switching workspaces."
-msgstr "切换工作区前请保存更改。"
-
-#: zone-editor.py
-msgid "Workspace layout not read: {}"
-msgstr "无法读取工作区布局：{}"
-
-#: zone-editor.py
-msgid "Workspace {} layout; the desktop is not switched."
-msgstr "工作区 {} 的布局；桌面不会切换。"
-
-#: zone-editor.py
-msgid "{} keeps its own zones on workspace {}."
-msgstr "{} 在工作区 {} 中保留自己的区域。"
-
-#: zone-editor.py
-msgid "this workspace has no zones - add a zone before saving"
-msgstr "此工作区没有区域 — 保存前请添加区域"
-
-#: zone-editor.py
-msgid "workspace layout not saved: {}"
-msgstr "工作区布局未保存：{}"
-
-#: zone-editor.py
-msgid "Workspace {} saved: {}"
-msgstr "工作区 {} 已保存：{}"
-
-#: zone_config.py
-msgid "empty zone set: {label}"
-msgstr "区域集为空：{label}"
-
-#: zone_config.py
-msgid "extra sections must be a dictionary: {value!r}"
-msgstr "额外部分必须是字典：{value!r}"
-
-#: zone_config.py
-msgid "monitor sets must be a dictionary: {value!r}"
-msgstr "显示器集合必须是字典：{value!r}"
-
-#: zone_config.py
-msgid "rules point at missing zones: {pairs}"
-msgstr "规则指向缺失的区域：{pairs}"
-
-#: zone_config.py
-msgid "section [{name}] must be a list of lines"
-msgstr "部分 [{name}] 必须是行的列表"
-
-#: zone_config.py
-msgid "unexpected section in extra: {name!r}"
-msgstr "额外部分中出现意外部分：{name!r}"
-
-#: zone_config.py
-msgid "workspace must be a nonnegative integer: {value!r}"
-msgstr "工作区必须是非负整数：{value!r}"
-
-#: zone_config.py
-msgid "zone in {label} has an empty name"
-msgstr "{label} 中的区域名称为空"
-
-#: zone_config.py
-msgid "zone {name!r} in {label} has geometry outside the work area"
-msgstr "{label} 中的区域 {name!r} 的几何超出工作区域"
-
-#: zone_config.py
-msgid "zone {name!r} in {label} has malformed geometry"
-msgstr "{label} 中的区域 {name!r} 的几何格式错误"
-
-#: zone_config.py
-msgid "zone {name!r} is repeated in {label}"
-msgstr "区域 {name!r} 在 {label} 中重复"
-
-#: zone_config.py
-msgid "zones.conf changed while saving: nothing was written"
-msgstr "保存时 zones.conf 已更改：未写入任何内容"
+msgid "Mail and chat on the left, the editor in the centre, the terminal below, notes on the right. Rules put Firefox into the editor, Thunderbird and Telegram by the mail, terminals at the bottom."
+msgstr "左侧邮件和聊天，中间编辑器，下方终端，右侧笔记。规则把 Firefox 放进编辑器，Thunderbird 和 Telegram 放在邮件旁，终端放到底部。"

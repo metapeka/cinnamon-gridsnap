@@ -1,6 +1,7 @@
 """GTK workspace startup editor."""
 
 from dataclasses import replace
+import threading
 
 import gi
 
@@ -657,6 +658,76 @@ class _WorkspacePage:
         return False
 
 
+class _CapturePreviewDialog(Gtk.Dialog):
+    """The read-only result of one desk capture; only OK adds its rows to the draft."""
+
+    def __init__(self, parent, proposals, skipped, kept, app_meta):
+        super().__init__(
+            title=_("Remember this desk"), transient_for=parent, modal=True,
+        )
+        self.set_name("workspace-capture-preview")
+        self.set_default_size(640, 420)
+        self.proposals = tuple(proposals)
+        self.skipped = skipped
+        self.kept = kept
+        self.rows = []
+
+        content = self.get_content_area()
+        content.set_border_width(10)
+        content.set_spacing(8)
+        summary = _label(
+            _("New assignments: {new}. Skipped windows: {skipped}. Already assigned: {kept}.").format(
+                new=len(self.proposals), skipped=skipped, kept=kept,
+            ),
+            wrap=True,
+        )
+        summary.set_name("workspace-capture-summary")
+        content.pack_start(summary, False, False, 0)
+        content.pack_start(
+            _label(
+                _("Existing assignments are kept; only empty zones can be added."),
+                dim=True, wrap=True,
+            ),
+            False, False, 0,
+        )
+
+        listbox = Gtk.ListBox()
+        listbox.set_selection_mode(Gtk.SelectionMode.NONE)
+        for slot in self.proposals:
+            row = Gtk.ListBoxRow()
+            row.set_activatable(False)
+            row.set_name("workspace-capture-row")
+            holder = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=12)
+            holder.set_border_width(4)
+            monitor = _label(slot.output)
+            monitor.set_width_chars(16)
+            monitor.set_name("workspace-capture-monitor")
+            holder.pack_start(monitor, False, False, 0)
+            zone = _label(str(slot.zone))
+            zone.set_width_chars(12)
+            zone.set_name("workspace-capture-zone")
+            holder.pack_start(zone, False, False, 0)
+            application = _label(_app_combo_label(app_meta, slot.app))
+            application.set_hexpand(True)
+            application.set_name("workspace-capture-application")
+            holder.pack_start(application, True, True, 0)
+            row.add(holder)
+            listbox.add(row)
+            self.rows.append(row)
+        scroller = Gtk.ScrolledWindow()
+        scroller.set_policy(Gtk.PolicyType.AUTOMATIC, Gtk.PolicyType.AUTOMATIC)
+        scroller.set_size_request(-1, 220)
+        scroller.add(listbox)
+        content.pack_start(scroller, True, True, 0)
+
+        # Cancel is the default: Enter must never add rows to the draft by accident.
+        self.add_button(_("Cancel"), Gtk.ResponseType.CANCEL)
+        accept = self.add_button(_("Add to draft"), Gtk.ResponseType.OK)
+        accept.set_name("workspace-capture-accept")
+        accept.get_style_context().add_class("suggested-action")
+        self.set_default_response(Gtk.ResponseType.CANCEL)
+
+
 class _WorkspaceStartDialog(Gtk.Dialog):
     """The modal editor; one page per live workspace, Save/Run/Restore at the bottom."""
 
@@ -675,6 +746,9 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         self._retrying = None
         self._last_run = {}
         self._poll_id = None
+        self._capturing = False
+        self._capture_generation = 0
+        self._capture_workspace = None
 
         loaded = backend.load()
         self._recipes = _normalized(loaded)
@@ -747,6 +821,13 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         bottom.pack_start(self.hint_label, True, True, 0)
         self.dirty_label = _label("", dim=True)
         bottom.pack_start(self.dirty_label, False, False, 0)
+        self.remember_btn = Gtk.Button(label=_("Remember this desk"))
+        self.remember_btn.set_name("workspace-start-remember")
+        self.remember_btn.set_tooltip_text(
+            _("Read the windows of the active workspace into a preview. Nothing is saved until Save.")
+        )
+        self.remember_btn.connect("clicked", lambda _button: self.remember_desk())
+        bottom.pack_start(self.remember_btn, False, False, 0)
         self.save_btn = Gtk.Button(label=_("Save"))
         self.save_btn.set_name("workspace-start-save")
         self.save_btn.connect("clicked", lambda _button: self.save())
@@ -810,17 +891,25 @@ class _WorkspaceStartDialog(Gtk.Dialog):
     def _destroyed_signal(self, *_args):
         self._destroyed = True
         self._window_destroyed = True
+        self._drop_capture()
         if self._poll_id is not None:
             GLib.source_remove(self._poll_id)
             self._poll_id = None
 
     def shut_down(self):
         self._destroyed = True
+        self._drop_capture()
         if self._poll_id is not None:
             GLib.source_remove(self._poll_id)
             self._poll_id = None
         if not self._window_destroyed:
             self.destroy()
+
+    def _drop_capture(self):
+        """Discard a pending worker result; the thread may finish, its answer is ignored."""
+        self._capture_generation += 1
+        self._capturing = False
+        self._capture_workspace = None
 
     def _poll(self):
         if self._destroyed:
@@ -909,6 +998,8 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         return None
 
     def _page_switched(self, _notebook, _widget, _index):
+        if self._capturing:
+            self._drop_capture()
         self._update_actions()
 
     def _current_workspace(self):
@@ -1457,6 +1548,170 @@ class _WorkspaceStartDialog(Gtk.Dialog):
         self._update_actions()
         return True
 
+    # --------------------------------------------------------------- remember
+
+    def remember_desk(self):
+        """Capture the active desk in a worker; the answer only proposes draft rows."""
+        page = self._current_page()
+        if page is None or self._running or self._capturing:
+            return
+        current = self._current_workspace()
+        if current is None or current != page.workspace:
+            page.set_result(_("Remember this desk works on the active workspace only."))
+            self._update_actions()
+            return
+
+        self._capturing = True
+        self._capture_generation += 1
+        self._capture_workspace = page.workspace
+        generation = self._capture_generation
+        workspace = page.workspace
+        page.set_result(_("Reading the windows on this desk…"))
+        self._update_actions()
+
+        def work():
+            try:
+                slots, skipped = self.backend.capture(workspace)
+                slots = tuple(slots)
+                skipped = int(skipped)
+            except Exception as exc:
+                GLib.idle_add(
+                    self._capture_failed, page, generation, workspace, str(exc),
+                )
+                return
+            GLib.idle_add(
+                self._capture_done, page, generation, workspace, slots, skipped,
+            )
+
+        threading.Thread(target=work, daemon=True).start()
+
+    def _take_capture(self, page, generation, workspace):
+        """Clear the pending marker and report whether this answer is still wanted."""
+        if self._destroyed or generation != self._capture_generation:
+            return False
+        self._capturing = False
+        self._capture_workspace = None
+        if self._running or self._current_page() is not page:
+            self._update_actions()
+            return False
+        if self._current_workspace() != workspace:
+            self._update_actions()
+            return False
+        return True
+
+    def _capture_still_current(self, page, generation, workspace):
+        """True while this capture's page, desk and generation are all still live."""
+        if self._destroyed or generation != self._capture_generation:
+            return False
+        if self._running or self._current_page() is not page:
+            return False
+        return self._current_workspace() == workspace
+
+    def _capture_failed(self, page, generation, workspace, error):
+        if not self._take_capture(page, generation, workspace):
+            return False
+        if error:
+            page.set_result(
+                _("Remember this desk could not read the windows: {}").format(error)
+            )
+        else:
+            page.set_result(_("Remember this desk could not read the windows."))
+        self._update_actions()
+        return False
+
+    def _note_captured_apps(self, slots):
+        """Keep a captured application selectable even if the catalogue raced it."""
+        for slot in slots:
+            if slot.app not in self._app_meta:
+                self._app_meta[slot.app] = (slot.app, slot.wm_class, True)
+                self._app_order.append(slot.app)
+
+    def _capture_proposals(self, workspace, slots):
+        """Split captured slots into new targets and ones an existing row already owns."""
+        existing = {
+            (slot.output.casefold(), slot.zone)
+            for slot in self._recipes.get(workspace, [])
+        }
+        proposals = []
+        kept = 0
+        for slot in slots:
+            key = (slot.output.casefold(), slot.zone)
+            if key in existing:
+                kept += 1
+                continue
+            existing.add(key)
+            proposals.append(slot)
+        return proposals, kept
+
+    def _capture_done(self, page, generation, workspace, slots, skipped):
+        if not self._take_capture(page, generation, workspace):
+            return False
+        self._note_captured_apps(slots)
+        proposals, kept = self._capture_proposals(workspace, slots)
+        if not proposals:
+            if slots:
+                page.set_result(
+                    _("No new assignments: every captured window already has one. "
+                      "Skipped windows: {}.").format(skipped)
+                )
+            else:
+                page.set_result(
+                    _("No matching windows were found on this desk. "
+                      "Skipped windows: {}.").format(skipped)
+                )
+            self._update_actions()
+            return False
+
+        if not self._show_capture_preview(proposals, skipped, kept):
+            page.set_result("")
+            self._update_actions()
+            return False
+        if not self._capture_still_current(page, generation, workspace):
+            page.set_result(
+                _("Remember this desk was cancelled: the active workspace changed.")
+            )
+            self._update_actions()
+            return False
+        added = self._apply_captured(page, proposals)
+        if added:
+            page.set_result(
+                _("Remembered {} assignment(s) in the draft. Save to keep them.").format(added)
+            )
+        else:
+            page.set_result(_("No new assignments were added."))
+        self._update_actions()
+        return False
+
+    def _show_capture_preview(self, proposals, skipped, kept):
+        """Return True only when the person accepts the proposed rows."""
+        dialog = _CapturePreviewDialog(
+            self, proposals, skipped, kept, self._app_meta,
+        )
+        try:
+            response = dialog.run()
+        finally:
+            dialog.destroy()
+        return response == Gtk.ResponseType.OK
+
+    def _apply_captured(self, page, slots):
+        """Merge accepted rows into the unsaved draft, never replacing an assignment."""
+        existing = {
+            (slot.output.casefold(), slot.zone)
+            for slot in self._recipes.get(page.workspace, [])
+        }
+        added = []
+        for slot in slots:
+            key = (slot.output.casefold(), slot.zone)
+            if key in existing:
+                continue
+            existing.add(key)
+            added.append(slot)
+        if not added:
+            return 0
+        self._recipes.setdefault(page.workspace, []).extend(added)
+        self._after_change(page)
+        return len(added)
+
     # -------------------------------------------------------------- run action
 
     def start(self, *, restore):
@@ -1631,21 +1886,31 @@ class _WorkspaceStartDialog(Gtk.Dialog):
 
     def _update_actions(self):
         page = self._current_page()
+        current = self._current_workspace()
+        if self._capturing and current != self._capture_workspace:
+            self._drop_capture()
         dirty = self._dirty
         self.save_btn.set_sensitive(dirty and not self._running)
         self.dirty_label.set_text(
             _("Unsaved changes") if dirty else _("All changes saved")
         )
-        current = self._current_workspace()
         self._update_tab_labels(current)
         active = page is not None and current is not None and current == page.workspace
         has_slots = bool(page is not None and self._recipes.get(page.workspace))
         pending = page is not None and page.draft_app is not None
-        enabled = bool(active and not dirty and has_slots and not self._running and not pending)
+        enabled = bool(
+            active and not dirty and has_slots and not self._running
+            and not self._capturing and not pending
+        )
         self.run_btn.set_sensitive(enabled)
         self.restore_btn.set_sensitive(enabled)
+        self.remember_btn.set_sensitive(
+            bool(active and not self._running and not self._capturing)
+        )
         if self._running:
             hint = _("Workspace startup is running…")
+        elif self._capturing:
+            hint = _("Reading the windows on this desk…")
         elif not active:
             hint = _("Start and Restore work on the active workspace only.")
         elif pending:
@@ -1663,6 +1928,9 @@ class _WorkspaceStartDialog(Gtk.Dialog):
 
     def confirm_close(self):
         """True when closing may proceed; Save may fail and keep the dialog open."""
+        if self._capturing:
+            self._drop_capture()
+            self._update_actions()
         if not self._dirty:
             return True
         answer = self._ask_unsaved()
@@ -1696,6 +1964,7 @@ def show(parent, backend, count, current, initial_workspace=None):
     Backend methods: load(), save(recipes), outputs(workspace) (dict[output, dict[zone, (x,y,w,h)]]),
     apps() (sorted list of (desktop ID, localized name, StartupWMClass)),
     open_windows(workspace) (list[Window]), preview(workspace, slots) (list of status codes),
+    capture(workspace) (tuple of recipe Slots and skipped window count; read-only),
     start(workspace, on_done, restore=False) (non-blocking, uses saved recipe; completion on GTK thread
     calls on_done(list of status codes, error string or None)), current() (int or None).
     """

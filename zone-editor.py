@@ -794,9 +794,11 @@ class Editor(Gtk.Window):
         self.profile_source = None
         self.message = ""
         self._loading = False
+        self._syncing_on_screen = False
         self._capturing = False
         self.desktop_window = None
         self.desktop_canvas = None
+        self.desktop_on_screen_btn = None
         self._desktop_screen_handler = None
         # "This workspace" surface: the active workspace read from the existing backend,
         # its saved recipe, and the preview labels of the selected monitor's zones.
@@ -1063,12 +1065,9 @@ class Editor(Gtk.Window):
 
     def build_header(self):
         """Keep the current monitor, the layout chooser, and Save on one row."""
-        bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=8)
+        bar = Gtk.Box(orientation=Gtk.Orientation.HORIZONTAL, spacing=5)
         bar.get_style_context().add_class("editor-header")
 
-        title = Gtk.Label(label=_("Layout"), xalign=0)
-        title.get_style_context().add_class("editor-heading")
-        bar.pack_start(title, False, False, 0)
         bar.pack_start(self._build_workspace_edit_combo(), False, False, 0)
 
         self.mon_combo = Gtk.ComboBoxText()
@@ -1088,6 +1087,11 @@ class Editor(Gtk.Window):
         bar.pack_start(Gtk.Box(), True, True, 0)
         bar.pack_start(self.build_this_desk_menu(), False, False, 0)
         bar.pack_start(self.build_desktop_menu(), False, False, 0)
+
+        self.on_screen_btn = Gtk.ToggleButton(label=_("On screen"))
+        self.on_screen_btn.set_tooltip_text(_("Edit this monitor's draft on the desktop"))
+        self.on_screen_btn.connect("toggled", self.on_on_screen_toggled)
+        bar.pack_start(self.on_screen_btn, False, False, 0)
 
         self.quick_apps_btn = Gtk.Button(label=_("Applications"))
         self.quick_apps_btn.set_tooltip_text(_("The saved apps of the active workspace"))
@@ -1253,10 +1257,13 @@ class Editor(Gtk.Window):
             setattr(self, key, value)
 
     def _update_edit_mode_controls(self):
-        """Live-desktop actions are off while a workspace layout is on the canvas."""
+        """Live-desktop actions are off while a workspace layout is on the canvas.
+
+        The passive grid stays available: it never looks at the canvas and projects the
+        saved layout of the physically active workspace, whatever this editor selects.
+        """
         editing = self.edit_workspace is not None
-        for name in ("desktop_grid_item", "desktop_edit_item", "target_item",
-                     "test_item", "hotkeys_item"):
+        for name in ("desktop_edit_item", "target_item", "test_item", "hotkeys_item"):
             widget = getattr(self, name, None)
             if widget is not None:
                 widget.set_sensitive(not editing)
@@ -1700,6 +1707,9 @@ class Editor(Gtk.Window):
             return row
 
         self.desktop_grid_item = item(_("Show the saved desktop grid"), self.on_show_grid)
+        self.desktop_grid_item.set_tooltip_text(
+            _("Shows the saved grid on the active desktop, not the canvas workspace")
+        )
         self.desktop_edit_item = item(_("Edit the draft on the desktop"), self.on_edit_desktop)
         item(_("Workspace startup…"), self.on_workspace_start)
         self.desktop_pop.add(box)
@@ -3499,15 +3509,19 @@ class Editor(Gtk.Window):
         label.set_max_width_chars(30)
         label.set_ellipsize(Pango.EllipsizeMode.END)
         header.pack_start(label, False, False, 0)
-        exit_button = Gtk.Button(label=_("Done"))
-        exit_button.connect("clicked", self.close_desktop_edit)
-        header.pack_start(exit_button, False, False, 0)
+        # The same switch as the header's: this window is modal, so it needs its own way out.
+        overlay_toggle = Gtk.ToggleButton(label=_("On screen"))
+        overlay_toggle.set_tooltip_text(_("Close the live draft canvas"))
+        overlay_toggle.set_active(True)
+        overlay_toggle.connect("toggled", self.on_overlay_on_screen_toggled)
+        header.pack_start(overlay_toggle, False, False, 0)
         overlay.add_overlay(header)
         window.add(overlay)
         window.connect("key-press-event", self.on_desktop_key)
         window.connect("destroy", self.on_desktop_destroy)
         self.desktop_window = window
         self.desktop_canvas = canvas
+        self.desktop_on_screen_btn = overlay_toggle
         if screen is not None:
             self._desktop_screen_handler = (
                 screen, screen.connect("monitors-changed", self.close_desktop_edit),
@@ -3516,6 +3530,32 @@ class Editor(Gtk.Window):
         window.present()
         canvas.grab_focus()
         self.repaint_canvases()
+        self._sync_on_screen_button()
+
+    def on_on_screen_toggled(self, button):
+        """The header switch: open the live draft canvas, but never save or switch."""
+        if self._syncing_on_screen:
+            return
+        if button.get_active() and self.desktop_window is None:
+            self.on_edit_desktop()
+        elif not button.get_active() and self.desktop_window is not None:
+            self.close_desktop_edit()
+        self._sync_on_screen_button()
+
+    def _sync_on_screen_button(self):
+        button = getattr(self, "on_screen_btn", None)
+        if button is None:
+            return
+        self._syncing_on_screen = True
+        try:
+            button.set_active(self.desktop_window is not None)
+        finally:
+            self._syncing_on_screen = False
+
+    def on_overlay_on_screen_toggled(self, button):
+        """The modal overlay's own switch: leave the draft as it is."""
+        if not button.get_active():
+            self.close_desktop_edit()
 
     def on_desktop_key(self, _window, event):
         if event.keyval == Gdk.KEY_Escape:
@@ -3535,11 +3575,13 @@ class Editor(Gtk.Window):
         if self.desktop_canvas is not None:
             self.desktop_canvas.cancel_drag()
         self.desktop_canvas = None
+        self.desktop_on_screen_btn = None
         self.desktop_window = None
         if self._desktop_screen_handler is not None:
             screen, handler = self._desktop_screen_handler
             self._desktop_screen_handler = None
             screen.disconnect(handler)
+        self._sync_on_screen_button()
 
     def on_show_grid(self):
         """Show (or hide) the zone grid over the live desktop: the picker owns that window.
