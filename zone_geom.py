@@ -243,12 +243,36 @@ def scroll_resize(rect, delta, min_size=MIN_SIZE):
     return (x, y, min(1 - x, max(min_size, w + delta)), h)
 
 
-def hit_test(px, py, screen, zones, edge_px=EDGE_PX, slack_px=SLACK_PX):
+def _selected_edges(px, py, screen, zones, selected, edge_px, slack_px):
+    """The selected zone's edges under the pointer, even outside its rectangle."""
+    x, y, w, h = to_px(screen, zones[selected])
+    edges = set()
+    if y - slack_px <= py <= y + h + slack_px:
+        if abs(px - x) <= edge_px:
+            edges.add("l")
+        if abs(px - (x + w)) <= edge_px:
+            edges.add("r")
+    if x - slack_px <= px <= x + w + slack_px:
+        if abs(py - y) <= edge_px:
+            edges.add("t")
+        if abs(py - (y + h)) <= edge_px:
+            edges.add("b")
+    return edges
+
+
+def hit_test(px, py, screen, zones, edge_px=EDGE_PX, slack_px=SLACK_PX, selected=None):
     """What is under the cursor: (index, "move"/"resize", sides) or (None, "", set()).
 
     Zones are checked top to bottom (the last drawn one first), `slack_px` is
-    allowed past the border, and the edge/corner grab is `edge_px`.
+    allowed past the border, and the edge/corner grab is `edge_px`. With
+    `selected`, that zone's edge wins while the pointer is within `edge_px` of
+    it — even under another zone — but its interior never overrides the normal
+    hit; without a matching selected edge the order above is unchanged.
     """
+    if selected is not None and 0 <= selected < len(zones):
+        edges = _selected_edges(px, py, screen, zones, selected, edge_px, slack_px)
+        if edges:
+            return selected, "resize", edges
     for i in reversed(range(len(zones))):
         x, y, w, h = to_px(screen, zones[i])
         if x - slack_px <= px <= x + w + slack_px and y - slack_px <= py <= y + h + slack_px:

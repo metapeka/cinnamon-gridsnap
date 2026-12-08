@@ -413,7 +413,10 @@ class Canvas(Gtk.DrawingArea):
         return geom.to_frac(self.screen_rect(), px, py)
 
     def hit(self, px, py):
-        return geom.hit_test(px, py, self.screen_rect(), self.editor.zones)
+        return geom.hit_test(
+            px, py, self.screen_rect(), self.editor.zones,
+            selected=getattr(self.editor, "selected", None),
+        )
 
     # ---- events
 
@@ -1384,10 +1387,28 @@ class Editor(Gtk.Window):
             and bool(self.this_desk_slots)
         )
 
+    def _this_desk_preview_tooltip(self):
+        """One distinct reason Preview is unavailable; the ready hint otherwise."""
+        if self.this_desk_workspace is None:
+            return _("Workspace unavailable")
+        if self.this_desk_recipe_error is not None:
+            return _("Saved apps could not be read: {}").format(
+                self.this_desk_recipe_error
+            )
+        if not self.this_desk_slots:
+            return "{}\n{}".format(
+                _("No saved apps for this workspace."),
+                _("Assign an application in Applications and save the recipe."),
+            )
+        return _("Show the saved apps of the selected monitor without starting them")
+
     def _this_desk_update_actions(self):
         ready = self._this_desk_ready()
         if getattr(self, "this_desk_preview_btn", None) is not None:
             self.this_desk_preview_btn.set_sensitive(ready)
+            self.this_desk_preview_btn.set_tooltip_text(
+                self._this_desk_preview_tooltip()
+            )
         if getattr(self, "this_desk_start_btn", None) is not None:
             self.this_desk_start_btn.set_sensitive(
                 ready and not self.this_desk_running and self.edit_workspace is None
@@ -2521,7 +2542,7 @@ class Editor(Gtk.Window):
         content.pack_start(zone_label, False, False, 0)
         info = Gtk.Label(
             label=_(
-                "Press the shortcut keys now. Ctrl, Alt or Super plus another key is required; Shift may be added."
+                "Press the shortcut keys now. Ctrl, Alt or Super plus another key is required; Shift may be added. Cinnamon shortcuts take Ctrl, Alt or Super plus a letter or digit, with exactly one non-modifier key."
             ),
             xalign=0,
         )

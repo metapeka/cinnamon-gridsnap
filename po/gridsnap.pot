@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: gridsnap 0.3.0\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 10:32+0300\n"
+"POT-Creation-Date: 2026-12-08 10:53+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -1506,14 +1506,6 @@ msgstr ""
 msgid "Workspace {} · saved apps: {}"
 msgstr ""
 
-#: zone-editor.py zone_workspace_start_ui.py
-msgid "Preview unavailable: {}"
-msgstr ""
-
-#: zone-editor.py zone_workspace_start_ui.py
-msgid "This monitor has no zones for this workspace."
-msgstr ""
-
 #: zone-editor.py
 msgid "Workspace unavailable"
 msgstr ""
@@ -1524,6 +1516,18 @@ msgstr ""
 
 #: zone-editor.py
 msgid "No saved apps for this workspace."
+msgstr ""
+
+#: zone-editor.py
+msgid "Assign an application in Applications and save the recipe."
+msgstr ""
+
+#: zone-editor.py zone_workspace_start_ui.py
+msgid "Preview unavailable: {}"
+msgstr ""
+
+#: zone-editor.py zone_workspace_start_ui.py
+msgid "This monitor has no zones for this workspace."
 msgstr ""
 
 #: zone-editor.py
@@ -1847,7 +1851,7 @@ msgid "Move the active window to the named zone"
 msgstr ""
 
 #: zone-editor.py
-msgid "Press the shortcut keys now. Ctrl, Alt or Super plus another key is required; Shift may be added."
+msgid "Press the shortcut keys now. Ctrl, Alt or Super plus another key is required; Shift may be added. Cinnamon shortcuts take Ctrl, Alt or Super plus a letter or digit, with exactly one non-modifier key."
 msgstr ""
 
 #: zone-editor.py zone_workspace_start_ui.py

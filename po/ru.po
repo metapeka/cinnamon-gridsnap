@@ -3447,8 +3447,8 @@ msgid "Move the active window to the named zone"
 msgstr "Переместить активное окно в зону"
 
 #: zone-editor.py
-msgid "Press the shortcut keys now. Ctrl, Alt or Super plus another key is required; Shift may be added."
-msgstr "Нажмите сочетание: Ctrl, Alt или Super с другой клавишей. Можно добавить Shift."
+msgid "Press the shortcut keys now. Ctrl, Alt or Super plus another key is required; Shift may be added. Cinnamon shortcuts take Ctrl, Alt or Super plus a letter or digit, with exactly one non-modifier key."
+msgstr "Нажмите сочетание: Ctrl, Alt или Super с другой клавишей. Можно добавить Shift. В Cinnamon сочетание — это Ctrl, Alt или Super плюс буква либо цифра, ровно одна клавиша, не являющаяся модификатором."
 
 #: zone-editor.py
 msgid "Record shortcut"
@@ -3544,6 +3544,10 @@ msgstr "Не удалось прочитать сохранённые прило
 #: zone-editor.py
 msgid "No saved apps for this workspace."
 msgstr "Для этой рабочей области нет сохранённых приложений."
+
+#: zone-editor.py
+msgid "Assign an application in Applications and save the recipe."
+msgstr "Назначьте приложение в разделе «Приложения» и сохраните сценарий."
 
 #: zone-editor.py
 msgid "target unavailable"
